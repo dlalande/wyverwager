@@ -201,8 +201,14 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
-const dragonArt: Partial<Record<DragonId, string>> = {
-  thorn: new URL("./assets/thornwing.webp", import.meta.url).href,
+const thornwingSide = new URL("./assets/thornwing-side.webp", import.meta.url).href;
+const dragonArt: Partial<Record<DragonId, string | Record<Direction, string>>> = {
+  thorn: {
+    east: thornwingSide,
+    south: new URL("./assets/thornwing-away.webp", import.meta.url).href,
+    west: thornwingSide,
+    north: new URL("./assets/thornwing-toward.webp", import.meta.url).href,
+  },
   dusk: new URL("./assets/duskfang.webp", import.meta.url).href,
 };
 const dragonArtLayer = document.createElement("div");
@@ -218,8 +224,8 @@ function renderDragonArt() {
 
   const cellPercent = 100 / BOARD_SIZE;
   const artwork = view.placements.flatMap(placement => {
-    const source = dragonArt[placement.dragon];
-    if (!source) return [];
+    const art = dragonArt[placement.dragon];
+    if (!art) return [];
 
     const cells = footprint(placement);
     const rows = cells.map(cell => cell.row);
@@ -228,18 +234,27 @@ function renderDragonArt() {
     const left = Math.min(...columns);
     const width = Math.max(...columns) - left + 1;
     const height = Math.max(...rows) - top + 1;
-    const rotation = DIRECTIONS.indexOf(placement.direction);
-    const quarterTurn = rotation % 2 === 1;
-
     const sprite = document.createElement("img");
-    sprite.src = source;
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
     sprite.style.left = (left + width / 2) * cellPercent + "%";
-    sprite.style.top = (top + height / 2) * cellPercent + "%";
-    sprite.style.width = (quarterTurn ? height : width) * cellPercent + "%";
-    sprite.style.height = (quarterTurn ? width : height) * cellPercent + "%";
-    sprite.style.rotate = rotation * 90 + "deg";
+    if (typeof art === "string") {
+      const rotation = DIRECTIONS.indexOf(placement.direction);
+      const quarterTurn = rotation % 2 === 1;
+      sprite.src = art;
+      sprite.style.top = (top + height / 2) * cellPercent + "%";
+      sprite.style.width = (quarterTurn ? height : width) * cellPercent + "%";
+      sprite.style.height = (quarterTurn ? width : height) * cellPercent + "%";
+      sprite.style.rotate = rotation * 90 + "deg";
+    } else {
+      // Angled views put the dragon's body above its feet. Keep the bottom at the footprint's near edge.
+      const rise = 0.55;
+      sprite.src = art[placement.direction];
+      sprite.style.top = (top + (height - rise) / 2) * cellPercent + "%";
+      sprite.style.width = width * cellPercent + "%";
+      sprite.style.height = (height + rise) * cellPercent + "%";
+      if (placement.direction === "west") sprite.style.scale = "-1 1";
+    }
     return [sprite];
   });
   dragonArtLayer.replaceChildren(...artwork);
