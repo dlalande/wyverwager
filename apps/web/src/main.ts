@@ -284,7 +284,7 @@ function renderBoards() {
   ownBoard.classList.toggle("show-grid", placing);
   ownBoard.classList.toggle("half-shadow", view.phase !== "placement");
   ownBoard.classList.toggle("overview-grid", !placing);
-  rivalBoard.classList.add("overview-grid");
+  rivalBoard.classList.toggle("overview-grid", view.phase !== "placement");
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
   rivalBoard.classList.toggle("active-board", targeting);

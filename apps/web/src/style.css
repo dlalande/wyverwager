@@ -99,20 +99,35 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .terrain::after, .orb::after {
+.terrain, .terrain::after, .rival-mist, .rival-mist::after, .orb::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: url("./assets/verdant-battlefield.webp") center / 100% 100%; }
-.terrain::after, .orb::after { content: ""; }
+.terrain::after, .rival-mist::after, .orb::after { content: ""; }
 .terrain::after {
-  background:
-    radial-gradient(ellipse at 89% 41%, #5f5a805c, transparent 44%),
-    radial-gradient(ellipse at 94% 78%, #75678b43, transparent 44%),
-    linear-gradient(94deg, transparent 43%, #16172647 50%, #141728bb 59%, #10131fce 100%);
+  background: linear-gradient(94deg, transparent 44%, #0c0b1333 51%, #0c0b1380 69%, #090910a6 100%);
 }
-.orb[data-camera="own"] .terrain::after { opacity: 0; }
+.rival-mist {
+  inset: -4% -8% -4% 43%;
+  background: url("./assets/rival-mist.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+.rival-mist::after {
+  inset: 14% 5% 8% 8%;
+  background:
+    radial-gradient(ellipse 47% 14% at 49% 40%, #8f829236, transparent 92%),
+    radial-gradient(ellipse 44% 16% at 68% 61%, #1919238f, transparent 92%),
+    radial-gradient(ellipse 46% 12% at 56% 79%, #85809a2b, transparent 94%);
+  animation: mist-drift 22s ease-in-out infinite alternate;
+}
+@keyframes mist-drift {
+  from { transform: translate(-3%, 1%); }
+  to { transform: translate(5%, -3%); }
+}
+.orb[data-camera="own"] .terrain::after,
+.orb[data-camera="own"] .rival-mist { opacity: 0; }
 .orb::after {
   z-index: 1;
   border-radius: inherit;
@@ -124,6 +139,7 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
 .orb.camera-motion .battlefield-scene { transition: transform var(--camera-ease); }
 .orb.camera-motion .terrain::after,
+.orb.camera-motion .rival-mist,
 .orb.camera-motion .territory { transition: opacity var(--camera-ease); }
 .territory-title {
   position: absolute;
@@ -419,8 +435,10 @@ p, h1, h2, h3 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .terrain::after,
+  .orb.camera-motion .rival-mist,
   .orb.camera-motion .territory,
   .orb.camera-motion .territory-title { transition: none; }
+  .rival-mist::after { animation: none; }
   .half-shadow .cell::before { transition: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }
