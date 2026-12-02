@@ -191,6 +191,14 @@ p, h1, h2, h3 { margin: 0; }
   pointer-events: none;
   transition: opacity .5s ease-out;
 }
+.half-shadow .cell:is([data-shadow-x], [data-shadow-y])::before {
+  mask-image: var(--shadow-x, linear-gradient(#000, #000)), var(--shadow-y, linear-gradient(#000, #000));
+  mask-composite: intersect;
+}
+.cell[data-shadow-x="left"] { --shadow-x: linear-gradient(to right, transparent, #000); }
+.cell[data-shadow-x="right"] { --shadow-x: linear-gradient(to left, transparent, #000); }
+.cell[data-shadow-y="top"] { --shadow-y: linear-gradient(to bottom, transparent, #000); }
+.cell[data-shadow-y="bottom"] { --shadow-y: linear-gradient(to top, transparent, #000); }
 .half-shadow .cell:is(.miss, .hit, .kill)::before { opacity: 0; }
 .cell.occupied {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);

@@ -7,10 +7,10 @@ const FAR_EDGE_INSET = 1 - FAR_EDGE_WIDTH;
 const NEAR_EDGE_INSET = 0.07;
 
 // Both boards share a shape and elevation. Only their horizontal positions differ.
-const FIELD_TOP = 305;
-const FIELD_WIDTH = 520;
-const FIELD_HEIGHT = 330;
-const fieldLeft = { own: 140, rival: 925 } as const;
+const FIELD_TOP = 310;
+const FIELD_WIDTH = 452;
+const FIELD_HEIGHT = 310;
+const fieldLeft = { own: 160, rival: 947 } as const;
 
 const sides = ["own", "rival"] as const;
 const px = (value: number) => value + "px";
@@ -57,11 +57,13 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     const focus = current && current !== "both" ? current : null;
     const scale = focus
       ? Math.min(width * 0.88 / FIELD_WIDTH, height * 0.83 / FIELD_HEIGHT)
-      : Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 44) / FIELD_HEIGHT);
+      : Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 50) / FIELD_HEIGHT);
     const centerX = focus ? fieldLeft[focus] + FIELD_WIDTH / 2 : ART_WIDTH / 2;
-    const centerY = focus ? FIELD_TOP + FIELD_HEIGHT / 2 : ART_HEIGHT / 2 + 20;
+    const centerY = focus ? FIELD_TOP + FIELD_HEIGHT / 2 : ART_HEIGHT / 2 - 42;
     const x = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
-    const y = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, focus ? 0.54 : 0.5);
+    const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, focus ? 0.54 : 0.5);
+    const y = focus ? framedY : Math.max(36 - FIELD_TOP * scale,
+      Math.min(framedY, height - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
 
     // The grids and the terrain share a camera so a cell never slides over the art.
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";

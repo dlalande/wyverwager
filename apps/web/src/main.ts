@@ -151,6 +151,12 @@ function createBoard(board: HTMLElement, side: Player) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cell";
+    if (side === "challenger") {
+      if (cell.column === 0) button.dataset.shadowX = "left";
+      if (cell.column === BOARD_SIZE - 1) button.dataset.shadowX = "right";
+      if (cell.row === 0) button.dataset.shadowY = "top";
+      if (cell.row === BOARD_SIZE - 1) button.dataset.shadowY = "bottom";
+    }
     const mark = document.createElement("span");
     mark.className = "cell-mark";
     mark.setAttribute("aria-hidden", "true");
