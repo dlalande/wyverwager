@@ -201,6 +201,50 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
+const dragonArt: Partial<Record<DragonId, string>> = {
+  thorn: new URL("./assets/thornwing.webp", import.meta.url).href,
+  dusk: new URL("./assets/duskfang.webp", import.meta.url).href,
+};
+const dragonArtLayer = document.createElement("div");
+dragonArtLayer.className = "dragon-art-layer";
+dragonArtLayer.setAttribute("aria-hidden", "true");
+ownBoard.append(dragonArtLayer);
+
+function renderDragonArt() {
+  if (view.phase === "placement") {
+    dragonArtLayer.replaceChildren();
+    return;
+  }
+
+  const cellPercent = 100 / BOARD_SIZE;
+  const artwork = view.placements.flatMap(placement => {
+    const source = dragonArt[placement.dragon];
+    if (!source) return [];
+
+    const cells = footprint(placement);
+    const rows = cells.map(cell => cell.row);
+    const columns = cells.map(cell => cell.column);
+    const top = Math.min(...rows);
+    const left = Math.min(...columns);
+    const width = Math.max(...columns) - left + 1;
+    const height = Math.max(...rows) - top + 1;
+    const rotation = DIRECTIONS.indexOf(placement.direction);
+    const quarterTurn = rotation % 2 === 1;
+
+    const sprite = document.createElement("img");
+    sprite.src = source;
+    sprite.alt = "";
+    sprite.dataset.dragon = placement.dragon;
+    sprite.style.left = (left + width / 2) * cellPercent + "%";
+    sprite.style.top = (top + height / 2) * cellPercent + "%";
+    sprite.style.width = (quarterTurn ? height : width) * cellPercent + "%";
+    sprite.style.height = (quarterTurn ? width : height) * cellPercent + "%";
+    sprite.style.rotate = rotation * 90 + "deg";
+    return [sprite];
+  });
+  dragonArtLayer.replaceChildren(...artwork);
+}
+
 const spellDetails: Record<AttackSpell, { icon: string; effect: string }> = {
   firebolt: { icon: "ϟ", effect: "One cell" },
   explode: { icon: "✷", effect: "2 × 2 area" },
@@ -302,6 +346,7 @@ function renderBoards() {
 
   for (const [index, cell] of BOARD_CELLS.entries()) {
     const dragon = occupied.get(index);
+    const hasArt = view.phase !== "placement" && dragon && dragonArt[dragon.dragon];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
     const a = own.buttons[index];
@@ -311,7 +356,8 @@ function renderBoards() {
     a.tabIndex = placing && own.current() === index ? 0 : -1;
     b.tabIndex = targeting && rival.current() === index ? 0 : -1;
     a.className = [
-      "cell", dragon ? "occupied " + dragon.dragon : "", dragon?.head ? "dragon-head " + dragon.direction : "",
+      "cell", dragon ? "occupied " + dragon.dragon : "", hasArt ? "dragon-art-cell" : "",
+      dragon?.head && !hasArt ? "dragon-head " + dragon.direction : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
       flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
     ].filter(Boolean).join(" ");
@@ -377,6 +423,7 @@ function render() {
   }
   meditate.disabled = !yourTurn;
   element("mana-value").textContent = String(view.mana);
+  renderDragonArt();
   renderBoards();
 }
 

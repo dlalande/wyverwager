@@ -99,13 +99,23 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .terrain::after, .rival-mist, .rival-mist::after, .orb::after {
+.terrain, .terrain::before, .terrain::after, .rival-mist, .rival-mist::after, .orb::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: url("./assets/verdant-battlefield.webp") center / 100% 100%; }
-.terrain::after, .rival-mist::after, .orb::after { content: ""; }
+.terrain::before, .terrain::after, .rival-mist::after, .orb::after { content: ""; }
+.terrain::before {
+  /* The arch art replaces a 576 × 320 crop of the 1600 × 800 terrain. */
+  inset: 0 auto auto 0;
+  width: 36%;
+  height: 40%;
+  background: url("./assets/battlefield-arch.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 14%, #000 22% 62%, transparent 75%),
+    linear-gradient(transparent 6%, #000 14% 78%, transparent 92%);
+  mask-composite: intersect;
+}
 .terrain::after {
   background: linear-gradient(94deg, transparent 44%, #0c0b1333 51%, #0c0b1380 69%, #090910a6 100%);
 }
@@ -221,6 +231,22 @@ p, h1, h2, h3 { margin: 0; }
   border-color: var(--dragon-color);
   box-shadow: inset 0 0 8px #050b095e;
 }
+.cell.dragon-art-cell:not(.hit, .kill) {
+  background: transparent;
+  border-color: #e3e6b624;
+  box-shadow: none;
+}
+.dragon-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.dragon-art-layer img {
+  position: absolute;
+  translate: -50% -50%;
+  filter: brightness(1.26) saturate(1.21) drop-shadow(1px 2px 1px #070b07c9);
+}
 .thorn, [data-dragon="thorn"] { --dragon-color: #a4ce8d; }
 .ember, [data-dragon="ember"] { --dragon-color: #dfa46f; }
 .frost, [data-dragon="frost"] { --dragon-color: #88cddd; }
@@ -251,7 +277,8 @@ p, h1, h2, h3 { margin: 0; }
 }
 .cell.kill { background: #3a232ce6; border-color: #d78c8f; }
 .cell.kill .cell-mark { background: #f5969f; }
-.cell.burst { z-index: 3; }
+.dragon-art-cell:is(.hit, .kill) { z-index: 3; }
+.cell.burst { z-index: 4; }
 .firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }
 .verticalBlast { --spell-light: #ffcdde; --spell-glow: #e985b1; --spell-shadow: #9d355a; }
 .horizontalBlast { --spell-light: #d9f5ff; --spell-glow: #8dd5eb; --spell-shadow: #427dca; }
