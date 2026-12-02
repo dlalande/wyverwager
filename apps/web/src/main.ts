@@ -7,6 +7,7 @@ import type {
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startSession } from "./session.js";
+import { terrainStyles } from "./terrain-contours.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -145,10 +146,15 @@ function createBoard(board: HTMLElement, side: Player) {
   let cursor = 0;
   const canPreview = () => side === "challenger" ? view.phase === "placement" && session.placementStarted : armed !== null;
   board.style.setProperty("--board-size", String(BOARD_SIZE));
+  const columns = Array.from({ length: BOARD_SIZE }, (_, column) => terrainStyles(side, column));
   const buttons = BOARD_CELLS.map((cell, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cell";
+    for (const { view, offset, slope } of columns[cell.column]) {
+      button.style.setProperty("--" + view + "-offset", offset);
+      button.style.setProperty("--" + view + "-slope", slope);
+    }
     const mark = document.createElement("span");
     mark.className = "cell-mark";
     mark.setAttribute("aria-hidden", "true");

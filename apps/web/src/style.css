@@ -200,6 +200,11 @@ p, h1, h2, h3 { margin: 0; }
   padding: 0;
   border-radius: 0;
   touch-action: manipulation;
+  transform: translateY(var(--cell-offset, var(--overview-offset, 0%))) skewY(var(--cell-slope, var(--overview-slope, 0deg)));
+}
+.layout[data-phase="placement"] .own .cell {
+  --cell-offset: var(--closeup-offset);
+  --cell-slope: var(--closeup-slope);
 }
 .cell:focus-visible {
   z-index: 2;
@@ -440,6 +445,11 @@ p, h1, h2, h3 { margin: 0; }
   .orb[data-board="own"]::before { opacity: 0; }
   .orb[data-board="own"] .rival, .orb[data-board="rival"] .own { visibility: hidden; }
   .orb[data-board="rival"]::before { background: #19192eaf; }
+  .orb[data-board="own"] .own .cell,
+  .orb[data-board="rival"] .rival .cell {
+    --cell-offset: var(--closeup-offset);
+    --cell-slope: var(--closeup-slope);
+  }
   .territory-title { top: calc(17% - 33px); padding-inline: 5px; }
   .dragon-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel-heading { margin-bottom: 12px; }
