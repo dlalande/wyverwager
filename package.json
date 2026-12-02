@@ -1,0 +1,12 @@
+{
+  "name": "wyverwager",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "node scripts/web.mjs dev",
+    "build": "node scripts/web.mjs build",
+    "preview": "node scripts/web.mjs preview"
+  }
+}

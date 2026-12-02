@@ -1,0 +1,9 @@
+{
+  "name": "@wyverwager/web",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@wyverwager/game-core": "0.0.0"
+  }
+}

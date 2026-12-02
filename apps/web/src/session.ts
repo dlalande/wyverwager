@@ -1,0 +1,84 @@
+import { applyMove, createDuel, FLEET, isBoardCell, RULES_VERSION } from "@wyverwager/game-core";
+import type { Cell, Duel, Move, Player } from "@wyverwager/game-core";
+import { computerSetup, DIRECTIONS } from "./computer.js";
+
+const SAVE_KEY = "wyverwager.local-duel.v" + RULES_VERSION;
+type Turn = { player: Player; move: Move };
+export type Session = { state: Duel; turns: Turn[] };
+
+export function startSession(): Session {
+  let state = createDuel();
+  const turns: Turn[] = [];
+  for (const move of computerSetup()) {
+    const result = applyMove(state, "rival", move);
+    if (!result.ok) throw new Error(result.reason);
+    state = result.state;
+    turns.push({ player: "rival", move });
+  }
+  return { state, turns };
+}
+
+export function saveSession(session: Session): boolean {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: RULES_VERSION, turns: session.turns }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null ? value as Record<string, unknown> : null;
+}
+
+function readCell(value: unknown): Cell | null {
+  const fields = record(value);
+  if (typeof fields?.row !== "number" || typeof fields.column !== "number") return null;
+  const cell = { row: fields.row, column: fields.column };
+  return isBoardCell(cell) ? cell : null;
+}
+
+function readMove(value: unknown): Move | null {
+  const move = record(value);
+  if (move?.type === "ready" || move?.type === "meditate") return { type: move.type };
+  if (move?.type === "firebolt") {
+    const target = readCell(move.target);
+    return target && { type: "firebolt", target };
+  }
+  if (move?.type === "place") {
+    const placement = record(move.placement);
+    const dragon = FLEET.find(({ id }) => id === placement?.dragon);
+    const shape = dragon?.shapes.find(item => item === placement?.shape);
+    const direction = DIRECTIONS.find(item => item === placement?.direction);
+    const origin = readCell(placement?.origin);
+    if (dragon && shape && direction && origin) {
+      return { type: "place", placement: { dragon: dragon.id, shape, direction, origin } };
+    }
+  }
+  return null;
+}
+
+export function loadSession(): Session | null {
+  try {
+    const stored = localStorage.getItem(SAVE_KEY);
+    if (!stored) return null;
+    const data = record(JSON.parse(stored));
+    if (data?.version !== RULES_VERSION || !Array.isArray(data.turns)) return null;
+    let state = createDuel();
+    const turns: Turn[] = [];
+    for (const entry of data.turns) {
+      const fields = record(entry);
+      const player = fields?.player;
+      const move = readMove(fields?.move);
+      if ((player !== "challenger" && player !== "rival") || !move) return null;
+      const result = applyMove(state, player, move);
+      if (!result.ok) return null;
+      state = result.state;
+      turns.push({ player, move });
+    }
+    if (!state.sides.rival.ready) return null;
+    return { state, turns };
+  } catch {
+    return null;
+  }
+}

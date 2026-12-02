@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101915">
+  <title>Wyverwager</title>
+  <link rel="stylesheet" href="./apps/web/src/style.css">
+  <script type="importmap">
+    { "imports": { "@wyverwager/game-core": "./packages/game-core/src/index.js" } }
+  </script>
+  <script type="module" src="./apps/web/src/main.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark"><span class="sigil" aria-hidden="true">✦</span><h1>Wyverwager</h1></div>
+    <div class="masthead-actions">
+      <span class="save-note" id="save-note">Local duel</span>
+      <button class="quiet-button" id="reset" type="button">New duel</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="duel" aria-labelledby="duel-heading">
+      <div class="duel-heading">
+        <div>
+          <p class="eyebrow" id="phase-label">Placement</p>
+          <h2 id="duel-heading">Prepare your fleet</h2>
+        </div>
+        <p class="guidance" id="guidance">Choose a dragon, then select its starting cell.</p>
+      </div>
+      <div class="board-switch" role="group" aria-label="Battlefield view" id="board-switch" hidden>
+        <button type="button" id="show-own" aria-pressed="true">Your territory</button>
+        <button type="button" id="show-rival" aria-pressed="false">Rival territory</button>
+      </div>
+      <div class="orb" id="orb" data-board="own">
+        <div class="territories">
+          <section class="territory own" aria-labelledby="own-heading">
+            <div class="territory-title"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
+            <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
+          </section>
+          <section class="territory rival" aria-labelledby="rival-heading">
+            <div class="territory-title"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
+            <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
+          </section>
+        </div>
+      </div>
+      <div class="battle-note" aria-live="polite">
+        <span class="note-icon" aria-hidden="true">◆</span>
+        <p id="message"></p>
+      </div>
+    </section>
+    <aside class="controls" aria-labelledby="controls-heading">
+      <div class="controls-heading">
+        <p class="eyebrow" id="controls-label">Deployment</p>
+        <h2 id="controls-heading">Your dragons</h2>
+      </div>
+      <div id="placement-controls">
+        <div class="fleet" id="fleet"></div>
+        <label class="shape-picker" id="shape-picker" hidden>
+          <span>Shape</span>
+          <select id="dragon-shape">
+            <option value="straight">Straight</option>
+            <option value="bent">Bent</option>
+          </select>
+        </label>
+        <button class="rotate-button" id="rotate" type="button"><span aria-hidden="true">↻</span> <span id="direction"></span></button>
+        <button class="primary-button" id="begin" type="button">Begin duel <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="battle-controls" hidden>
+        <div class="mana"><span>Mana</span><strong id="mana-value"></strong></div>
+        <p class="mana-regen" id="mana-regen"></p>
+        <div class="spells">
+          <button type="button" class="spell" id="firebolt" aria-pressed="false">
+            <span class="spell-icon flame" aria-hidden="true">✹</span><span><strong>Firebolt</strong><small id="firebolt-cost"></small></span>
+          </button>
+          <button type="button" class="spell" id="meditate">
+            <span class="spell-icon calm" aria-hidden="true">✦</span><span><strong>Meditate</strong><small>Pass turn for free</small></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
