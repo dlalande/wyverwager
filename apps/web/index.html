@@ -19,20 +19,21 @@
       <button class="quiet-button" id="reset" type="button">New duel</button>
     </div>
   </header>
-  <main class="layout" id="game-layout" data-phase="placement">
+  <main class="layout" id="game-layout" data-phase="overview">
     <section class="duel" aria-labelledby="duel-heading">
       <div class="duel-heading">
         <div>
-          <p class="eyebrow" id="phase-label">Placement</p>
-          <h2 id="duel-heading">Place your dragons</h2>
+          <p class="eyebrow" id="phase-label">Before the duel</p>
+          <h2 id="duel-heading">The battlefield</h2>
         </div>
-        <p class="guidance" id="guidance">Choose a dragon, then select its starting cell.</p>
+        <p class="guidance" id="guidance">Place your dragons before the duel begins.</p>
       </div>
       <div class="board-switch" role="group" aria-label="Battlefield view" id="board-switch" hidden>
-        <button type="button" id="show-own" aria-pressed="true">Your territory</button>
+        <button type="button" id="show-both" aria-pressed="true">Both territories</button>
+        <button type="button" id="show-own" aria-pressed="false">Your territory</button>
         <button type="button" id="show-rival" aria-pressed="false">Rival territory</button>
       </div>
-      <div class="orb" id="orb" data-board="own">
+      <div class="orb" id="orb" data-board="both">
         <div class="terrain" aria-hidden="true"></div>
         <div class="territories">
           <section class="territory own" aria-labelledby="own-heading">
@@ -55,7 +56,10 @@
         <p class="eyebrow" id="controls-label">Placement</p>
         <h2 id="controls-heading">Your dragons</h2>
       </div>
-      <div id="placement-controls">
+      <div id="overview-controls">
+        <button class="primary-button" id="start-placement" type="button">Start placement <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="placement-controls" hidden>
         <div class="dragon-roster" id="dragon-roster"></div>
         <label class="shape-picker" id="shape-picker" hidden>
           <span>Shape</span>

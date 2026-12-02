@@ -83,16 +83,13 @@ p, h1, h2, h3 { margin: 0; }
 .guidance { color: var(--muted); font-size: .84rem; line-height: 1.45; padding-bottom: 2px; }
 
 .orb {
-  --camera-offset: 8%;
-  --camera-zoom: 1.32;
-  --own-x: 48%;
-  --own-y: 51%;
-  --own-width: 76%;
-  --own-height-limit: 154cqh;
-  --rival-x: 57%;
-  --rival-y: 51%;
-  --rival-width: 64%;
-  --rival-height-limit: 154cqh;
+  --camera-offset: 0%;
+  --camera-drop: 0%;
+  --camera-zoom: 1;
+  --own-x: 27%;
+  --rival-x: 72%;
+  --overview-width: min(40%, 114cqh);
+  --board-y: 57%;
   --tilt: 60deg;
   --land-slant: 4deg;
   --camera-ease: 700ms cubic-bezier(.22, .7, .24, 1);
@@ -106,13 +103,11 @@ p, h1, h2, h3 { margin: 0; }
   background: #253a2d;
   box-shadow: 0 0 0 4px #bda16c16, 0 0 0 5px #d5bd7c24, 0 15px 34px #070f0a99;
 }
-.layout[data-phase="battle"] .orb {
-  --camera-offset: -15%;
-  --camera-zoom: 1.5;
-  --own-x: 12%;
-  --own-y: 67%;
-  --own-width: 20%;
-  --own-height-limit: 48cqh;
+.layout[data-phase="placement"] .orb {
+  --camera-offset: 21%;
+  --camera-drop: 9%;
+  --camera-zoom: 1.48;
+  --own-x: 48%;
 }
 .terrain, .orb::before, .orb::after {
   position: absolute;
@@ -122,7 +117,7 @@ p, h1, h2, h3 { margin: 0; }
 .terrain {
   z-index: -2;
   background: url("./assets/verdant-battlefield.webp") center 60% / cover;
-  transform: translate(var(--camera-offset), 9%) scale(var(--camera-zoom));
+  transform: translate(var(--camera-offset), var(--camera-drop)) scale(var(--camera-zoom));
 }
 .orb.camera-motion .terrain {
   transition: transform var(--camera-ease);
@@ -131,13 +126,13 @@ p, h1, h2, h3 { margin: 0; }
 .orb::before {
   z-index: -1;
   background:
-    radial-gradient(ellipse at 66% 41%, #5f5a805c, transparent 59%),
-    radial-gradient(ellipse at 93% 77%, #75678b43, transparent 53%),
-    linear-gradient(105deg, transparent 18%, #16172647 34%, #141728bb 54%, #10131fce 100%);
-  opacity: 0;
+    radial-gradient(ellipse at 88% 39%, #5f5a805c, transparent 46%),
+    radial-gradient(ellipse at 93% 77%, #75678b43, transparent 46%),
+    linear-gradient(105deg, transparent 37%, #16172647 47%, #141728bb 58%, #10131fce 100%);
+  opacity: 1;
 }
 .orb.camera-motion::before { transition: opacity var(--camera-ease); }
-.layout[data-phase="battle"] .orb::before { opacity: 1; }
+.layout[data-phase="placement"] .orb::before { opacity: 0; }
 .orb::after {
   z-index: 1;
   border-radius: inherit;
@@ -148,24 +143,18 @@ p, h1, h2, h3 { margin: 0; }
 .territory {
   position: absolute;
   left: var(--x);
-  top: var(--y);
-  width: min(var(--width), var(--height-limit));
+  top: var(--board-y);
+  width: var(--overview-width);
   transform: translate(-50%, -50%);
 }
 .orb.camera-motion .territory {
   transition: left var(--camera-ease), top var(--camera-ease), width var(--camera-ease), opacity var(--camera-ease);
 }
-.territory.own {
-  --x: var(--own-x);
-  --y: var(--own-y);
-  --width: var(--own-width);
-  --height-limit: var(--own-height-limit);
-}
-.territory.rival {
-  --x: var(--rival-x);
-  --y: var(--rival-y);
-  --width: var(--rival-width);
-  --height-limit: var(--rival-height-limit);
+.territory.own { --x: var(--own-x); }
+.territory.rival { --x: var(--rival-x); }
+.layout[data-phase="placement"] .territory.own {
+  --board-y: 51%;
+  width: min(76%, 154cqh);
 }
 .layout[data-phase="placement"] .territory.rival {
   visibility: hidden;
@@ -193,7 +182,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 .territory-title h3 { font-size: clamp(14px, 1.55vw, 21px); }
 .territory-title span { color: #f2e4c4; font-size: .72rem; white-space: nowrap; }
-.layout[data-phase="battle"] .own .territory-title h3 { font-size: clamp(12px, 1.2vw, 17px); }
 .board {
   position: relative;
   display: grid;
@@ -218,6 +206,7 @@ p, h1, h2, h3 { margin: 0; }
   z-index: 2;
   outline-offset: -2px;
 }
+.overview-grid .cell { border-color: #e3e6b624; }
 .show-grid .cell { border-color: #e3e6b650; }
 .rival .show-grid .cell { border-color: #d9d9f443; }
 .show-grid .cell:hover { background: #e8d58742; box-shadow: inset 0 0 0 1px #f5d99a; }
@@ -320,6 +309,8 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 #placement-controls, #battle-controls { display: grid; align-items: center; gap: 8px; }
+#overview-controls { display: flex; justify-content: flex-end; }
+#start-placement { width: auto; }
 #placement-controls { grid-template-columns: minmax(0, 1fr) auto auto; }
 #battle-controls { grid-template-columns: minmax(88px, .76fr) minmax(0, 6fr); }
 .dragon-roster, .spells { display: grid; gap: 8px; }
@@ -435,29 +426,23 @@ p, h1, h2, h3 { margin: 0; }
   .orb {
     height: clamp(290px, 76vw, 550px);
     border-radius: 14% 14% 11% 11% / 11% 11% 9% 9%;
-    --own-x: 48%;
-    --own-y: 52%;
-    --own-width: 82%;
-    --rival-x: 48%;
-    --rival-y: 52%;
-    --rival-width: 82%;
-    --rival-height-limit: 123cqh;
-    --own-height-limit: 123cqh;
     --tilt: 45deg;
     --land-slant: 4deg;
   }
-  .layout[data-phase="battle"] .orb {
-    --own-x: 48%;
-    --own-y: 52%;
-    --own-width: 82%;
-    --own-height-limit: 123cqh;
-    --camera-offset: -15%;
+  .layout[data-phase="placement"] .territory.own,
+  .orb[data-board="own"] .territory.own,
+  .orb[data-board="rival"] .territory.rival {
+    --x: 48%;
+    --board-y: 52%;
+    width: min(82%, 123cqh);
   }
-  .layout[data-phase="battle"] .orb[data-board="own"] { --camera-offset: 12%; }
-  .layout[data-phase="battle"] .orb[data-board="own"]::before { opacity: 0; }
+  .orb:is([data-board="own"], [data-board="rival"]) { --camera-zoom: 1.48; --camera-drop: 9%; }
+  .orb[data-board="own"] { --camera-offset: 19%; }
+  .orb[data-board="rival"] { --camera-offset: -19%; }
+  .orb[data-board="own"]::before { opacity: 0; }
   .orb[data-board="own"] .rival, .orb[data-board="rival"] .own { visibility: hidden; }
   .orb[data-board="rival"]::before { background: #19192eaf; }
-  .territory-title { top: calc(17% - 25px); }
+  .territory-title { top: calc(17% - 33px); padding-inline: 5px; }
   .dragon-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel-heading { margin-bottom: 12px; }
 }

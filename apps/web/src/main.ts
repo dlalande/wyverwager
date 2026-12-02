@@ -18,6 +18,7 @@ const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
 const rosterElement = element("dragon-roster");
+const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const meditate = element<HTMLButtonElement>("meditate");
 const rotate = element<HTMLButtonElement>("rotate");
@@ -37,7 +38,7 @@ let selected: DragonId = DRAGON_ROSTER.find(({ id }) => !view.placements.some(it
 let direction: Direction = view.placements.find(item => item.dragon === selected)?.direction ?? "east";
 let selectedShape: DragonShape = shapeFor(selected);
 let armed: TargetedSpell | null = null;
-let shownBoard: "own" | "rival" = view.phase === "placement" ? "own" : "rival";
+let shownBoard: "both" | "own" | "rival" = "both";
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
@@ -78,7 +79,7 @@ function commit(player: Player, move: Move) {
     setMessage(result.reason);
     return false;
   }
-  session = { state: result.state, turns: [...session.turns, { player, move }] };
+  session = { ...session, state: result.state, turns: [...session.turns, { player, move }] };
   view = getPlayerView(session.state, "challenger");
   save();
   return true;
@@ -128,7 +129,7 @@ function playMove(move: Move) {
 }
 
 function chooseCell(side: Player, cell: Cell) {
-  if (view.phase === "placement" && side === "challenger") {
+  if (view.phase === "placement" && session.placementStarted && side === "challenger") {
     const candidate = candidateAt(cell);
     if (!commit("challenger", { type: "place", placement: candidate })) return;
     setMessage(DRAGON_ROSTER.find(({ id }) => id === selected)?.name + " placed.");
@@ -142,7 +143,7 @@ function chooseCell(side: Player, cell: Cell) {
 
 function createBoard(board: HTMLElement, side: Player) {
   let cursor = 0;
-  const canPreview = () => side === "challenger" ? view.phase === "placement" : armed !== null;
+  const canPreview = () => side === "challenger" ? view.phase === "placement" && session.placementStarted : armed !== null;
   board.style.setProperty("--board-size", String(BOARD_SIZE));
   const buttons = BOARD_CELLS.map((cell, index) => {
     const button = document.createElement("button");
@@ -228,12 +229,12 @@ function selectSpell(spell: AttackSpell) {
   }
   armed = armed === spell ? null : spell;
   hoverCell = null;
-  if (armed) showTerritory("rival");
+  if (armed && shownBoard === "own") showTerritory("rival");
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
 }
 
-function showTerritory(side: "own" | "rival") {
+function showTerritory(side: typeof shownBoard) {
   orb.classList.add("camera-motion");
   shownBoard = side;
 }
@@ -270,10 +271,12 @@ function renderFootprint(icon: HTMLElement, cells: Cell[]) {
 }
 
 function renderBoards() {
-  const placing = view.phase === "placement";
+  const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
-  ownBoard.classList.toggle("half-shadow", !placing);
+  ownBoard.classList.toggle("half-shadow", view.phase !== "placement");
+  ownBoard.classList.toggle("overview-grid", !placing);
+  rivalBoard.classList.add("overview-grid");
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
   rivalBoard.classList.toggle("active-board", targeting);
@@ -317,22 +320,26 @@ function renderBoards() {
 
 function render() {
   const placing = view.phase === "placement";
+  const overview = placing && !session.placementStarted;
   const finished = view.phase === "finished";
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
-  element("game-layout").dataset.phase = placing ? "placement" : "battle";
-  element("placement-controls").hidden = !placing;
+  element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
+  element("overview-controls").hidden = !overview;
+  element("placement-controls").hidden = !placing || overview;
   element("battle-controls").hidden = placing;
   element("board-switch").hidden = placing;
   orb.dataset.board = shownBoard;
+  element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
   element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
   element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
   element("controls-label").textContent = placing ? "Placement" : "Spellbook";
   element("controls-heading").textContent = placing ? "Your dragons" : "Your spells";
-  element("phase-label").textContent = placing ? "Placement" : finished ? "Duel complete" : "Round " + view.round;
-  element("duel-heading").textContent = placing ? "Place your dragons"
+  element("phase-label").textContent = overview ? "Before the duel" : placing ? "Placement" : finished ? "Duel complete" : "Round " + view.round;
+  element("duel-heading").textContent = overview ? "The battlefield" : placing ? "Place your dragons"
     : finished ? (view.winner === "challenger" ? "Victory" : "Defeat")
     : yourTurn ? "Your turn" : "The rival’s turn";
-  element("guidance").textContent = placing ? "Choose a dragon, then select its starting cell."
+  element("guidance").textContent = overview ? "Place your dragons before the duel begins."
+    : placing ? "Choose a dragon, then select its starting cell."
     : finished ? "Start a new duel to fight again."
     : !yourTurn ? "Waiting for the rival wizard to act."
     : armed === "firebolt" ? "Select an unrevealed cell in rival territory."
@@ -367,6 +374,13 @@ function render() {
 
 element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after the rival acts";
 
+startPlacement.addEventListener("click", () => {
+  session.placementStarted = true;
+  showTerritory("both");
+  save();
+  render();
+  dragonButtons[0].button.focus({ preventScroll: true });
+});
 rotate.addEventListener("click", () => {
   direction = DIRECTIONS[(DIRECTIONS.indexOf(direction) + 1) % DIRECTIONS.length];
   render();
@@ -380,10 +394,14 @@ shapePicker.addEventListener("change", () => {
 begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
   hoverCell = null;
-  showTerritory("rival");
+  showTerritory("both");
   setMessage("All dragons are in place. You cast first.");
   render();
-  spellButtons[0].button.focus();
+  spellButtons[0].button.focus({ preventScroll: true });
+});
+element("show-both").addEventListener("click", () => {
+  showTerritory("both");
+  render();
 });
 element("show-own").addEventListener("click", () => {
   showTerritory("own");
@@ -406,12 +424,12 @@ reset.addEventListener("click", () => {
   direction = "east";
   hoverCell = null;
   armed = null;
-  showTerritory("own");
+  showTerritory("both");
   animatedEvent = null;
   save();
   setMessage(describe(null));
   render();
-  dragonButtons[0].button.focus();
+  startPlacement.focus({ preventScroll: true });
 });
 
 save();

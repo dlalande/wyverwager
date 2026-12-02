@@ -5,7 +5,7 @@ import { computerSetup, DIRECTIONS } from "./computer.js";
 const SAVE_KEY = "wyverwager.local-duel.v" + RULES_VERSION;
 const PREVIOUS_SAVE_KEY = "wyverwager.local-duel.v4";
 type Turn = { player: Player; move: Move };
-export type Session = { state: Duel; turns: Turn[] };
+export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean };
 
 export function startSession(): Session {
   let state = createDuel();
@@ -16,12 +16,14 @@ export function startSession(): Session {
     state = result.state;
     turns.push({ player: "rival", move });
   }
-  return { state, turns };
+  return { state, turns, placementStarted: false };
 }
 
 export function saveSession(session: Session): boolean {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: RULES_VERSION, turns: session.turns }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      version: RULES_VERSION, turns: session.turns, placementStarted: session.placementStarted,
+    }));
     return true;
   } catch {
     return false;
@@ -83,7 +85,8 @@ export function loadSession(): Session | null {
       turns.push({ player, move });
     }
     if (!state.sides.rival.ready) return null;
-    return { state, turns };
+    const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
+    return { state, turns, placementStarted };
   } catch {
     return null;
   }
