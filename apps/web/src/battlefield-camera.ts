@@ -3,6 +3,7 @@ type CameraView = "both" | "own" | "rival";
 const ART_WIDTH = 1600;
 const ART_HEIGHT = 800;
 const FAR_EDGE_WIDTH = 0.8;
+const FAR_EDGE_INSET = 1 - FAR_EDGE_WIDTH;
 const NEAR_EDGE_INSET = 0.07;
 
 // Bounds of the open grass in the source artwork, in image pixels.
@@ -20,13 +21,13 @@ function cameraOffset(viewport: number, artwork: number, center: number, fractio
 }
 
 function groundProjection(width: number, height: number) {
-  // Project a square onto the grass: narrower at the far edge, wider and shifted right at the near edge.
+  // Project a square onto the grass. The far edge is narrower and sits to the right of the near edge.
   const nearDepth = FAR_EDGE_WIDTH / (1 - NEAR_EDGE_INSET);
   const matrix = [
     FAR_EDGE_WIDTH, 0, 0, 0,
-    NEAR_EDGE_INSET * nearDepth, height / width * nearDepth, 0, (nearDepth - 1) / width,
+    -FAR_EDGE_INSET, height / width * nearDepth, 0, (nearDepth - 1) / width,
     0, 0, 1, 0,
-    0, 0, 0, 1,
+    FAR_EDGE_INSET * width, 0, 0, 1,
   ];
   return "matrix3d(" + matrix.join(", ") + ")";
 }
@@ -67,7 +68,7 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";
     for (const [index, side] of sides.entries()) {
       const field = fields[side];
-      labels[index].style.left = px(x + (field.left + field.width * FAR_EDGE_WIDTH / 2) * scale);
+      labels[index].style.left = px(x + (field.left + field.width * (FAR_EDGE_INSET + FAR_EDGE_WIDTH / 2)) * scale);
       labels[index].style.top = px(y + field.top * scale);
     }
   }
