@@ -4,7 +4,7 @@ export const STARTING_MANA = 10;
 export const MANA_PER_OPPONENT_MOVE = 10;
 export const FIREBOLT_COST = 5;
 
-export const FLEET = [
+export const DRAGON_ROSTER = [
   { id: "thorn", name: "Thornwing", length: 2, shapes: ["straight"] },
   { id: "ember", name: "Embercrest", length: 3, shapes: ["bent", "straight"] },
   { id: "frost", name: "Frostscale", length: 3, shapes: ["straight", "bent"] },
@@ -13,8 +13,8 @@ export const FLEET = [
 ] as const;
 
 export type Player = "challenger" | "rival";
-export type DragonId = (typeof FLEET)[number]["id"];
-export type DragonShape = (typeof FLEET)[number]["shapes"][number];
+export type DragonId = (typeof DRAGON_ROSTER)[number]["id"];
+export type DragonShape = (typeof DRAGON_ROSTER)[number]["shapes"][number];
 export type Direction = "east" | "south" | "west" | "north";
 export type Cell = { row: number; column: number };
 export type Placement = { dragon: DragonId; shape: DragonShape; origin: Cell; direction: Direction };
@@ -90,7 +90,7 @@ export function isBoardCell(cell: Cell): boolean {
 }
 
 export function footprint(placement: Placement): Cell[] {
-  const dragon = FLEET.find(({ id }) => id === placement.dragon);
+  const dragon = DRAGON_ROSTER.find(({ id }) => id === placement.dragon);
   const step = STEPS[placement.direction];
   if (!dragon?.shapes.some(shape => shape === placement.shape) || !step) return [];
   const offsets = placement.shape === "straight"
@@ -139,7 +139,7 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
   const side = state.sides[player];
   const rival = state.sides[otherPlayer(player)];
   const placements = Object.values(side.placements);
-  const rivalFleet = Object.values(rival.placements);
+  const rivalPlacements = Object.values(rival.placements);
   const event = state.lastEvent;
   return {
     phase: state.phase,
@@ -151,9 +151,9 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
     rivalReady: rival.ready,
     placements: placements.map(placement => ({ ...placement, origin: { ...placement.origin } })),
     ownLosses: placements.filter(placement => dragonKilled(placement, rival.shots)).length,
-    rivalLosses: rivalFleet.filter(placement => dragonKilled(placement, side.shots)).length,
+    rivalLosses: rivalPlacements.filter(placement => dragonKilled(placement, side.shots)).length,
     incoming: rival.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, placements, rival.shots) })),
-    outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalFleet, side.shots) })),
+    outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalPlacements, side.shots) })),
     lastEvent: event?.type === "firebolt" ? { ...event, target: { ...event.target } } : event && { ...event },
   };
 }
@@ -166,7 +166,7 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
   const rival = state.sides[opponent];
 
   if (state.phase === "placement") {
-    if (side.ready) return reject("Your fleet is already ready.");
+    if (side.ready) return reject("Your dragons are already ready.");
     if (move.type === "place") {
       const { dragon, shape, direction, origin } = move.placement;
       const candidate = { dragon, shape, direction, origin: { ...origin } };
@@ -180,9 +180,9 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
         },
       };
     }
-    if (move.type !== "ready") return reject("Place your fleet before casting a spell.");
-    if (!FLEET.every(dragon => side.placements[dragon.id])) {
-      return reject("Place all " + FLEET.length + " dragons first.");
+    if (move.type !== "ready") return reject("Place your dragons before casting a spell.");
+    if (!DRAGON_ROSTER.every(dragon => side.placements[dragon.id])) {
+      return reject("Place all " + DRAGON_ROSTER.length + " dragons first.");
     }
     return {
       ok: true,
@@ -203,17 +203,17 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
   if (move.type === "meditate") {
     lastEvent = { type: "meditate", player };
   } else {
-    if (move.type !== "firebolt") return reject("Your fleet is already in battle.");
+    if (move.type !== "firebolt") return reject("Your dragons are already in battle.");
     if (side.mana < FIREBOLT_COST) return reject("You need more mana to cast Firebolt.");
     if (!isBoardCell(move.target)) return reject("Choose a cell in enemy territory.");
     if (side.shots.some(shot => sameCell(shot, move.target))) return reject("That cell has already been revealed.");
 
     const target = { ...move.target };
     const shots = [...side.shots, target];
-    const rivalFleet = Object.values(rival.placements);
+    const rivalPlacements = Object.values(rival.placements);
     updatedSide = { ...side, shots, mana: side.mana - FIREBOLT_COST };
-    lastEvent = { type: "firebolt", player, target, impact: impactAt(target, rivalFleet, shots) };
-    victory = rivalFleet.every(placement => dragonKilled(placement, shots));
+    lastEvent = { type: "firebolt", player, target, impact: impactAt(target, rivalPlacements, shots) };
+    victory = rivalPlacements.every(placement => dragonKilled(placement, shots));
   }
 
   const nextTurn = { turn: opponent, round: state.round + Number(opponent === "challenger") };

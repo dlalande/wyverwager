@@ -1,5 +1,5 @@
 import {
-  applyMove, BOARD_SIZE, FIREBOLT_COST, FLEET, footprint, getPlayerView, isBoardCell,
+  applyMove, BOARD_SIZE, FIREBOLT_COST, DRAGON_ROSTER, footprint, getPlayerView, isBoardCell,
   MANA_PER_OPPONENT_MOVE, placementIssue,
 } from "@wyverwager/game-core";
 import type {
@@ -16,7 +16,7 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 
 const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
-const fleetElement = element("fleet");
+const rosterElement = element("dragon-roster");
 const begin = element<HTMLButtonElement>("begin");
 const firebolt = element<HTMLButtonElement>("firebolt");
 const meditate = element<HTMLButtonElement>("meditate");
@@ -33,7 +33,7 @@ const arrows: Partial<Record<string, Cell>> = {
 
 let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
-let selected: DragonId = FLEET.find(({ id }) => !view.placements.some(item => item.dragon === id))?.id ?? FLEET[0].id;
+let selected: DragonId = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id))?.id ?? DRAGON_ROSTER[0].id;
 let direction: Direction = view.placements.find(item => item.dragon === selected)?.direction ?? "east";
 let selectedShape: DragonShape = shapeFor(selected);
 let armed = false;
@@ -60,7 +60,7 @@ function setMessage(message: string) {
 }
 
 function describe(event: BattleEvent | null) {
-  if (!event) return "The rival has locked in their fleet.";
+  if (!event) return "The rival has placed their dragons.";
   const who = event.player === "challenger" ? "You" : "The rival";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
   const place = event.player === "challenger" ? " in rival territory" : " in your territory";
@@ -103,7 +103,7 @@ function animateLastEvent() {
 
 function shapeFor(id: DragonId): DragonShape {
   return view.placements.find(item => item.dragon === id)?.shape ??
-    FLEET.find(dragon => dragon.id === id)?.shapes[0] ?? FLEET[0].shapes[0];
+    DRAGON_ROSTER.find(dragon => dragon.id === id)?.shapes[0] ?? DRAGON_ROSTER[0].shapes[0];
 }
 
 function selectDragon(id: DragonId) {
@@ -126,8 +126,8 @@ function chooseCell(side: Player, cell: Cell) {
   if (view.phase === "placement" && side === "challenger") {
     const candidate = candidateAt(cell);
     if (!commit("challenger", { type: "place", placement: candidate })) return;
-    setMessage(FLEET.find(({ id }) => id === selected)?.name + " deployed.");
-    const next = FLEET.find(({ id }) => !view.placements.some(item => item.dragon === id));
+    setMessage(DRAGON_ROSTER.find(({ id }) => id === selected)?.name + " placed.");
+    const next = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id));
     if (next) selectDragon(next.id);
     else render();
   } else if (view.phase === "battle" && view.turn === "challenger" && side === "rival" && armed) {
@@ -186,7 +186,7 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
-const fleetButtons = FLEET.map(dragon => {
+const dragonButtons = DRAGON_ROSTER.map(dragon => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "dragon";
@@ -200,10 +200,10 @@ const fleetButtons = FLEET.map(dragon => {
   const length = document.createElement("small");
   text.append(name, length);
   const check = document.createElement("span");
-  check.className = "deployed";
+  check.className = "placed";
   button.append(shape, text, check);
   button.addEventListener("click", () => selectDragon(dragon.id));
-  fleetElement.append(button);
+  rosterElement.append(button);
   return { button, dragon, check, shape, length };
 });
 
@@ -254,7 +254,7 @@ function renderBoards() {
     ].filter(Boolean).join(" ");
     b.className = ["cell", rivalHit ?? "", flashIndex === index && flash?.player === "challenger" ? "burst" : ""]
       .filter(Boolean).join(" ");
-    const dragonName = dragon ? FLEET.find(({ id }) => id === dragon.dragon)?.name : "";
+    const dragonName = dragon ? DRAGON_ROSTER.find(({ id }) => id === dragon.dragon)?.name : "";
     a.setAttribute("aria-label", [cellName(cell), dragonName, ownHit].filter(Boolean).join(", "));
     b.setAttribute("aria-label", [cellName(cell), rivalHit ?? "unrevealed"].join(", "));
     if (rivalHit) b.setAttribute("aria-disabled", "true");
@@ -272,35 +272,35 @@ function render() {
   element("orb").dataset.board = shownBoard;
   element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
   element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
-  element("controls-label").textContent = placing ? "Deployment" : "Spellbook";
+  element("controls-label").textContent = placing ? "Placement" : "Spellbook";
   element("controls-heading").textContent = placing ? "Your dragons" : "Your spells";
   element("phase-label").textContent = placing ? "Placement" : finished ? "Duel complete" : "Round " + view.round;
-  element("duel-heading").textContent = placing ? "Prepare your fleet"
+  element("duel-heading").textContent = placing ? "Place your dragons"
     : finished ? (view.winner === "challenger" ? "Victory" : "Defeat")
     : yourTurn ? "Your turn" : "The rival’s turn";
   element("guidance").textContent = placing ? "Choose a dragon, then select its starting cell."
     : finished ? "Start a new duel to fight again."
     : !yourTurn ? "Waiting for the rival wizard to act."
     : armed ? "Select an unrevealed cell in rival territory." : "Choose a spell to take your turn.";
-  element("own-count").textContent = placing ? view.placements.length + " / " + FLEET.length
-    : (FLEET.length - view.ownLosses) + " remaining";
-  element("rival-count").textContent = placing ? "Under fog" : (FLEET.length - view.rivalLosses) + " remaining";
+  element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
+    : (DRAGON_ROSTER.length - view.ownLosses) + " remaining";
+  element("rival-count").textContent = placing ? "Under fog" : (DRAGON_ROSTER.length - view.rivalLosses) + " remaining";
 
-  for (const { button, dragon, check, shape, length } of fleetButtons) {
-    const deployed = view.placements.find(item => item.dragon === dragon.id);
+  for (const { button, dragon, check, shape, length } of dragonButtons) {
+    const placed = view.placements.find(item => item.dragon === dragon.id);
     const isSelected = selected === dragon.id;
-    const preview: Placement = isSelected ? candidateAt({ row: 0, column: 0 }) : deployed ?? {
+    const preview: Placement = isSelected ? candidateAt({ row: 0, column: 0 }) : placed ?? {
       dragon: dragon.id, shape: dragon.shapes[0], origin: { row: 0, column: 0 }, direction: "east",
     };
     button.setAttribute("aria-pressed", String(isSelected));
-    check.textContent = deployed ? "Placed" : "";
+    check.textContent = placed ? "Placed" : "";
     length.textContent = dragon.length + " cells · " + shapeNames[preview.shape];
     renderFootprint(shape, footprint(preview));
   }
-  element("shape-picker").hidden = !FLEET.some(dragon => dragon.id === selected && dragon.shapes.length > 1);
+  element("shape-picker").hidden = !DRAGON_ROSTER.some(dragon => dragon.id === selected && dragon.shapes.length > 1);
   shapePicker.value = selectedShape;
   element("direction").textContent = "Rotate · " + DIRECTIONS.indexOf(direction) * 90 + "°";
-  begin.disabled = view.placements.length !== FLEET.length;
+  begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
   firebolt.disabled = !yourTurn || view.mana < FIREBOLT_COST;
   firebolt.setAttribute("aria-pressed", String(armed));
   meditate.disabled = !yourTurn;
@@ -316,7 +316,7 @@ rotate.addEventListener("click", () => {
   render();
 });
 shapePicker.addEventListener("change", () => {
-  const shape = FLEET.find(dragon => dragon.id === selected)?.shapes.find(item => item === shapePicker.value);
+  const shape = DRAGON_ROSTER.find(dragon => dragon.id === selected)?.shapes.find(item => item === shapePicker.value);
   if (!shape) return;
   selectedShape = shape;
   render();
@@ -325,7 +325,7 @@ begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
   hoverCell = null;
   shownBoard = "rival";
-  setMessage("Both fleets are ready. You cast first.");
+  setMessage("All dragons are in place. You cast first.");
   render();
   firebolt.focus();
 });
@@ -351,8 +351,8 @@ reset.addEventListener("click", () => {
   window.clearTimeout(animationTimer);
   session = startSession();
   view = getPlayerView(session.state, "challenger");
-  selected = FLEET[0].id;
-  selectedShape = FLEET[0].shapes[0];
+  selected = DRAGON_ROSTER[0].id;
+  selectedShape = DRAGON_ROSTER[0].shapes[0];
   direction = "east";
   hoverCell = null;
   armed = false;
@@ -361,7 +361,7 @@ reset.addEventListener("click", () => {
   save();
   setMessage(describe(null));
   render();
-  fleetButtons[0].button.focus();
+  dragonButtons[0].button.focus();
 });
 
 save();

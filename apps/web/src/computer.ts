@@ -1,5 +1,5 @@
 import {
-  BOARD_SIZE, FIREBOLT_COST, FLEET, isBoardCell, placementIssue,
+  BOARD_SIZE, FIREBOLT_COST, DRAGON_ROSTER, isBoardCell, placementIssue,
 } from "@wyverwager/game-core";
 import type { Cell, Direction, Move, Placement, PlayerView } from "@wyverwager/game-core";
 
@@ -18,7 +18,7 @@ function choose<T>(choices: T[]): T {
 
 export function computerSetup(): Move[] {
   const placements: Placement[] = [];
-  for (const { id, shapes } of [...FLEET].reverse()) {
+  for (const { id, shapes } of [...DRAGON_ROSTER].reverse()) {
     const options = BOARD_CELLS.flatMap(origin => DIRECTIONS.flatMap(direction =>
       shapes.map(shape => ({ dragon: id, shape, origin, direction })),
     ));

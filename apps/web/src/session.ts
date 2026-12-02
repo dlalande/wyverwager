@@ -1,4 +1,4 @@
-import { applyMove, createDuel, FLEET, isBoardCell, RULES_VERSION } from "@wyverwager/game-core";
+import { applyMove, createDuel, DRAGON_ROSTER, isBoardCell, RULES_VERSION } from "@wyverwager/game-core";
 import type { Cell, Duel, Move, Player } from "@wyverwager/game-core";
 import { computerSetup, DIRECTIONS } from "./computer.js";
 
@@ -47,7 +47,7 @@ function readMove(value: unknown): Move | null {
   }
   if (move?.type === "place") {
     const placement = record(move.placement);
-    const dragon = FLEET.find(({ id }) => id === placement?.dragon);
+    const dragon = DRAGON_ROSTER.find(({ id }) => id === placement?.dragon);
     const shape = dragon?.shapes.find(item => item === placement?.shape);
     const direction = DIRECTIONS.find(item => item === placement?.direction);
     const origin = readCell(placement?.origin);

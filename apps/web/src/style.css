@@ -238,7 +238,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 .controls-heading { padding-bottom: 15px; border-bottom: 1px solid #a6ad7b32; margin-bottom: 15px; }
 .controls-heading h2 { font-size: 25px; }
-.fleet, .spells { display: grid; gap: 8px; }
+.dragon-roster, .spells { display: grid; gap: 8px; }
 .dragon, .spell {
   width: 100%;
   display: flex;
@@ -282,7 +282,7 @@ p, h1, h2, h3 { margin: 0; }
   border-radius: 7px;
   background: #233128;
 }
-.deployed { color: var(--green); font-size: .65rem; margin-left: auto; }
+.placed { color: var(--green); font-size: .65rem; margin-left: auto; }
 .rotate-button, .primary-button {
   width: 100%;
   min-height: 42px;
@@ -331,9 +331,9 @@ p, h1, h2, h3 { margin: 0; }
   .layout { grid-template-columns: minmax(0, 1fr); padding-bottom: 25px; }
   .controls { padding: 14px; }
   .controls-heading { padding-bottom: 10px; margin-bottom: 10px; }
-  .fleet { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+  .dragon-roster { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
   .dragon { flex-wrap: wrap; align-content: center; column-gap: 6px; row-gap: 3px; }
-  .deployed { width: 100%; margin-left: 0; }
+  .placed { width: 100%; margin-left: 0; }
   .rotate-button, .primary-button { display: inline-flex; align-items: center; width: calc(50% - 3px); }
   .rotate-button { justify-content: center; }
   .spells { grid-template-columns: 1fr 1fr; }
