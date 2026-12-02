@@ -16,6 +16,7 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 
 const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
+const orb = element("orb");
 const rosterElement = element("dragon-roster");
 const begin = element<HTMLButtonElement>("begin");
 const meditate = element<HTMLButtonElement>("meditate");
@@ -227,9 +228,14 @@ function selectSpell(spell: AttackSpell) {
   }
   armed = armed === spell ? null : spell;
   hoverCell = null;
-  if (armed) shownBoard = "rival";
+  if (armed) showTerritory("rival");
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
+}
+
+function showTerritory(side: "own" | "rival") {
+  orb.classList.add("camera-motion");
+  shownBoard = side;
 }
 const dragonButtons = DRAGON_ROSTER.map(dragon => {
   const button = document.createElement("button");
@@ -313,10 +319,11 @@ function render() {
   const placing = view.phase === "placement";
   const finished = view.phase === "finished";
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
+  element("game-layout").dataset.phase = placing ? "placement" : "battle";
   element("placement-controls").hidden = !placing;
   element("battle-controls").hidden = placing;
   element("board-switch").hidden = placing;
-  element("orb").dataset.board = shownBoard;
+  orb.dataset.board = shownBoard;
   element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
   element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
   element("controls-label").textContent = placing ? "Placement" : "Spellbook";
@@ -373,17 +380,17 @@ shapePicker.addEventListener("change", () => {
 begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
   hoverCell = null;
-  shownBoard = "rival";
+  showTerritory("rival");
   setMessage("All dragons are in place. You cast first.");
   render();
   spellButtons[0].button.focus();
 });
 element("show-own").addEventListener("click", () => {
-  shownBoard = "own";
+  showTerritory("own");
   render();
 });
 element("show-rival").addEventListener("click", () => {
-  shownBoard = "rival";
+  showTerritory("rival");
   render();
 });
 meditate.addEventListener("click", () => playMove({ type: "meditate" }));
@@ -399,7 +406,7 @@ reset.addEventListener("click", () => {
   direction = "east";
   hoverCell = null;
   armed = null;
-  shownBoard = "own";
+  showTerritory("own");
   animatedEvent = null;
   save();
   setMessage(describe(null));
