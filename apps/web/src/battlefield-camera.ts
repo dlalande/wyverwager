@@ -6,11 +6,11 @@ const FAR_EDGE_WIDTH = 0.8;
 const FAR_EDGE_INSET = 1 - FAR_EDGE_WIDTH;
 const NEAR_EDGE_INSET = 0.07;
 
-// Bounds of the open grass in the source artwork, in image pixels.
-const fields = {
-  own: { left: 140, top: 305, width: 520, height: 330 },
-  rival: { left: 925, top: 305, width: 520, height: 330 },
-} as const;
+// Both boards share a shape and elevation. Only their horizontal positions differ.
+const FIELD_TOP = 305;
+const FIELD_WIDTH = 520;
+const FIELD_HEIGHT = 330;
+const fieldLeft = { own: 140, rival: 925 } as const;
 
 const sides = ["own", "rival"] as const;
 const px = (value: number) => value + "px";
@@ -36,15 +36,14 @@ export function createBattlefieldCamera(orb: HTMLElement) {
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   scene.style.width = px(ART_WIDTH);
   scene.style.height = px(ART_HEIGHT);
+  scene.style.setProperty("--ground-projection", groundProjection(FIELD_WIDTH, FIELD_HEIGHT));
 
   const labels = sides.map(side => {
-    const { left, top, width, height } = fields[side];
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
-    territory.style.left = px(left);
-    territory.style.top = px(top);
-    territory.style.width = px(width);
-    territory.style.height = px(height);
-    territory.style.setProperty("--ground-projection", groundProjection(width, height));
+    territory.style.left = px(fieldLeft[side]);
+    territory.style.top = px(FIELD_TOP);
+    territory.style.width = px(FIELD_WIDTH);
+    territory.style.height = px(FIELD_HEIGHT);
     return orb.querySelector<HTMLElement>(".territory-title." + side)!;
   });
 
@@ -55,21 +54,21 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     const height = orb.clientHeight;
     if (!width || !height) return;
 
-    const field = current && current !== "both" ? fields[current] : null;
-    const scale = field
-      ? Math.min(width * 0.88 / field.width, height * 0.83 / field.height)
-      : Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 44) / fields.own.height);
-    const x = cameraOffset(width, ART_WIDTH * scale,
-      (field ? field.left + field.width / 2 : ART_WIDTH / 2) * scale, 0.5);
-    const y = cameraOffset(height, ART_HEIGHT * scale,
-      (field ? field.top + field.height / 2 : ART_HEIGHT / 2 + 20) * scale, field ? 0.54 : 0.5);
+    const focus = current && current !== "both" ? current : null;
+    const scale = focus
+      ? Math.min(width * 0.88 / FIELD_WIDTH, height * 0.83 / FIELD_HEIGHT)
+      : Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 44) / FIELD_HEIGHT);
+    const centerX = focus ? fieldLeft[focus] + FIELD_WIDTH / 2 : ART_WIDTH / 2;
+    const centerY = focus ? FIELD_TOP + FIELD_HEIGHT / 2 : ART_HEIGHT / 2 + 20;
+    const x = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
+    const y = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, focus ? 0.54 : 0.5);
 
     // The grids and the terrain share a camera so a cell never slides over the art.
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";
     for (const [index, side] of sides.entries()) {
-      const field = fields[side];
-      labels[index].style.left = px(x + (field.left + field.width * (FAR_EDGE_INSET + FAR_EDGE_WIDTH / 2)) * scale);
-      labels[index].style.top = px(y + field.top * scale);
+      const titleX = fieldLeft[side] + FIELD_WIDTH * (FAR_EDGE_INSET + FAR_EDGE_WIDTH / 2);
+      labels[index].style.left = px(x + titleX * scale);
+      labels[index].style.top = px(y + FIELD_TOP * scale);
     }
   }
 

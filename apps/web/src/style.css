@@ -184,7 +184,7 @@ p, h1, h2, h3 { margin: 0; }
 .half-shadow .cell::before {
   position: absolute;
   content: "";
-  inset: -1px;
+  inset: 0;
   z-index: 2;
   background: #09130d;
   opacity: .5;
