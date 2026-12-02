@@ -162,7 +162,7 @@ p, h1, h2, h3 { margin: 0; }
   pointer-events: none;
   transition: opacity .5s ease-out;
 }
-.half-shadow .cell:is(.miss, .hit, .sunk)::before { opacity: 0; }
+.half-shadow .cell:is(.miss, .hit, .kill)::before { opacity: 0; }
 .cell.occupied {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
   border-color: var(--dragon-color);
@@ -188,16 +188,16 @@ p, h1, h2, h3 { margin: 0; }
 .cell.invalid-ghost { background: #b74a5e70; border-color: #ff9ba2; }
 .cell.miss { background: #c9cbef17; }
 .cell.miss .cell-mark { width: 17%; aspect-ratio: 1; border-radius: 50%; background: #dbd9ec; }
-.cell.hit, .cell.sunk { background: #772c37b5; border-color: #ef9c7d8c; }
-.cell.hit .cell-mark, .cell.sunk .cell-mark {
+.cell.hit, .cell.kill { background: #772c37b5; border-color: #ef9c7d8c; }
+.cell.hit .cell-mark, .cell.kill .cell-mark {
   width: 48%;
   height: 48%;
   background: #fbc598;
   transform: none;
   clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
 }
-.cell.sunk { background: #3a232ce6; border-color: #d78c8f; }
-.cell.sunk .cell-mark { background: #f5969f; }
+.cell.kill { background: #3a232ce6; border-color: #d78c8f; }
+.cell.kill .cell-mark { background: #f5969f; }
 .cell.burst { z-index: 3; }
 .cell.burst::after {
   position: absolute;

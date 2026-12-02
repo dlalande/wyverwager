@@ -24,7 +24,7 @@ export type Move =
   | { type: "firebolt"; target: Cell }
   | { type: "meditate" };
 
-export type Impact = "miss" | "hit" | "sunk";
+export type Impact = "miss" | "hit" | "kill";
 export type BattleEvent =
   | { type: "firebolt"; player: Player; target: Cell; impact: Impact }
   | { type: "meditate"; player: Player };
@@ -125,14 +125,14 @@ export function createDuel(): Duel {
   };
 }
 
-function dragonSunk(placement: Placement, shots: Cell[]): boolean {
+function dragonKilled(placement: Placement, shots: Cell[]): boolean {
   return footprint(placement).every(cell => shots.some(shot => sameCell(cell, shot)));
 }
 
 function impactAt(target: Cell, placements: Placement[], shots: Cell[]): Impact {
   const dragon = placements.find(placement => footprint(placement).some(cell => sameCell(cell, target)));
   if (!dragon) return "miss";
-  return dragonSunk(dragon, shots) ? "sunk" : "hit";
+  return dragonKilled(dragon, shots) ? "kill" : "hit";
 }
 
 export function getPlayerView(state: Duel, player: Player): PlayerView {
@@ -150,8 +150,8 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
     ready: side.ready,
     rivalReady: rival.ready,
     placements: placements.map(placement => ({ ...placement, origin: { ...placement.origin } })),
-    ownLosses: placements.filter(placement => dragonSunk(placement, rival.shots)).length,
-    rivalLosses: rivalFleet.filter(placement => dragonSunk(placement, side.shots)).length,
+    ownLosses: placements.filter(placement => dragonKilled(placement, rival.shots)).length,
+    rivalLosses: rivalFleet.filter(placement => dragonKilled(placement, side.shots)).length,
     incoming: rival.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, placements, rival.shots) })),
     outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalFleet, side.shots) })),
     lastEvent: event?.type === "firebolt" ? { ...event, target: { ...event.target } } : event && { ...event },
@@ -213,7 +213,7 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     const rivalFleet = Object.values(rival.placements);
     updatedSide = { ...side, shots, mana: side.mana - FIREBOLT_COST };
     lastEvent = { type: "firebolt", player, target, impact: impactAt(target, rivalFleet, shots) };
-    victory = rivalFleet.every(placement => dragonSunk(placement, shots));
+    victory = rivalFleet.every(placement => dragonKilled(placement, shots));
   }
 
   const nextTurn = { turn: opponent, round: state.round + Number(opponent === "challenger") };

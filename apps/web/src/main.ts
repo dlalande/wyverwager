@@ -64,7 +64,7 @@ function describe(event: BattleEvent | null) {
   const who = event.player === "challenger" ? "You" : "The rival";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
   const place = event.player === "challenger" ? " in rival territory" : " in your territory";
-  const outcome = { miss: "missed", hit: "struck a dragon", sunk: "vanquished a dragon" }[event.impact];
+  const outcome = { miss: "missed", hit: "struck a dragon", kill: "vanquished a dragon" }[event.impact];
   return who + " cast Firebolt" + place + " and " + outcome + ".";
 }
 
