@@ -154,7 +154,10 @@ p, h1, h2, h3 { margin: 0; }
   display: grid;
   grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
   grid-template-rows: repeat(var(--board-size), minmax(0, 1fr));
-  height: 100%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: var(--ground-projection);
+  transform-origin: top left;
 }
 .cell {
   position: relative;
