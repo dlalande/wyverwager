@@ -3,10 +3,10 @@ export const BOARD_SIZE = 14;
 export const STARTING_MANA = 10;
 export const MANA_PER_OPPONENT_MOVE = 10;
 export const ATTACK_SPELLS = {
-  firebolt: { name: "Firebolt", cost: 5 },
-  explode: { name: "Explode", cost: 20 },
-  verticalBlast: { name: "Vertical Blast", cost: 35 },
-  horizontalBlast: { name: "Horizontal Blast", cost: 35 },
+  firebolt: { name: "Lightning Bolt", cost: 5 },
+  explode: { name: "Fireball", cost: 20 },
+  verticalBlast: { name: "Blood Storm", cost: 35 },
+  horizontalBlast: { name: "Ice Strike", cost: 35 },
   dragonFury: { name: "Dragon Fury", cost: 60 },
 } as const;
 

@@ -200,6 +200,7 @@ p, h1, h2, h3 { margin: 0; }
 .cell.kill { background: #3a232ce6; border-color: #d78c8f; }
 .cell.kill .cell-mark { background: #f5969f; }
 .cell.burst { z-index: 3; }
+.firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }
 .verticalBlast { --spell-light: #ffcdde; --spell-glow: #e985b1; --spell-shadow: #9d355a; }
 .horizontalBlast { --spell-light: #d9f5ff; --spell-glow: #8dd5eb; --spell-shadow: #427dca; }
 .dragonFury { --spell-light: #ede0ff; --spell-glow: #cba0f5; --spell-shadow: #a051c0; }

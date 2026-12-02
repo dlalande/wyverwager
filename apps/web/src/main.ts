@@ -192,7 +192,7 @@ function createBoard(board: HTMLElement, side: Player) {
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
 const spellDetails: Record<AttackSpell, { icon: string; effect: string }> = {
-  firebolt: { icon: "✹", effect: "One cell" },
+  firebolt: { icon: "ϟ", effect: "One cell" },
   explode: { icon: "✷", effect: "2 × 2 area" },
   verticalBlast: { icon: "↕", effect: "Whole column" },
   horizontalBlast: { icon: "↔", effect: "Whole row" },
