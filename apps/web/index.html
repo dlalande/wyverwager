@@ -33,18 +33,18 @@
         <button type="button" id="show-own" aria-pressed="false">Your territory</button>
         <button type="button" id="show-rival" aria-pressed="false">Rival territory</button>
       </div>
-      <div class="orb" id="orb" data-board="both">
-        <div class="terrain" aria-hidden="true"></div>
-        <div class="territories">
+      <div class="orb" id="orb" data-camera="both">
+        <div class="battlefield-scene">
+          <div class="terrain" aria-hidden="true"></div>
           <section class="territory own" aria-labelledby="own-heading">
-            <div class="territory-title"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
             <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
           </section>
           <section class="territory rival" aria-labelledby="rival-heading">
-            <div class="territory-title"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
             <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
           </section>
         </div>
+        <div class="territory-title own"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
+        <div class="territory-title rival"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
       </div>
       <div class="battle-note" aria-live="polite">
         <span class="note-icon" aria-hidden="true">◆</span>
