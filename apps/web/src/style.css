@@ -91,7 +91,6 @@ p, h1, h2, h3 { margin: 0; }
   --overview-width: min(40%, 114cqh);
   --board-y: 57%;
   --tilt: 60deg;
-  --land-slant: 4deg;
   --camera-ease: 700ms cubic-bezier(.22, .7, .24, 1);
   position: relative;
   container-type: size;
@@ -188,7 +187,7 @@ p, h1, h2, h3 { margin: 0; }
   grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
   grid-template-rows: repeat(var(--board-size), minmax(0, 1fr));
   aspect-ratio: 1;
-  transform: perspective(212cqw) rotateX(var(--tilt)) skewX(var(--land-slant));
+  transform: rotateX(var(--tilt));
 }
 .cell {
   position: relative;
@@ -427,7 +426,6 @@ p, h1, h2, h3 { margin: 0; }
     height: clamp(290px, 76vw, 550px);
     border-radius: 14% 14% 11% 11% / 11% 11% 9% 9%;
     --tilt: 45deg;
-    --land-slant: 4deg;
   }
   .layout[data-phase="placement"] .territory.own,
   .orb[data-board="own"] .territory.own,
