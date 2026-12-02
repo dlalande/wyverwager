@@ -1,8 +1,17 @@
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 export const BOARD_SIZE = 14;
 export const STARTING_MANA = 10;
 export const MANA_PER_OPPONENT_MOVE = 10;
-export const FIREBOLT_COST = 5;
+export const ATTACK_SPELLS = {
+  firebolt: { name: "Firebolt", cost: 5 },
+  explode: { name: "Explode", cost: 20 },
+  verticalBlast: { name: "Vertical Blast", cost: 35 },
+  horizontalBlast: { name: "Horizontal Blast", cost: 35 },
+  dragonFury: { name: "Dragon Fury", cost: 60 },
+} as const;
+
+export type AttackSpell = keyof typeof ATTACK_SPELLS;
+export type TargetedSpell = Exclude<AttackSpell, "dragonFury">;
 
 export const DRAGON_ROSTER = [
   { id: "thorn", name: "Thornwing", length: 2, shapes: ["straight"] },
@@ -21,12 +30,13 @@ export type Placement = { dragon: DragonId; shape: DragonShape; origin: Cell; di
 export type Move =
   | { type: "place"; placement: Placement }
   | { type: "ready" }
-  | { type: "firebolt"; target: Cell }
+  | { type: TargetedSpell; target: Cell }
+  | { type: "dragonFury"; seed: number }
   | { type: "meditate" };
 
 export type Impact = "miss" | "hit" | "kill";
 export type BattleEvent =
-  | { type: "firebolt"; player: Player; target: Cell; impact: Impact }
+  | { type: "attack"; player: Player; spell: AttackSpell; cells: Cell[]; revealed: RevealedCell[]; kills: number }
   | { type: "meditate"; player: Player };
 
 type Side = {
@@ -87,6 +97,34 @@ export function otherPlayer(player: Player): Player {
 export function isBoardCell(cell: Cell): boolean {
   return Number.isInteger(cell.row) && Number.isInteger(cell.column) &&
     cell.row >= 0 && cell.row < BOARD_SIZE && cell.column >= 0 && cell.column < BOARD_SIZE;
+}
+
+export function spellFootprint(spell: TargetedSpell, target: Cell): Cell[] {
+  if (!isBoardCell(target)) return [];
+  const { row, column } = target;
+  switch (spell) {
+    case "firebolt": return [{ ...target }];
+    case "explode": {
+      const nextRow = row === BOARD_SIZE - 1 ? row - 1 : row + 1;
+      const nextColumn = column === BOARD_SIZE - 1 ? column - 1 : column + 1;
+      return [{ ...target }, { row, column: nextColumn }, { row: nextRow, column }, { row: nextRow, column: nextColumn }];
+    }
+    case "verticalBlast": return Array.from({ length: BOARD_SIZE }, (_, row) => ({ row, column }));
+    case "horizontalBlast": return Array.from({ length: BOARD_SIZE }, (_, column) => ({ row, column }));
+  }
+}
+
+function furyFootprint(seed: number, dragons: number): Cell[] {
+  // Save the seed with the move so replays resolve the same blasts.
+  let random = seed;
+  const nextCoordinate = () => {
+    random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
+    return Math.floor(random / 2 ** 32 * BOARD_SIZE);
+  };
+  const cells = Array.from({ length: dragons }, () => spellFootprint("explode", {
+    row: nextCoordinate(), column: nextCoordinate(),
+  })).flat();
+  return [...new Map(cells.map(cell => [cell.row * BOARD_SIZE + cell.column, cell])).values()];
 }
 
 export function footprint(placement: Placement): Cell[] {
@@ -154,7 +192,11 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
     rivalLosses: rivalPlacements.filter(placement => dragonKilled(placement, side.shots)).length,
     incoming: rival.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, placements, rival.shots) })),
     outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalPlacements, side.shots) })),
-    lastEvent: event?.type === "firebolt" ? { ...event, target: { ...event.target } } : event && { ...event },
+    lastEvent: event?.type === "attack" ? {
+      ...event,
+      cells: event.cells.map(cell => ({ ...cell })),
+      revealed: event.revealed.map(({ cell, impact }) => ({ cell: { ...cell }, impact })),
+    } : event && { ...event },
   };
 }
 
@@ -203,17 +245,32 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
   if (move.type === "meditate") {
     lastEvent = { type: "meditate", player };
   } else {
-    if (move.type !== "firebolt") return reject("Your dragons are already in battle.");
-    if (side.mana < FIREBOLT_COST) return reject("You need more mana to cast Firebolt.");
-    if (!isBoardCell(move.target)) return reject("Choose a cell in enemy territory.");
-    if (side.shots.some(shot => sameCell(shot, move.target))) return reject("That cell has already been revealed.");
-
-    const target = { ...move.target };
-    const shots = [...side.shots, target];
+    if (move.type === "place" || move.type === "ready") return reject("Your dragons are already in battle.");
+    const { name, cost } = ATTACK_SPELLS[move.type];
+    if (side.mana < cost) return reject("You need more mana to cast " + name + ".");
+    let cells: Cell[];
+    if (move.type === "dragonFury") {
+      if (!Number.isInteger(move.seed) || move.seed < 0 || move.seed > 0xffffffff) {
+        return reject("Dragon Fury needs a valid cast seed.");
+      }
+      const dragons = Object.values(side.placements).filter(placement => !dragonKilled(placement, rival.shots));
+      cells = furyFootprint(move.seed, dragons.length);
+    } else {
+      cells = spellFootprint(move.type, move.target);
+      if (!cells.length) return reject("Choose a cell in enemy territory.");
+    }
+    const fresh = cells.filter(cell => !side.shots.some(shot => sameCell(shot, cell)));
+    if (move.type === "firebolt" && !fresh.length) return reject("That cell has already been revealed.");
+    const shots = [...side.shots, ...fresh];
     const rivalPlacements = Object.values(rival.placements);
-    updatedSide = { ...side, shots, mana: side.mana - FIREBOLT_COST };
-    lastEvent = { type: "firebolt", player, target, impact: impactAt(target, rivalPlacements, shots) };
-    victory = rivalPlacements.every(placement => dragonKilled(placement, shots));
+    const defeated = rivalPlacements.filter(placement => dragonKilled(placement, shots));
+    updatedSide = { ...side, shots, mana: side.mana - cost };
+    lastEvent = {
+      type: "attack", player, spell: move.type, cells,
+      revealed: fresh.map(cell => ({ cell, impact: impactAt(cell, rivalPlacements, shots) })),
+      kills: defeated.filter(placement => !dragonKilled(placement, side.shots)).length,
+    };
+    victory = defeated.length === rivalPlacements.length;
   }
 
   const nextTurn = { turn: opponent, round: state.round + Number(opponent === "challenger") };

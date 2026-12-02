@@ -1,5 +1,5 @@
 import {
-  BOARD_SIZE, FIREBOLT_COST, DRAGON_ROSTER, isBoardCell, placementIssue,
+  ATTACK_SPELLS, BOARD_SIZE, DRAGON_ROSTER, isBoardCell, placementIssue,
 } from "@wyverwager/game-core";
 import type { Cell, Direction, Move, Placement, PlayerView } from "@wyverwager/game-core";
 
@@ -29,7 +29,7 @@ export function computerSetup(): Move[] {
 }
 
 export function computerMove(view: PlayerView): Move {
-  if (view.mana < FIREBOLT_COST) return { type: "meditate" };
+  if (view.mana < ATTACK_SPELLS.firebolt.cost) return { type: "meditate" };
   const revealed = new Set(view.outgoing.map(({ cell }) => cellKey(cell)));
   const open = (cell: Cell) => isBoardCell(cell) && !revealed.has(cellKey(cell));
   const nearby = view.outgoing.filter(({ impact }) => impact === "hit").flatMap(({ cell: { row, column } }) => [

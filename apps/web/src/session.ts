@@ -3,6 +3,7 @@ import type { Cell, Duel, Move, Player } from "@wyverwager/game-core";
 import { computerSetup, DIRECTIONS } from "./computer.js";
 
 const SAVE_KEY = "wyverwager.local-duel.v" + RULES_VERSION;
+const PREVIOUS_SAVE_KEY = "wyverwager.local-duel.v4";
 type Turn = { player: Player; move: Move };
 export type Session = { state: Duel; turns: Turn[] };
 
@@ -41,9 +42,13 @@ function readCell(value: unknown): Cell | null {
 function readMove(value: unknown): Move | null {
   const move = record(value);
   if (move?.type === "ready" || move?.type === "meditate") return { type: move.type };
-  if (move?.type === "firebolt") {
+  if (move?.type === "firebolt" || move?.type === "explode" ||
+      move?.type === "verticalBlast" || move?.type === "horizontalBlast") {
     const target = readCell(move.target);
-    return target && { type: "firebolt", target };
+    return target && { type: move.type, target };
+  }
+  if (move?.type === "dragonFury" && typeof move.seed === "number") {
+    return { type: "dragonFury", seed: move.seed };
   }
   if (move?.type === "place") {
     const placement = record(move.placement);
@@ -60,10 +65,11 @@ function readMove(value: unknown): Move | null {
 
 export function loadSession(): Session | null {
   try {
-    const stored = localStorage.getItem(SAVE_KEY);
+    const current = localStorage.getItem(SAVE_KEY);
+    const stored = current ?? localStorage.getItem(PREVIOUS_SAVE_KEY);
     if (!stored) return null;
     const data = record(JSON.parse(stored));
-    if (data?.version !== RULES_VERSION || !Array.isArray(data.turns)) return null;
+    if (data?.version !== (current === null ? 4 : RULES_VERSION) || !Array.isArray(data.turns)) return null;
     let state = createDuel();
     const turns: Turn[] = [];
     for (const entry of data.turns) {

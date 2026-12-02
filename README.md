@@ -1,6 +1,6 @@
 # Wyverwager
 
-A browser-first wizard duel. Place your dragons, cast Firebolt into enemy fog, and use Meditate to pass your turn for free. Mana replenishes after the rival acts. The first playable version pits you against a local computer opponent.
+A browser-first wizard duel. Place your dragons, cast spells into enemy fog, and use Meditate to pass your turn for free. Mana replenishes after the rival acts. The first playable version pits you against a local computer opponent.
 
 ## Run locally
 

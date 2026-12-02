@@ -1,9 +1,9 @@
 import {
-  applyMove, BOARD_SIZE, FIREBOLT_COST, DRAGON_ROSTER, footprint, getPlayerView, isBoardCell,
-  MANA_PER_OPPONENT_MOVE, placementIssue,
+  applyMove, ATTACK_SPELLS, BOARD_SIZE, DRAGON_ROSTER, footprint, getPlayerView, isBoardCell,
+  MANA_PER_OPPONENT_MOVE, placementIssue, spellFootprint,
 } from "@wyverwager/game-core";
 import type {
-  BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView,
+  AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startSession } from "./session.js";
@@ -18,7 +18,6 @@ const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const rosterElement = element("dragon-roster");
 const begin = element<HTMLButtonElement>("begin");
-const firebolt = element<HTMLButtonElement>("firebolt");
 const meditate = element<HTMLButtonElement>("meditate");
 const rotate = element<HTMLButtonElement>("rotate");
 const shapePicker = element<HTMLSelectElement>("dragon-shape");
@@ -36,7 +35,7 @@ let view = getPlayerView(session.state, "challenger");
 let selected: DragonId = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id))?.id ?? DRAGON_ROSTER[0].id;
 let direction: Direction = view.placements.find(item => item.dragon === selected)?.direction ?? "east";
 let selectedShape: DragonShape = shapeFor(selected);
-let armed = false;
+let armed: TargetedSpell | null = null;
 let shownBoard: "own" | "rival" = view.phase === "placement" ? "own" : "rival";
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
@@ -64,8 +63,12 @@ function describe(event: BattleEvent | null) {
   const who = event.player === "challenger" ? "You" : "The rival";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
   const place = event.player === "challenger" ? " in rival territory" : " in your territory";
-  const outcome = { miss: "missed", hit: "struck a dragon", kill: "vanquished a dragon" }[event.impact];
-  return who + " cast Firebolt" + place + " and " + outcome + ".";
+  const cast = who + " cast " + ATTACK_SPELLS[event.spell].name + place;
+  const hits = event.revealed.filter(({ impact }) => impact !== "miss").length;
+  if (!event.revealed.length) return cast + " and revealed no new cells.";
+  if (event.kills === 1) return cast + " and vanquished a dragon.";
+  if (event.kills > 1) return cast + " and vanquished " + event.kills + " dragons.";
+  return cast + (hits ? " and struck a dragon." : " and missed.");
 }
 
 function commit(player: Player, move: Move) {
@@ -94,7 +97,7 @@ function scheduleOpponent() {
 
 function animateLastEvent() {
   window.clearTimeout(animationTimer);
-  animatedEvent = view.lastEvent?.type === "firebolt" ? view.lastEvent : null;
+  animatedEvent = view.lastEvent?.type === "attack" ? view.lastEvent : null;
   animationTimer = window.setTimeout(() => {
     animatedEvent = null;
     renderBoards();
@@ -115,7 +118,8 @@ function selectDragon(id: DragonId) {
 
 function playMove(move: Move) {
   if (!commit("challenger", move)) return;
-  armed = false;
+  armed = null;
+  hoverCell = null;
   setMessage(describe(view.lastEvent));
   animateLastEvent();
   render();
@@ -131,12 +135,13 @@ function chooseCell(side: Player, cell: Cell) {
     if (next) selectDragon(next.id);
     else render();
   } else if (view.phase === "battle" && view.turn === "challenger" && side === "rival" && armed) {
-    playMove({ type: "firebolt", target: cell });
+    playMove({ type: armed, target: cell });
   }
 }
 
 function createBoard(board: HTMLElement, side: Player) {
   let cursor = 0;
+  const canPreview = () => side === "challenger" ? view.phase === "placement" : armed !== null;
   board.style.setProperty("--board-size", String(BOARD_SIZE));
   const buttons = BOARD_CELLS.map((cell, index) => {
     const button = document.createElement("button");
@@ -148,27 +153,27 @@ function createBoard(board: HTMLElement, side: Player) {
     button.append(mark);
     button.addEventListener("click", () => chooseCell(side, cell));
     button.addEventListener("pointerenter", event => {
-      if (event.pointerType === "mouse" && side === "challenger" && view.phase === "placement") {
+      if (event.pointerType === "mouse" && canPreview()) {
         hoverCell = cell;
         renderBoards();
       }
     });
     button.addEventListener("focus", () => {
       cursor = index;
-      if (side === "challenger" && view.phase === "placement") hoverCell = cell;
+      if (canPreview()) hoverCell = cell;
       renderBoards();
     });
     return button;
   });
   board.replaceChildren(...buttons);
   board.addEventListener("pointerleave", () => {
-    if (side === "challenger") {
+    if (canPreview()) {
       hoverCell = null;
       renderBoards();
     }
   });
   board.addEventListener("focusout", event => {
-    if (side === "challenger" && !board.contains(event.relatedTarget as Node | null)) {
+    if (canPreview() && !board.contains(event.relatedTarget as Node | null)) {
       hoverCell = null;
       renderBoards();
     }
@@ -186,6 +191,46 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
+const spellDetails: Record<AttackSpell, { icon: string; effect: string }> = {
+  firebolt: { icon: "✹", effect: "One cell" },
+  explode: { icon: "✷", effect: "2 × 2 area" },
+  verticalBlast: { icon: "↕", effect: "Whole column" },
+  horizontalBlast: { icon: "↔", effect: "Whole row" },
+  dragonFury: { icon: "✺", effect: "Random blast per living dragon" },
+};
+const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
+  const spell = key as AttackSpell;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = spell;
+  button.className = "spell " + spell;
+  const icon = document.createElement("span");
+  icon.className = "spell-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = spellDetails[spell].icon;
+  const text = document.createElement("span");
+  const name = document.createElement("strong");
+  name.textContent = ATTACK_SPELLS[spell].name;
+  const detail = document.createElement("small");
+  detail.textContent = ATTACK_SPELLS[spell].cost + " mana · " + spellDetails[spell].effect;
+  text.append(name, detail);
+  button.append(icon, text);
+  button.addEventListener("click", () => selectSpell(spell));
+  element("spells").insertBefore(button, meditate);
+  return { spell, button };
+});
+
+function selectSpell(spell: AttackSpell) {
+  if (spell === "dragonFury") {
+    playMove({ type: spell, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
+    return;
+  }
+  armed = armed === spell ? null : spell;
+  hoverCell = null;
+  if (armed) shownBoard = "rival";
+  render();
+  if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
+}
 const dragonButtons = DRAGON_ROSTER.map(dragon => {
   const button = document.createElement("button");
   button.type = "button";
@@ -220,7 +265,7 @@ function renderFootprint(icon: HTMLElement, cells: Cell[]) {
 
 function renderBoards() {
   const placing = view.phase === "placement";
-  const targeting = armed && view.phase === "battle" && view.turn === "challenger";
+  const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
   ownBoard.classList.toggle("half-shadow", !placing);
   rivalBoard.classList.toggle("show-grid", targeting);
@@ -234,8 +279,9 @@ function renderBoards() {
   const candidate = placing && hoverCell ? candidateAt(hoverCell) : null;
   const ghost = new Set(candidate ? footprint(candidate).filter(isBoardCell).map(cellKey) : []);
   const invalid = candidate && placementIssue(view.placements, candidate);
-  const flash = animatedEvent?.type === "firebolt" ? animatedEvent : null;
-  const flashIndex = flash ? cellKey(flash.target) : -1;
+  const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
+  const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
+  const flashing = new Set(flash?.cells.map(cellKey));
 
   for (const [index, cell] of BOARD_CELLS.entries()) {
     const dragon = occupied.get(index);
@@ -250,14 +296,15 @@ function renderBoards() {
     a.className = [
       "cell", dragon ? "occupied " + dragon.dragon : "", dragon?.head ? "dragon-head " + dragon.direction : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
-      flashIndex === index && flash?.player === "rival" ? "burst" : "",
+      flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
     ].filter(Boolean).join(" ");
-    b.className = ["cell", rivalHit ?? "", flashIndex === index && flash?.player === "challenger" ? "burst" : ""]
+    b.className = ["cell", rivalHit ?? "", aim.has(index) ? "target-preview" : "",
+      flashing.has(index) && flash?.player === "challenger" ? "burst " + flash.spell : ""]
       .filter(Boolean).join(" ");
     const dragonName = dragon ? DRAGON_ROSTER.find(({ id }) => id === dragon.dragon)?.name : "";
     a.setAttribute("aria-label", [cellName(cell), dragonName, ownHit].filter(Boolean).join(", "));
     b.setAttribute("aria-label", [cellName(cell), rivalHit ?? "unrevealed"].join(", "));
-    if (rivalHit) b.setAttribute("aria-disabled", "true");
+    if (rivalHit && armed === "firebolt") b.setAttribute("aria-disabled", "true");
     else b.removeAttribute("aria-disabled");
   }
 }
@@ -281,7 +328,8 @@ function render() {
   element("guidance").textContent = placing ? "Choose a dragon, then select its starting cell."
     : finished ? "Start a new duel to fight again."
     : !yourTurn ? "Waiting for the rival wizard to act."
-    : armed ? "Select an unrevealed cell in rival territory." : "Choose a spell to take your turn.";
+    : armed === "firebolt" ? "Select an unrevealed cell in rival territory."
+    : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : "Choose a spell to take your turn.";
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
     : (DRAGON_ROSTER.length - view.ownLosses) + " remaining";
   element("rival-count").textContent = placing ? "Under fog" : (DRAGON_ROSTER.length - view.rivalLosses) + " remaining";
@@ -301,14 +349,15 @@ function render() {
   shapePicker.value = selectedShape;
   element("direction").textContent = "Rotate · " + DIRECTIONS.indexOf(direction) * 90 + "°";
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
-  firebolt.disabled = !yourTurn || view.mana < FIREBOLT_COST;
-  firebolt.setAttribute("aria-pressed", String(armed));
+  for (const { spell, button } of spellButtons) {
+    button.disabled = !yourTurn || view.mana < ATTACK_SPELLS[spell].cost;
+    if (spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
+  }
   meditate.disabled = !yourTurn;
   element("mana-value").textContent = String(view.mana);
   renderBoards();
 }
 
-element("firebolt-cost").textContent = "Costs " + FIREBOLT_COST + " mana";
 element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after the rival acts";
 
 rotate.addEventListener("click", () => {
@@ -327,13 +376,7 @@ begin.addEventListener("click", () => {
   shownBoard = "rival";
   setMessage("All dragons are in place. You cast first.");
   render();
-  firebolt.focus();
-});
-firebolt.addEventListener("click", () => {
-  armed = !armed;
-  if (armed) shownBoard = "rival";
-  render();
-  if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
+  spellButtons[0].button.focus();
 });
 element("show-own").addEventListener("click", () => {
   shownBoard = "own";
@@ -355,7 +398,7 @@ reset.addEventListener("click", () => {
   selectedShape = DRAGON_ROSTER[0].shapes[0];
   direction = "east";
   hoverCell = null;
-  armed = false;
+  armed = null;
   shownBoard = "own";
   animatedEvent = null;
   save();
