@@ -82,10 +82,10 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         width * (1 - FOCUS_INSET_X) - (left + fieldWidth) * scale);
       y = clamp(framedY, top - FIELD_TOP * scale, bottom - (FIELD_TOP + FIELD_HEIGHT) * scale);
     } else {
-      scale = Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (playableHeight - 50) / FIELD_HEIGHT);
+      scale = width * 1.045 / ART_WIDTH;
       x = cameraOffset(width, ART_WIDTH * scale, ART_WIDTH / 2 * scale, 0.5);
-      const framedY = cameraOffset(height, ART_HEIGHT * scale, (ART_HEIGHT / 2 - 42) * scale, 0.5);
-      y = Math.max(36 - FIELD_TOP * scale, Math.min(framedY, playableHeight - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
+      const centerY = Math.min(height * 0.62, playableHeight - 14 - FIELD_HEIGHT * scale / 2);
+      y = centerY - (FIELD_TOP + FIELD_HEIGHT / 2) * scale;
     }
 
     // The grids and the terrain share a camera so a cell never slides over the art.
