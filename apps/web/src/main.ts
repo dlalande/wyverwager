@@ -528,7 +528,6 @@ function render() {
   const turnStatus = element("turn-status");
   const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "Your opponent’s turn." : "";
   if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
-  element("guidance").hidden = !placement;
   if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.ownLosses);
