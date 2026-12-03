@@ -19,14 +19,12 @@ const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
 const battlefieldCamera = createBattlefieldCamera(orb);
-const rosterElement = element("dragon-roster");
 const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const meditate = element<HTMLButtonElement>("meditate");
 const rotate = element<HTMLButtonElement>("rotate");
 const shapePicker = element<HTMLSelectElement>("dragon-shape");
 const reset = element<HTMLButtonElement>("reset");
-const shapeNames: Record<DragonShape, string> = { straight: "Straight", bent: "Bent", square: "Square", u: "U-shaped" };
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
   ArrowDown: { row: 1, column: 0 },
@@ -160,7 +158,7 @@ function chooseCell(side: Player, cell: Cell) {
 function createBoard(board: HTMLElement, side: Player) {
   let cursor = 0;
   const canPreview = () => side === "challenger"
-    ? view.phase === "placement" && session.placementStarted && selected !== null : armed !== null;
+    ? view.phase === "placement" && session.placementStarted : armed !== null;
   board.style.setProperty("--board-size", String(BOARD_SIZE));
   const buttons = BOARD_CELLS.map((cell, index) => {
     const button = document.createElement("button");
@@ -349,36 +347,6 @@ function showTerritory(side: typeof shownBoard) {
   orb.classList.add("camera-motion");
   shownBoard = side;
 }
-const dragonButtons = DRAGON_ROSTER.map(dragon => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "dragon";
-  button.dataset.dragon = dragon.id;
-  const shape = document.createElement("span");
-  shape.className = "footprint-icon";
-  shape.setAttribute("aria-hidden", "true");
-  const text = document.createElement("span");
-  const name = document.createElement("strong");
-  name.textContent = dragon.name;
-  const length = document.createElement("small");
-  text.append(name, length);
-  button.append(shape, text);
-  button.addEventListener("click", () => selectDragon(dragon.id));
-  rosterElement.append(button);
-  return { button, dragon, shape, length };
-});
-
-function renderFootprint(icon: HTMLElement, cells: Cell[]) {
-  const top = Math.min(...cells.map(cell => cell.row));
-  const left = Math.min(...cells.map(cell => cell.column));
-  icon.replaceChildren(...cells.map(({ row, column }) => {
-    const tile = document.createElement("i");
-    tile.style.gridRow = String(row - top + 1);
-    tile.style.gridColumn = String(column - left + 1);
-    return tile;
-  }));
-}
-
 function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
@@ -395,9 +363,10 @@ function renderBoards() {
   const incoming = new Map(view.incoming.map(({ cell, impact }) => [cellKey(cell), impact]));
   const outgoing = new Map(view.outgoing.map(({ cell, impact }) => [cellKey(cell), impact]));
   const placement = placing ? selectedPlacement() : undefined;
-  const hovered = hoverCell ? occupied.get(cellKey(hoverCell)) : undefined;
+  const hovered = placing && hoverCell ? occupied.get(cellKey(hoverCell)) : undefined;
+  const hoverDragon = hovered?.dragon !== placement?.dragon ? hovered?.dragon : undefined;
   const candidate = placement && hoverCell && cellKey(hoverCell) !== cellKey(placement.origin) &&
-    (!hovered || hovered.dragon === placement.dragon) ? { ...placement, origin: hoverCell } : null;
+    !hoverDragon ? { ...placement, origin: hoverCell } : null;
   const ghost = new Set(candidate ? footprint(candidate).filter(isBoardCell).map(cellKey) : []);
   const invalid = candidate && placementIssue(view.placements, candidate);
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
@@ -418,6 +387,7 @@ function renderBoards() {
     a.className = [
       "cell", dragon ? "occupied " + dragon.dragon : "", hasArt ? "dragon-art-cell" : "",
       dragon && dragon.dragon === placement?.dragon ? "selected-dragon" : "",
+      dragon && dragon.dragon === hoverDragon ? "hovered-dragon" : "",
       dragon?.head && !hasArt ? "dragon-head " + DIRECTIONS[rotationFromRival(dragon.shape, dragon.direction)] : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
       flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
@@ -464,16 +434,6 @@ function render() {
     : (DRAGON_ROSTER.length - view.ownLosses) + " remaining";
   element("rival-count").textContent = placing ? "Under fog" : (DRAGON_ROSTER.length - view.rivalLosses) + " remaining";
 
-  for (const { button, dragon, shape, length } of dragonButtons) {
-    const placed = view.placements.find(item => item.dragon === dragon.id);
-    const preview: Placement = placed ?? {
-      dragon: dragon.id, shape: dragon.shapes[0], origin: { row: 0, column: 0 },
-      direction: rivalFacingDirection(dragon.shapes[0]),
-    };
-    button.setAttribute("aria-pressed", String(selected === dragon.id));
-    length.textContent = dragon.length + " cells · " + shapeNames[preview.shape];
-    renderFootprint(shape, footprint(preview));
-  }
   element("shape-picker").hidden = !placement || !DRAGON_ROSTER.some(dragon => dragon.id === placement.dragon && dragon.shapes.length > 1);
   if (placement) shapePicker.value = placement.shape;
   rotate.hidden = !placement;
