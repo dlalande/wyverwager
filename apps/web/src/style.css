@@ -506,8 +506,7 @@ p, h1, h2, h3 { margin: 0; }
   background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
     linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
   box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
-  font: italic 700 .89rem/1.1 Palatino, "Palatino Linotype", Georgia, serif;
-  letter-spacing: .025em;
+  font: 400 1.05rem/1.04 "Apple Chancery", "Segoe Print", "Bradley Hand", "URW Chancery L", cursive;
   text-align: center;
   text-shadow: 0 -.5px #32173b, 0 1px #fff5d6, 0 0 4px #ffe3ff, 0 0 8px #ca91e4aa;
 }
