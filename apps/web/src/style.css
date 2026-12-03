@@ -475,7 +475,7 @@ p, h1, h2, h3 { margin: 0; }
   position: relative;
   z-index: 1;
   width: calc(2.24 * var(--glass-radius));
-  height: 74px;
+  height: 111px;
   margin: 8px auto 0;
   padding: 4px 42px 0;
   display: grid;
@@ -500,12 +500,12 @@ p, h1, h2, h3 { margin: 0; }
   place-items: center;
   min-height: 49px;
   padding: 5px 19px;
-  color: #2d1708;
+  color: #241205;
   border: 2px solid #d3a563;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c0c 1px 2px),
-    linear-gradient(145deg, #d4a664, #f9dea1 45%, #d2a25c 81%, #a66f37);
-  box-shadow: 0 2px 4px #2d190af2, inset 0 0 0 1px #8e5c31, inset 0 1px 4px #fff2c8;
+  background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
+    linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
+  box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
   font: 600 .82rem/1.16 system-ui, sans-serif;
   text-align: center;
   text-shadow: 0 1px #ffecc68c;
