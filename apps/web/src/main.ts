@@ -287,12 +287,12 @@ function renderDragonArt() {
   dragonArtLayer.replaceChildren(...artwork);
 }
 
-const spellDetails: Record<AttackSpell, { icon: string; effect: string }> = {
-  firebolt: { icon: "ϟ", effect: "One cell" },
-  explode: { icon: "✷", effect: "2 × 2 area" },
-  verticalBlast: { icon: "↕", effect: "Whole column" },
-  horizontalBlast: { icon: "↔", effect: "Whole row" },
-  dragonFury: { icon: "✺", effect: "Random blast per living dragon" },
+const spellDetails: Record<AttackSpell, { rune: string; effect: string }> = {
+  firebolt: { rune: "ᛋ", effect: "One cell" },
+  explode: { rune: "ᚲ", effect: "2 × 2 area" },
+  verticalBlast: { rune: "ᚺ", effect: "Whole column" },
+  horizontalBlast: { rune: "ᛁ", effect: "Whole row" },
+  dragonFury: { rune: "ᛞ", effect: "Random blast per living dragon" },
 };
 const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
   const spell = key as AttackSpell;
@@ -303,7 +303,7 @@ const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
   const icon = document.createElement("span");
   icon.className = "spell-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = spellDetails[spell].icon;
+  icon.dataset.rune = spellDetails[spell].rune;
   const text = document.createElement("span");
   const name = document.createElement("strong");
   name.textContent = ATTACK_SPELLS[spell].name;
@@ -312,7 +312,7 @@ const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
   text.append(name, detail);
   button.append(icon, text);
   button.addEventListener("click", () => selectSpell(spell));
-  element("spells").insertBefore(button, meditate);
+  element("spells").append(button);
   return { spell, button };
 });
 
@@ -423,6 +423,7 @@ function render() {
   element("overview-controls").hidden = !overview;
   element("placement-controls").hidden = !placing || overview;
   element("battle-controls").hidden = placing;
+  element("mana-status").hidden = placing;
   element("board-switch").hidden = placing;
   battlefieldCamera.show(placing && !overview ? "own" : shownBoard);
   element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));

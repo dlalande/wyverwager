@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101915">
+  <meta name="theme-color" content="#1b1a14">
   <title>Wyverwager</title>
   <link rel="stylesheet" href="./apps/web/src/style.css">
   <script type="importmap">
@@ -13,10 +13,15 @@
 </head>
 <body>
   <header class="masthead">
-    <div class="wordmark"><span class="sigil" aria-hidden="true">✦</span><h1>Wyverwager</h1></div>
     <div class="masthead-actions">
-      <span class="save-note" id="save-note">Local duel</span>
       <button class="quiet-button" id="reset" type="button">New duel</button>
+      <span class="save-note" id="save-note">Local duel</span>
+    </div>
+    <div class="wordmark"><span class="sigil" aria-hidden="true">ᛟ</span><h1>Wyverwager</h1></div>
+    <div class="mana-status" id="mana-status" hidden>
+      <span class="mana-gem" aria-hidden="true"></span>
+      <div><div class="mana"><span>Mana</span><strong id="mana-value"></strong></div>
+      <p class="mana-regen" id="mana-regen"></p></div>
     </div>
   </header>
   <main class="layout" id="game-layout" data-phase="overview">
@@ -33,19 +38,21 @@
         <button type="button" id="show-own" aria-pressed="false">Your territory</button>
         <button type="button" id="show-rival" aria-pressed="false">Rival territory</button>
       </div>
-      <div class="orb" id="orb" data-camera="both">
-        <div class="battlefield-scene">
-          <div class="terrain" aria-hidden="true"></div>
-          <div class="rival-mist" aria-hidden="true"></div>
-          <section class="territory own" aria-labelledby="own-heading">
-            <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
-          </section>
-          <section class="territory rival" aria-labelledby="rival-heading">
-            <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
-          </section>
+      <div class="scrying-orb">
+        <div class="orb" id="orb" data-camera="both">
+          <div class="battlefield-scene">
+            <div class="terrain" aria-hidden="true"></div>
+            <div class="rival-mist" aria-hidden="true"></div>
+            <section class="territory own" aria-labelledby="own-heading">
+              <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
+            </section>
+            <section class="territory rival" aria-labelledby="rival-heading">
+              <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
+            </section>
+          </div>
+          <div class="territory-title own"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
+          <div class="territory-title rival"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
         </div>
-        <div class="territory-title own"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
-        <div class="territory-title rival"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
       </div>
       <div class="battle-note" aria-live="polite">
         <span class="note-icon" aria-hidden="true">◆</span>
@@ -73,13 +80,9 @@
         <button class="primary-button" id="begin" type="button">Begin duel <span aria-hidden="true">→</span></button>
       </div>
       <div id="battle-controls" hidden>
-        <div class="mana-status">
-          <div class="mana"><span>Mana</span><strong id="mana-value"></strong></div>
-          <p class="mana-regen" id="mana-regen"></p>
-        </div>
         <div class="spells" id="spells">
           <button type="button" class="spell" id="meditate">
-            <span class="spell-icon calm" aria-hidden="true">✦</span><span><strong>Meditate</strong><small>Pass turn for free</small></span>
+            <span class="spell-icon" data-rune="ᛟ" aria-hidden="true"></span><span><strong>Meditate</strong><small>Pass turn for free</small></span>
           </button>
         </div>
       </div>
