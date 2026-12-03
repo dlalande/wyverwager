@@ -343,7 +343,7 @@ p, h1, h2, h3 { margin: 0; }
 .scorch-mark {
   width: 124%;
   aspect-ratio: 1;
-  background: url("./assets/ground-scorch.webp") center / contain no-repeat;
+  background: url("./assets/ground-scorches.webp") var(--scorch-position) / 500% 200% no-repeat;
 }
 .cell.occupied:where(:not(.dragon-art-cell)) {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
@@ -361,6 +361,16 @@ p, h1, h2, h3 { margin: 0; }
   translate: -50% -50%;
   filter: brightness(1.26) saturate(1.21) drop-shadow(1px 2px 1px #070b07c9);
 }
+.dragon-art-layer .fallen-dragon {
+  filter: brightness(.68) saturate(.45) drop-shadow(1px 2px 1px #070b07c9);
+}
+.dragon-wounds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fallen-wounds { opacity: .76; }
 .thorn { --dragon-color: #a4ce8d; }
 .ember { --dragon-color: #dfa46f; }
 .frost { --dragon-color: #88cddd; }
@@ -404,6 +414,7 @@ p, h1, h2, h3 { margin: 0; }
   height: 34%;
   filter: drop-shadow(0 0 2px #5b2415);
 }
+.own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
 .cell.burst { z-index: 4; }
 .firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }
 .verticalBlast { --spell-light: #ffcdde; --spell-glow: #e985b1; --spell-shadow: #9d355a; }

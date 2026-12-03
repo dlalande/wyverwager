@@ -9,6 +9,9 @@ import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { createTerritoryMist } from "./territory-mist.js";
+import { createDragonWounds } from "./dragon-wounds.js";
+import type { DragonPose } from "./dragon-wounds.js";
+import { visualNoise } from "./visual-noise.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -220,20 +223,30 @@ scorchLayer.setAttribute("aria-hidden", "true");
 ownBoard.append(scorchLayer, territoryMist.canvas);
 let shownReveals: PlayerView["incoming"] | undefined;
 
+function battleArtSeed() {
+  return view.placements.reduce((seed, placement) => {
+    const key = cellKey(placement.origin) + 1 + BOARD_SIZE ** 2 * DIRECTIONS.indexOf(placement.direction);
+    return Math.imul(seed ^ key, 16777619);
+  }, 2166136261);
+}
+
 function renderPlayerTerrain() {
   const showTerrain = view.phase !== "placement";
   territoryMist.canvas.hidden = scorchLayer.hidden = !showTerrain;
   if (!showTerrain || view.incoming === shownReveals) return;
   shownReveals = view.incoming;
 
-  const cells = view.incoming.map(({ cell }) => cell);
-  territoryMist.reveal(cells);
-  scorchLayer.replaceChildren(...cells.map(cell => {
+  const seed = battleArtSeed();
+  territoryMist.reveal(view.incoming.map(({ cell }) => cell), seed);
+  scorchLayer.replaceChildren(...view.incoming.filter(({ impact }) => impact === "miss").map(({ cell }) => {
+    const key = seed + cellKey(cell) * 101;
+    const variant = Math.floor(visualNoise(key) * 10);
     const scorch = document.createElement("span");
     scorch.className = "scorch-mark";
     scorch.style.gridColumn = String(cell.column + 1);
     scorch.style.gridRow = String(cell.row + 1);
-    scorch.style.rotate = (cellKey(cell) * 137 % 360) + "deg";
+    scorch.style.setProperty("--scorch-position", (variant % 5) * 25 + "% " + Math.floor(variant / 5) * 100 + "%");
+    scorch.style.rotate = Math.floor(visualNoise(key + 1) * 360) + "deg";
     return scorch;
   }));
 }
@@ -292,10 +305,15 @@ const dragonArtLayer = document.createElement("div");
 dragonArtLayer.className = "dragon-art-layer";
 dragonArtLayer.setAttribute("aria-hidden", "true");
 ownBoard.append(dragonArtLayer);
+let paintedDragons: PlayerView | undefined;
 
 function renderDragonArt() {
+  if (paintedDragons === view) return;
+  paintedDragons = view;
   const cellPercent = 100 / BOARD_SIZE;
-  const artwork = view.placements.flatMap(placement => {
+  const incoming = new Map(view.incoming.map(({ cell, impact }) => [cellKey(cell), impact]));
+  const seed = battleArtSeed();
+  const artwork = view.placements.flatMap<Node>(placement => {
     const art = dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
 
@@ -313,25 +331,36 @@ function renderDragonArt() {
     sprite.src = new URL("./assets/" + filename + ".webp", import.meta.url).href;
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
-    sprite.style.left = (left + width / 2) * cellPercent + "%";
-    if ("source" in art) {
-      const rotation = DIRECTIONS.indexOf(placement.direction);
-      const quarterTurn = rotation % 2 === 1;
-      sprite.style.top = (top + height / 2) * cellPercent + "%";
-      sprite.style.width = (quarterTurn ? height : width) * cellPercent + "%";
-      sprite.style.height = (quarterTurn ? width : height) * cellPercent + "%";
-      // A straight, side-lit pose can face the other way with its feet still down.
-      if (placement.shape === "straight" && west) sprite.style.scale = "-1 1";
-      else if (!alternate) sprite.style.rotate = rotation * 90 + "deg";
-    } else {
-      // Angled views put the dragon's body above its feet. Keep the bottom at the footprint's near edge.
-      const rise = 0.55;
-      sprite.style.top = (top + (height - rise) / 2) * cellPercent + "%";
-      sprite.style.width = width * cellPercent + "%";
-      sprite.style.height = (height + rise) * cellPercent + "%";
-      if (west) sprite.style.scale = "-1 1";
-    }
-    return [sprite];
+    const mirror = placement.shape === "straight" && west;
+    const angle = "source" in art && !alternate && !mirror ? DIRECTIONS.indexOf(placement.direction) * 90 : 0;
+    const quarterTurn = angle % 180 !== 0;
+    // Angled views rise above the head and body cells while their feet stay grounded.
+    const rise = "views" in art ? 0.55 : 0;
+    const pose: DragonPose = {
+      x: left + width / 2,
+      y: top + (height - rise) / 2,
+      width: quarterTurn ? height : width,
+      height: quarterTurn ? width : height + rise,
+      angle,
+      mirror,
+    };
+    sprite.style.left = pose.x * cellPercent + "%";
+    sprite.style.top = pose.y * cellPercent + "%";
+    sprite.style.width = pose.width * cellPercent + "%";
+    sprite.style.height = pose.height * cellPercent + "%";
+    if (angle) sprite.style.rotate = angle + "deg";
+    if (mirror) sprite.style.scale = "-1 1";
+
+    const wounds = cells.filter(cell => {
+      const impact = incoming.get(cellKey(cell));
+      return impact === "hit" || impact === "kill";
+    });
+    if (!wounds.length) return [sprite];
+    const fallen = wounds.length === cells.length;
+    sprite.classList.toggle("fallen-dragon", fallen);
+    const woundLayer = createDragonWounds(sprite, pose, wounds, seed);
+    woundLayer.classList.toggle("fallen-wounds", fallen);
+    return [sprite, woundLayer];
   });
   dragonArtLayer.replaceChildren(...artwork);
 }

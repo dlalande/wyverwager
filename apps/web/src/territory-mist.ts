@@ -1,5 +1,6 @@
 import { BOARD_SIZE } from "@wyverwager/game-core";
 import type { Cell } from "@wyverwager/game-core";
+import { visualNoise } from "./visual-noise.js";
 
 const CELL_PIXELS = 32;
 const MARGIN = CELL_PIXELS;
@@ -39,9 +40,37 @@ function wisp(context: CanvasRenderingContext2D, x: number, y: number, width: nu
   context.restore();
 }
 
-function paintVeil(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
-  context.fillStyle = "#17253059";
-  context.fillRect(0, 0, SIZE, SIZE);
+function paintDensity(context: CanvasRenderingContext2D, seed: number) {
+  const densities = Array.from({ length: BOARD_SIZE ** 2 }, (_, cell) => 42 + 112 * visualNoise(seed + cell));
+  const axis = Array.from({ length: SIZE }, (_, pixel) => {
+    const cell = Math.max(0, Math.min(BOARD_SIZE - 1, (pixel - MARGIN) / CELL_PIXELS - .5));
+    const near = Math.floor(cell);
+    const t = cell - near;
+    return { near, far: Math.min(near + 1, BOARD_SIZE - 1), blend: t * t * (3 - 2 * t) };
+  });
+  const pixels = context.createImageData(SIZE, SIZE);
+
+  // Each cell has its own density. Interpolation lets neighboring patches mingle.
+  for (let y = 0; y < SIZE; y++) {
+    const row = axis[y];
+    for (let x = 0; x < SIZE; x++) {
+      const column = axis[x];
+      const north = densities[row.near * BOARD_SIZE + column.near] * (1 - column.blend) +
+        densities[row.near * BOARD_SIZE + column.far] * column.blend;
+      const south = densities[row.far * BOARD_SIZE + column.near] * (1 - column.blend) +
+        densities[row.far * BOARD_SIZE + column.far] * column.blend;
+      const offset = (y * SIZE + x) * 4;
+      pixels.data[offset] = 23;
+      pixels.data[offset + 1] = 37;
+      pixels.data[offset + 2] = 48;
+      pixels.data[offset + 3] = north * (1 - row.blend) + south * row.blend;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+}
+
+function paintVeil(context: CanvasRenderingContext2D, edge: HTMLCanvasElement, seed: number) {
+  paintDensity(context, seed);
   wisp(context, .29, .24, .47, .15, .36, "#a8baba53");
   wisp(context, .72, .37, .40, .13, -.30, "#12233256");
   wisp(context, .50, .54, .58, .115, .18, "#bac8c14c");
@@ -65,8 +94,7 @@ function paintVeil(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D)
   }
 
   context.globalCompositeOperation = "destination-in";
-  const edge = featheredMask(FIELD_PIXELS - 16, FIELD_PIXELS - 16, 27);
-  context.drawImage(edge, (canvas.width - edge.width) / 2, (canvas.height - edge.height) / 2);
+  context.drawImage(edge, (SIZE - edge.width) / 2, (SIZE - edge.height) / 2);
   context.globalCompositeOperation = "source-over";
 }
 
@@ -78,14 +106,19 @@ export function createTerritoryMist() {
   canvas.width = canvas.height = veil.width = veil.height = SIZE;
   const context = canvas.getContext("2d");
   const veilContext = veil.getContext("2d");
-  if (veilContext) paintVeil(veil, veilContext);
+  const edge = featheredMask(FIELD_PIXELS - 16, FIELD_PIXELS - 16, 27);
   const cutoutFade = 7;
   const cutout = featheredMask(CELL_PIXELS, CELL_PIXELS, cutoutFade);
+  let veilSeed: number | undefined;
 
   return {
     canvas,
-    reveal(cells: Cell[]) {
-      if (!context) return;
+    reveal(cells: Cell[], seed: number) {
+      if (!context || !veilContext) return;
+      if (seed !== veilSeed) {
+        paintVeil(veilContext, edge, seed);
+        veilSeed = seed;
+      }
       context.clearRect(0, 0, SIZE, SIZE);
       context.drawImage(veil, 0, 0);
       context.globalCompositeOperation = "destination-out";
