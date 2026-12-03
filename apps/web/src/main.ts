@@ -211,15 +211,28 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
-const thornwingSide = new URL("./assets/thornwing-side.webp", import.meta.url).href;
-const dragonArt: Partial<Record<DragonId, string | Record<Direction, string>>> = {
+type DragonSprite = { source: string; west?: string } | { views: Record<Direction, string> };
+const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = {
   thorn: {
-    east: thornwingSide,
-    south: new URL("./assets/thornwing-away.webp", import.meta.url).href,
-    west: thornwingSide,
-    north: new URL("./assets/thornwing-toward.webp", import.meta.url).href,
+    straight: {
+      views: {
+        east: "thornwing-side",
+        south: "thornwing-away",
+        west: "thornwing-side",
+        north: "thornwing-toward",
+      },
+    },
   },
-  dusk: new URL("./assets/duskfang.webp", import.meta.url).href,
+  ember: {
+    bent: { source: "embercrest-bent", west: "embercrest-bent-right" },
+    straight: { source: "embercrest-straight" },
+  },
+  frost: {
+    straight: { source: "frostscale-straight" },
+    bent: { source: "frostscale-bent", west: "frostscale-bent-right" },
+  },
+  elder: { square: { source: "elderwyrm", west: "elderwyrm-right" } },
+  dusk: { u: { source: "duskfang-v2" } },
 };
 const dragonArtLayer = document.createElement("div");
 dragonArtLayer.className = "dragon-art-layer";
@@ -234,7 +247,7 @@ function renderDragonArt() {
 
   const cellPercent = 100 / BOARD_SIZE;
   const artwork = view.placements.flatMap(placement => {
-    const art = dragonArt[placement.dragon];
+    const art = dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
 
     const cells = footprint(placement);
@@ -245,25 +258,29 @@ function renderDragonArt() {
     const width = Math.max(...columns) - left + 1;
     const height = Math.max(...rows) - top + 1;
     const sprite = document.createElement("img");
+    const west = placement.direction === "west";
+    const alternate = "source" in art && west ? art.west : undefined;
+    const filename = "source" in art ? (alternate ?? art.source) : art.views[placement.direction];
+    sprite.src = new URL("./assets/" + filename + ".webp", import.meta.url).href;
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
     sprite.style.left = (left + width / 2) * cellPercent + "%";
-    if (typeof art === "string") {
+    if ("source" in art) {
       const rotation = DIRECTIONS.indexOf(placement.direction);
       const quarterTurn = rotation % 2 === 1;
-      sprite.src = art;
       sprite.style.top = (top + height / 2) * cellPercent + "%";
       sprite.style.width = (quarterTurn ? height : width) * cellPercent + "%";
       sprite.style.height = (quarterTurn ? width : height) * cellPercent + "%";
-      sprite.style.rotate = rotation * 90 + "deg";
+      // A straight, side-lit pose can face the other way with its feet still down.
+      if (placement.shape === "straight" && west) sprite.style.scale = "-1 1";
+      else if (!alternate) sprite.style.rotate = rotation * 90 + "deg";
     } else {
       // Angled views put the dragon's body above its feet. Keep the bottom at the footprint's near edge.
       const rise = 0.55;
-      sprite.src = art[placement.direction];
       sprite.style.top = (top + (height - rise) / 2) * cellPercent + "%";
       sprite.style.width = width * cellPercent + "%";
       sprite.style.height = (height + rise) * cellPercent + "%";
-      if (placement.direction === "west") sprite.style.scale = "-1 1";
+      if (west) sprite.style.scale = "-1 1";
     }
     return [sprite];
   });
@@ -371,7 +388,7 @@ function renderBoards() {
 
   for (const [index, cell] of BOARD_CELLS.entries()) {
     const dragon = occupied.get(index);
-    const hasArt = view.phase !== "placement" && dragon && dragonArt[dragon.dragon];
+    const hasArt = view.phase !== "placement" && dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
     const a = own.buttons[index];
