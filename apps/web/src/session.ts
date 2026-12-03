@@ -1,6 +1,6 @@
 import { applyMove, createDuel, DRAGON_ROSTER, isBoardCell, RULES_VERSION } from "@wyverwager/game-core";
 import type { Cell, Duel, Move, Player } from "@wyverwager/game-core";
-import { computerSetup, DIRECTIONS } from "./computer.js";
+import { computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
 
 const SAVE_KEY = "wyverwager.local-duel.v" + RULES_VERSION;
 const PREVIOUS_SAVE_KEY = "wyverwager.local-duel.v4";
@@ -17,6 +17,22 @@ export function startSession(): Session {
     turns.push({ player: "rival", move });
   }
   return { state, turns, placementStarted: false };
+}
+
+export function startPlacementSession(session: Session): Session {
+  if (session.state.phase !== "placement" || session.state.sides.challenger.ready) return session;
+
+  let state = session.state;
+  const turns = [...session.turns];
+  const existing = Object.values(state.sides.challenger.placements);
+  for (const placement of randomPlacements(existing, { defaultShapesOnly: true })) {
+    const move = { type: "place", placement } as const;
+    const result = applyMove(state, "challenger", move);
+    if (!result.ok) throw new Error(result.reason);
+    state = result.state;
+    turns.push({ player: "challenger", move });
+  }
+  return { state, turns, placementStarted: true };
 }
 
 export function saveSession(session: Session): boolean {
@@ -86,7 +102,8 @@ export function loadSession(): Session | null {
     }
     if (!state.sides.rival.ready) return null;
     const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
-    return { state, turns, placementStarted };
+    const session = { state, turns, placementStarted };
+    return placementStarted ? startPlacementSession(session) : session;
   } catch {
     return null;
   }

@@ -16,16 +16,22 @@ function choose<T>(choices: T[]): T {
   return choices[Math.floor(Math.random() * choices.length)];
 }
 
-export function computerSetup(): Move[] {
-  const placements: Placement[] = [];
+export function randomPlacements(existing: Placement[] = [], { defaultShapesOnly = false } = {}): Placement[] {
+  const placements = [...existing];
   for (const { id, shapes } of [...DRAGON_ROSTER].reverse()) {
+    if (existing.some(placement => placement.dragon === id)) continue;
+    const variants = defaultShapesOnly ? shapes.slice(0, 1) : shapes;
     const options = BOARD_CELLS.flatMap(origin => DIRECTIONS.flatMap(direction =>
-      shapes.map(shape => ({ dragon: id, shape, origin, direction })),
+      variants.map(shape => ({ dragon: id, shape, origin, direction })),
     ));
     const valid = options.filter(candidate => !placementIssue(placements, candidate));
     placements.push(choose(valid));
   }
-  return [...placements.map((placement): Move => ({ type: "place", placement })), { type: "ready" }];
+  return placements.slice(existing.length);
+}
+
+export function computerSetup(): Move[] {
+  return [...randomPlacements().map((placement): Move => ({ type: "place", placement })), { type: "ready" }];
 }
 
 export function computerMove(view: PlayerView): Move {

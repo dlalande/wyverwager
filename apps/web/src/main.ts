@@ -6,7 +6,7 @@ import type {
   AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
-import { loadSession, saveSession, startSession } from "./session.js";
+import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -36,9 +36,7 @@ const arrows: Partial<Record<string, Cell>> = {
 
 let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
-let selected: DragonId = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id))?.id ?? DRAGON_ROSTER[0].id;
-let selectedShape: DragonShape = shapeFor(selected);
-let direction = view.placements.find(item => item.dragon === selected)?.direction ?? rivalFacingDirection(selectedShape);
+let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
 let shownBoard: "both" | "own" | "rival" = "both";
 let hoverCell: Cell | null = null;
@@ -54,8 +52,12 @@ function cellName(cell: Cell) {
   return String.fromCharCode(65 + cell.column) + (cell.row + 1);
 }
 
-function candidateAt(origin: Cell): Placement {
-  return { dragon: selected, shape: selectedShape, origin, direction };
+function selectedPlacement() {
+  return view.placements.find(placement => placement.dragon === selected);
+}
+
+function dragonName(id: DragonId) {
+  return DRAGON_ROSTER.find(dragon => dragon.id === id)?.name;
 }
 
 function setMessage(message: string) {
@@ -108,11 +110,6 @@ function animateLastEvent() {
   }, 680);
 }
 
-function shapeFor(id: DragonId): DragonShape {
-  return view.placements.find(item => item.dragon === id)?.shape ??
-    DRAGON_ROSTER.find(dragon => dragon.id === id)?.shapes[0] ?? DRAGON_ROSTER[0].shapes[0];
-}
-
 function rivalFacingDirection(shape: DragonShape): Direction {
   // Direction describes how the body extends from the head. The U faces its opening.
   return shape === "u" ? "south" : "west";
@@ -125,8 +122,16 @@ function rotationFromRival(shape: DragonShape, direction: Direction) {
 
 function selectDragon(id: DragonId) {
   selected = id;
-  selectedShape = shapeFor(id);
-  direction = view.placements.find(item => item.dragon === id)?.direction ?? rivalFacingDirection(selectedShape);
+  hoverCell = null;
+  setMessage(dragonName(id) + " selected.");
+  render();
+}
+
+function changePlacement(placement: Placement, action: string) {
+  if (commit("challenger", { type: "place", placement })) {
+    hoverCell = null;
+    setMessage(dragonName(placement.dragon) + action);
+  }
   render();
 }
 
@@ -142,13 +147,11 @@ function playMove(move: Move) {
 
 function chooseCell(side: Player, cell: Cell) {
   if (view.phase === "placement" && session.placementStarted && side === "challenger") {
-    const candidate = candidateAt(cell);
-    if (!commit("challenger", { type: "place", placement: candidate })) return;
-    hoverCell = null;
-    setMessage(DRAGON_ROSTER.find(({ id }) => id === selected)?.name + " placed.");
-    const next = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id));
-    if (next) selectDragon(next.id);
-    else render();
+    const index = cellKey(cell);
+    const occupant = view.placements.find(placement => footprint(placement).some(part => cellKey(part) === index));
+    const placement = selectedPlacement();
+    if (occupant && (occupant.dragon !== selected || cellKey(occupant.origin) === index)) selectDragon(occupant.dragon);
+    else if (placement) changePlacement({ ...placement, origin: cell }, " moved.");
   } else if (view.phase === "battle" && view.turn === "challenger" && side === "rival" && armed) {
     playMove({ type: armed, target: cell });
   }
@@ -156,7 +159,8 @@ function chooseCell(side: Player, cell: Cell) {
 
 function createBoard(board: HTMLElement, side: Player) {
   let cursor = 0;
-  const canPreview = () => side === "challenger" ? view.phase === "placement" && session.placementStarted : armed !== null;
+  const canPreview = () => side === "challenger"
+    ? view.phase === "placement" && session.placementStarted && selected !== null : armed !== null;
   board.style.setProperty("--board-size", String(BOARD_SIZE));
   const buttons = BOARD_CELLS.map((cell, index) => {
     const button = document.createElement("button");
@@ -212,6 +216,23 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
+
+function positionRotateButton() {
+  const placement = selectedPlacement();
+  if (rotate.hidden || !placement) return;
+
+  const cells = footprint(placement).map(cell => own.buttons[cellKey(cell)].getBoundingClientRect());
+  const field = orb.getBoundingClientRect();
+  const center = (Math.min(...cells.map(cell => cell.left)) + Math.max(...cells.map(cell => cell.right))) / 2;
+  rotate.style.left = center - field.left + "px";
+  rotate.style.top = Math.max(...cells.map(cell => cell.bottom)) - field.top + 5 + "px";
+}
+
+new ResizeObserver(positionRotateButton).observe(orb);
+orb.addEventListener("transitionend", event => {
+  if (event.target === orb.querySelector(".battlefield-scene")) positionRotateButton();
+});
+
 type DragonSprite = { source: string; west?: string } | { views: Record<Direction, string> };
 const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = {
   thorn: {
@@ -341,12 +362,10 @@ const dragonButtons = DRAGON_ROSTER.map(dragon => {
   name.textContent = dragon.name;
   const length = document.createElement("small");
   text.append(name, length);
-  const check = document.createElement("span");
-  check.className = "placed";
-  button.append(shape, text, check);
+  button.append(shape, text);
   button.addEventListener("click", () => selectDragon(dragon.id));
   rosterElement.append(button);
-  return { button, dragon, check, shape, length };
+  return { button, dragon, shape, length };
 });
 
 function renderFootprint(icon: HTMLElement, cells: Cell[]) {
@@ -375,7 +394,10 @@ function renderBoards() {
   ));
   const incoming = new Map(view.incoming.map(({ cell, impact }) => [cellKey(cell), impact]));
   const outgoing = new Map(view.outgoing.map(({ cell, impact }) => [cellKey(cell), impact]));
-  const candidate = placing && hoverCell ? candidateAt(hoverCell) : null;
+  const placement = placing ? selectedPlacement() : undefined;
+  const hovered = hoverCell ? occupied.get(cellKey(hoverCell)) : undefined;
+  const candidate = placement && hoverCell && cellKey(hoverCell) !== cellKey(placement.origin) &&
+    (!hovered || hovered.dragon === placement.dragon) ? { ...placement, origin: hoverCell } : null;
   const ghost = new Set(candidate ? footprint(candidate).filter(isBoardCell).map(cellKey) : []);
   const invalid = candidate && placementIssue(view.placements, candidate);
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
@@ -395,6 +417,7 @@ function renderBoards() {
     b.tabIndex = targeting && rival.current() === index ? 0 : -1;
     a.className = [
       "cell", dragon ? "occupied " + dragon.dragon : "", hasArt ? "dragon-art-cell" : "",
+      dragon && dragon.dragon === placement?.dragon ? "selected-dragon" : "",
       dragon?.head && !hasArt ? "dragon-head " + DIRECTIONS[rotationFromRival(dragon.shape, dragon.direction)] : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
       flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
@@ -402,8 +425,7 @@ function renderBoards() {
     b.className = ["cell", rivalHit ?? "", aim.has(index) ? "target-preview" : "",
       flashing.has(index) && flash?.player === "challenger" ? "burst " + flash.spell : ""]
       .filter(Boolean).join(" ");
-    const dragonName = dragon ? DRAGON_ROSTER.find(({ id }) => id === dragon.dragon)?.name : "";
-    a.setAttribute("aria-label", [cellName(cell), dragonName, ownHit].filter(Boolean).join(", "));
+    a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit].filter(Boolean).join(", "));
     b.setAttribute("aria-label", [cellName(cell), rivalHit ?? "unrevealed"].join(", "));
     if (rivalHit && armed === "firebolt") b.setAttribute("aria-disabled", "true");
     else b.removeAttribute("aria-disabled");
@@ -415,6 +437,7 @@ function render() {
   const overview = placing && !session.placementStarted;
   const finished = view.phase === "finished";
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
+  const placement = placing && !overview ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
   element("overview-controls").hidden = !overview;
   element("placement-controls").hidden = !placing || overview;
@@ -431,8 +454,8 @@ function render() {
   element("duel-heading").textContent = overview ? "The battlefield" : placing ? "Place your dragons"
     : finished ? (view.winner === "challenger" ? "Victory" : "Defeat")
     : yourTurn ? "Your turn" : "The rival’s turn";
-  element("guidance").textContent = overview ? "Place your dragons before the duel begins."
-    : placing ? "Choose a dragon, then select its starting cell."
+  element("guidance").textContent = overview ? "Arrange your dragons before the duel begins."
+    : placing ? (placement ? "Choose a cell to move the dragon, or use Rotate." : "Select a dragon to move or rotate it.")
     : finished ? "Start a new duel to fight again."
     : !yourTurn ? "Waiting for the rival wizard to act."
     : armed === "firebolt" ? "Select an unrevealed cell in rival territory."
@@ -441,21 +464,21 @@ function render() {
     : (DRAGON_ROSTER.length - view.ownLosses) + " remaining";
   element("rival-count").textContent = placing ? "Under fog" : (DRAGON_ROSTER.length - view.rivalLosses) + " remaining";
 
-  for (const { button, dragon, check, shape, length } of dragonButtons) {
+  for (const { button, dragon, shape, length } of dragonButtons) {
     const placed = view.placements.find(item => item.dragon === dragon.id);
-    const isSelected = selected === dragon.id;
-    const preview: Placement = isSelected ? candidateAt({ row: 0, column: 0 }) : placed ?? {
+    const preview: Placement = placed ?? {
       dragon: dragon.id, shape: dragon.shapes[0], origin: { row: 0, column: 0 },
       direction: rivalFacingDirection(dragon.shapes[0]),
     };
-    button.setAttribute("aria-pressed", String(isSelected));
-    check.textContent = placed ? "Placed" : "";
+    button.setAttribute("aria-pressed", String(selected === dragon.id));
     length.textContent = dragon.length + " cells · " + shapeNames[preview.shape];
     renderFootprint(shape, footprint(preview));
   }
-  element("shape-picker").hidden = !DRAGON_ROSTER.some(dragon => dragon.id === selected && dragon.shapes.length > 1);
-  shapePicker.value = selectedShape;
-  element("direction").textContent = "Rotate · " + rotationFromRival(selectedShape, direction) * 90 + "°";
+  element("shape-picker").hidden = !placement || !DRAGON_ROSTER.some(dragon => dragon.id === placement.dragon && dragon.shapes.length > 1);
+  if (placement) shapePicker.value = placement.shape;
+  rotate.hidden = !placement;
+  if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
+  positionRotateButton();
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
   for (const { spell, button } of spellButtons) {
     button.disabled = !yourTurn || view.mana < ATTACK_SPELLS[spell].cost;
@@ -470,24 +493,35 @@ function render() {
 element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after the rival acts";
 
 startPlacement.addEventListener("click", () => {
-  session.placementStarted = true;
+  session = startPlacementSession(session);
+  view = getPlayerView(session.state, "challenger");
   showTerritory("both");
   save();
+  setMessage("Your dragons have taken their positions.");
   render();
-  dragonButtons[0].button.focus({ preventScroll: true });
+  own.buttons[own.current()].focus({ preventScroll: true });
 });
 rotate.addEventListener("click", () => {
-  direction = DIRECTIONS[(DIRECTIONS.indexOf(direction) + 1) % DIRECTIONS.length];
-  render();
+  const placement = selectedPlacement();
+  if (!placement) return;
+
+  const current = DIRECTIONS.indexOf(placement.direction);
+  for (let step = 1; step < DIRECTIONS.length; step++) {
+    const candidate = { ...placement, direction: DIRECTIONS[(current + step) % DIRECTIONS.length] };
+    if (placementIssue(view.placements, candidate)) continue;
+    changePlacement(candidate, " rotated.");
+    return;
+  }
+  setMessage("Move " + dragonName(placement.dragon) + " to give it room to rotate.");
 });
 shapePicker.addEventListener("change", () => {
-  const shape = DRAGON_ROSTER.find(dragon => dragon.id === selected)?.shapes.find(item => item === shapePicker.value);
-  if (!shape) return;
-  selectedShape = shape;
-  render();
+  const placement = selectedPlacement();
+  const shape = DRAGON_ROSTER.find(dragon => dragon.id === placement?.dragon)?.shapes.find(item => item === shapePicker.value);
+  if (placement && shape) changePlacement({ ...placement, shape }, " changed shape.");
 });
 begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
+  selected = null;
   hoverCell = null;
   showTerritory("both");
   setMessage("All dragons are in place. You cast first.");
@@ -514,9 +548,7 @@ reset.addEventListener("click", () => {
   window.clearTimeout(animationTimer);
   session = startSession();
   view = getPlayerView(session.state, "challenger");
-  selected = DRAGON_ROSTER[0].id;
-  selectedShape = DRAGON_ROSTER[0].shapes[0];
-  direction = rivalFacingDirection(selectedShape);
+  selected = null;
   hoverCell = null;
   armed = null;
   showTerritory("both");

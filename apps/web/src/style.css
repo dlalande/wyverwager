@@ -7,7 +7,6 @@
   --muted: #ddc9a3;
   --gold: #e4ba76;
   --line: #a0784970;
-  --green: #abc792;
 }
 
 * { box-sizing: border-box; }
@@ -317,6 +316,7 @@ p, h1, h2, h3 { margin: 0; }
 .cell.ghost { background: #e0d79470; border-color: #f9e9ac; }
 .cell.invalid-ghost { background: #b74a5e70; border-color: #ff9ba2; }
 .cell:is(.ghost, .invalid-ghost) { z-index: 3; }
+.cell.selected-dragon:where(:not(.ghost, .invalid-ghost)) { border-color: #f6c879; }
 .cell.miss { background: #c9cbef17; }
 .cell.miss .cell-mark { width: 17%; aspect-ratio: 1; border-radius: 50%; background: #dbd9ec; }
 .cell.hit, .cell.kill { background: #772c37b5; border-color: #ef9c7d8c; }
@@ -398,7 +398,7 @@ p, h1, h2, h3 { margin: 0; }
 #placement-controls { display: grid; align-items: center; gap: 8px; }
 #overview-controls { display: flex; justify-content: flex-end; }
 #start-placement { width: auto; }
-#placement-controls { grid-template-columns: minmax(0, 1fr) auto auto; }
+#placement-controls { grid-template-columns: minmax(0, 1fr) auto; }
 .dragon-roster, .spells { display: grid; gap: 8px; }
 .dragon-roster { grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .spells { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -443,19 +443,32 @@ p, h1, h2, h3 { margin: 0; }
   border-radius: 7px;
   background: #32261b;
 }
-.placed { color: var(--green); font-size: .65rem; margin-left: auto; }
-.rotate-button, .primary-button {
+.primary-button {
   width: 100%;
   min-height: 42px;
   border-radius: 7px;
   padding: 8px 11px;
   font-size: .82rem;
 }
-.rotate-button { grid-column: 2; color: #eee4c9; border: 1px solid var(--line); background: #32261b; }
-.rotate-button:hover { background: #4f3922; }
-.rotate-button span:first-child { margin-right: 3px; font-size: 1rem; }
+.rotate-button {
+  position: absolute;
+  z-index: 3;
+  translate: -50% 0;
+  min-height: 33px;
+  padding: 4px 10px;
+  border: 1px solid #d9ad65;
+  border-radius: 7px;
+  background: #302113;
+  color: #ffedc8;
+  box-shadow: 0 3px 8px #130a05c9;
+  font-size: .79rem;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.rotate-button:hover { background: #5a3e21; }
+.rotate-button span { margin-right: 2px; font-size: 1rem; }
 .primary-button {
-  grid-column: 3;
+  grid-column: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -563,7 +576,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 @media (max-width: 1000px) {
   .dragon { flex-wrap: wrap; align-content: center; column-gap: 6px; row-gap: 3px; }
-  .placed { width: 100%; margin-left: 0; }
 }
 @media (max-width: 780px) {
   .layout { padding-inline: clamp(14px, 3vw, 26px); }
