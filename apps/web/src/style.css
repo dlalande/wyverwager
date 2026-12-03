@@ -500,15 +500,16 @@ p, h1, h2, h3 { margin: 0; }
   place-items: center;
   min-height: 49px;
   padding: 5px 19px;
-  color: #241205;
+  color: #492955;
   border: 2px solid #d3a563;
   border-radius: 7px;
   background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
     linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
   box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
-  font: 600 .82rem/1.16 system-ui, sans-serif;
+  font: italic 700 .89rem/1.1 Palatino, "Palatino Linotype", Georgia, serif;
+  letter-spacing: .025em;
   text-align: center;
-  text-shadow: 0 1px #ffecc68c;
+  text-shadow: 0 -.5px #32173b, 0 1px #fff5d6, 0 0 4px #ffe3ff, 0 0 8px #ca91e4aa;
 }
 .battle-note::before, .battle-note::after {
   position: absolute;
@@ -533,11 +534,11 @@ p, h1, h2, h3 { margin: 0; }
 .spells {
   position: absolute;
   z-index: 3;
-  inset: auto 13% -12px;
+  inset: auto 11.5% -12px;
   height: 148px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
 }
 .shape-picker {
   display: flex;
@@ -614,12 +615,12 @@ p, h1, h2, h3 { margin: 0; }
   isolation: isolate;
   width: 100%;
   height: 100%;
-  padding: 23px 8% 18px;
+  padding: 39px 9% 14px;
   display: grid;
   align-content: start;
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
+  gap: 1px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -659,26 +660,25 @@ p, h1, h2, h3 { margin: 0; }
 .spell-icon {
   position: relative;
   top: var(--spell-icon-offset, 0px);
-  width: 56px;
+  width: 47px;
   aspect-ratio: 1;
   background: url("./assets/spell-emblems.webp") var(--emblem-position) / 300% 200% no-repeat;
 }
 .spell-mana {
   position: absolute;
-  top: 31px;
-  right: 18%;
+  top: 22px;
+  right: 16%;
   color: #183951;
   font: 800 14px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.spell-rune { margin-inline-end: 3px; color: #623d1f; font: 700 13px/1 serif; }
+.spell-rune { margin-top: -2px; color: #523116; font: 700 12px/1 serif; }
 .spell-name {
   width: 100%;
-  margin-top: 7px;
   font: 700 var(--spell-name-size, 17px)/1 var(--display-font);
   white-space: nowrap;
 }
-#firebolt { --emblem-position: 0 0; --spell-name-size: 14px; }
+#firebolt { --emblem-position: 0 0; --spell-name-size: 16px; }
 #explode { --emblem-position: 50% 0; --spell-name-size: 16px; }
 #verticalBlast { --emblem-position: 100% 0; }
 #horizontalBlast { --emblem-position: 0 100%; }

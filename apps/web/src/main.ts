@@ -399,9 +399,9 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   const label = document.createElement("strong");
   label.className = "spell-name";
   const [firstWord, ...remainingWords] = name.split(" ");
-  label.append(rune, firstWord);
+  label.textContent = firstWord;
   if (remainingWords.length) label.append(document.createElement("br"), remainingWords.join(" "));
-  button.append(mana, icon, label);
+  button.append(mana, icon, label, rune);
   button.addEventListener("click", () => {
     if (spell === "meditate") playMove({ type: spell });
     else selectSpell(spell);
