@@ -217,6 +217,7 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   inset: 0;
   overflow: hidden;
+  overflow: clip;
   clip-path: circle(var(--glass-curve));
   background: #253a2d;
 }
@@ -288,7 +289,7 @@ p, h1, h2, h3 { margin: 0; }
 .crystal-reflections {
   z-index: 1;
   mix-blend-mode: screen;
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 75%, #0008 88%, #000 96%);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 78%, #0009 89%, #000 96%);
 }
 .crystal-reflections::before, .crystal-reflections::after, .lantern-reflection {
   position: absolute;
@@ -297,7 +298,7 @@ p, h1, h2, h3 { margin: 0; }
   height: 270px;
   background: url("./assets/tower-keep-wide.webp") var(--reflection-crop) / 1080px 450px no-repeat;
   mask-image: radial-gradient(ellipse closest-side, #000 35%, transparent 100%);
-  filter: blur(1.4px) saturate(.78) contrast(1.1);
+  filter: blur(.65px) saturate(.86) contrast(1.25);
 }
 /* Reproject the keep's two windows and its table lantern along the curved edge. */
 .crystal-reflections::before {
@@ -305,14 +306,14 @@ p, h1, h2, h3 { margin: 0; }
   left: 3.5%;
   top: 22%;
   transform: rotate(17deg) skewY(-20deg);
-  opacity: .32;
+  opacity: .46;
 }
 .crystal-reflections::after {
   --reflection-crop: -790px -2px;
   right: 3.8%;
   top: 23%;
   transform: rotate(-16deg) skewY(18deg);
-  opacity: .29;
+  opacity: .43;
 }
 .lantern-reflection {
   --reflection-crop: -851px -206px;
@@ -321,28 +322,27 @@ p, h1, h2, h3 { margin: 0; }
   width: 108px;
   height: 152px;
   transform: rotate(12deg) scaleX(-1);
-  opacity: .38;
+  opacity: .49;
 }
 .crystal-glass {
   z-index: 2;
   /* Hide the edge effects behind a clear center so the grid and dragons stay crisp. */
   background:
-    radial-gradient(ellipse 15% 9% at 21% 17%, #fff2cd40, transparent 92%),
-    radial-gradient(ellipse 6% 19% at 95% 69%, #b7d9ff30, transparent 86%),
-    radial-gradient(circle var(--glass-curve), transparent 82%, #1922393d 91%, #675eb95c 96%, #d9ddff96 99%, #fff5d7b0 100%),
-    linear-gradient(0deg, #18102eb5, transparent 15%);
+    radial-gradient(ellipse 12% 7% at 21% 17%, #fff2cd24, transparent 92%),
+    radial-gradient(ellipse 5% 16% at 95% 69%, #b7d9ff20, transparent 86%),
+    radial-gradient(circle var(--glass-curve), transparent 90%, #141c2c27 96%, #1a183342 98.7%, #e0e6ff3b 99.7%, #fff6da8c 100%),
+    linear-gradient(0deg, #18102e80, transparent 13%);
 }
 .crystal-glass::before {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 87%, #000 97%);
-  background: radial-gradient(circle var(--glass-curve), transparent 92%, #9f7ecc69 95%, #75bff979 96%,
-    #ffc9a76b 97.25%, transparent 98.4%, #faf1f9b5 99.5%, #eaf7ffda 100%);
+  background: radial-gradient(circle var(--glass-curve), transparent 96.2%, #879bfc24 97.1%, #a7e1ff59 97.75%,
+    #ffc9a738 98.12%, transparent 98.55%, #faf1f933 99.22%, #eaf7ff8c 99.75%, transparent 100%);
 }
 .crystal-glass::after {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 94%, #000 98%, #000);
-  background: conic-gradient(from 295deg at var(--glass-center), #fba15b00 6deg, #ffd4aa76 15deg, #fff8e9 21deg,
-    #ff9d6780 25deg, #ae97f030 36deg, #9babff79 65deg, #e8c1fdba 101deg, #ffc29bb0 113deg,
-    #fff6df 119deg, #e9a97055 125deg, #eda57a00 135deg, #cabafa40 244deg, #fff5da 297deg,
-    #f3ad8080 302deg, #f3ad8000 316deg);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 97.45%, #000 99.55%, #000);
+  background: conic-gradient(from 295deg at var(--glass-center), transparent 6deg, #ffd4aa76 15deg, #fff8e9 21deg,
+    #ff9d6780 25deg, transparent 36deg, #9babff68 65deg, #e6bdff8c 101deg, #ffc29b9c 113deg,
+    #fff6df 119deg, #e9a97055 125deg, transparent 136deg 240deg, #cabafa40 244deg, #fff5da 297deg,
+    #f3ad8080 302deg, transparent 316deg);
 }
 .crystal-flares {
   z-index: 3;

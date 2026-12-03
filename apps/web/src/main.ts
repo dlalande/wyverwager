@@ -209,7 +209,7 @@ function createBoard(board: HTMLElement, side: Player) {
     const { row, column } = BOARD_CELLS[cursor];
     const next = { row: row + offset.row, column: column + offset.column };
     event.preventDefault();
-    if (isBoardCell(next)) buttons[cellKey(next)].focus();
+    if (isBoardCell(next)) buttons[cellKey(next)].focus({ preventScroll: true });
   });
   return { buttons, current: () => cursor };
 }
@@ -457,7 +457,7 @@ function selectSpell(spell: AttackSpell) {
   setMessage(armed === "firebolt" ? "Select an unrevealed cell in your opponent’s territory."
     : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : describe(view.lastEvent));
   render();
-  if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
+  if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus({ preventScroll: true });
 }
 
 function showTerritory(side: typeof shownBoard) {
