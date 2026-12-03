@@ -533,11 +533,11 @@ p, h1, h2, h3 { margin: 0; }
 .spells {
   position: absolute;
   z-index: 3;
-  inset: auto 6% -12px;
+  inset: auto 13% -12px;
   height: 148px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px;
 }
 .shape-picker {
   display: flex;
