@@ -1,4 +1,4 @@
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 export const BOARD_SIZE = 14;
 export const STARTING_MANA = 10;
 export const MANA_PER_OPPONENT_MOVE = 10;
@@ -14,16 +14,16 @@ export type AttackSpell = keyof typeof ATTACK_SPELLS;
 export type TargetedSpell = Exclude<AttackSpell, "dragonFury">;
 
 export const DRAGON_ROSTER = [
-  { id: "thorn", name: "Thornwing", length: 2, shapes: ["straight"] },
-  { id: "ember", name: "Embercrest", length: 3, shapes: ["bent", "straight"] },
-  { id: "frost", name: "Frostscale", length: 3, shapes: ["straight", "bent"] },
-  { id: "elder", name: "Elderwyrm", length: 4, shapes: ["square"] },
-  { id: "dusk", name: "Duskfang", length: 5, shapes: ["u"] },
+  { id: "thorn", name: "Thornwing", length: 2, shape: "straight" },
+  { id: "ember", name: "Embercrest", length: 3, shape: "bent" },
+  { id: "frost", name: "Frostscale", length: 3, shape: "straight" },
+  { id: "elder", name: "Elderwyrm", length: 4, shape: "square" },
+  { id: "dusk", name: "Duskfang", length: 5, shape: "u" },
 ] as const;
 
 export type Player = "challenger" | "rival";
 export type DragonId = (typeof DRAGON_ROSTER)[number]["id"];
-export type DragonShape = (typeof DRAGON_ROSTER)[number]["shapes"][number];
+export type DragonShape = (typeof DRAGON_ROSTER)[number]["shape"];
 export type Direction = "east" | "south" | "west" | "north";
 export type Cell = { row: number; column: number };
 export type Placement = { dragon: DragonId; shape: DragonShape; origin: Cell; direction: Direction };
@@ -47,6 +47,7 @@ type Side = {
 };
 
 export type Duel = {
+  rulesVersion: 5 | typeof RULES_VERSION;
   sides: Record<Player, Side>;
   phase: "placement" | "battle" | "finished";
   turn: Player;
@@ -130,7 +131,10 @@ function furyFootprint(seed: number, dragons: number): Cell[] {
 export function footprint(placement: Placement): Cell[] {
   const dragon = DRAGON_ROSTER.find(({ id }) => id === placement.dragon);
   const step = STEPS[placement.direction];
-  if (!dragon?.shapes.some(shape => shape === placement.shape) || !step) return [];
+  if (!dragon || !step) return [];
+  // Older battles retain their original three-cell footprints during save replay.
+  const legacyShape = dragon.length === 3 && (placement.shape === "straight" || placement.shape === "bent");
+  if (dragon.shape !== placement.shape && !legacyShape) return [];
   const offsets = placement.shape === "straight"
     ? Array.from({ length: dragon.length }, (_, column): [number, number] => [0, column])
     : SHAPE_OFFSETS[placement.shape];
@@ -140,9 +144,12 @@ export function footprint(placement: Placement): Cell[] {
   }));
 }
 
-export function placementIssue(placements: Placement[], candidate: Placement): string | null {
+export function placementIssue(placements: Placement[], candidate: Placement, rulesVersion: Duel["rulesVersion"] = RULES_VERSION): string | null {
   const cells = footprint(candidate);
-  if (!cells.length) return "Choose a valid shape and rotation for this dragon.";
+  const fixedShape = DRAGON_ROSTER.find(dragon => dragon.id === candidate.dragon)?.shape;
+  if (!cells.length || (rulesVersion === RULES_VERSION && fixedShape !== candidate.shape)) {
+    return "Choose a valid shape and rotation for this dragon.";
+  }
   if (!cells.every(isBoardCell)) return "That dragon must fit inside your territory.";
   const occupied = placements.filter(({ dragon }) => dragon !== candidate.dragon).flatMap(footprint);
   if (cells.some(cell => occupied.some(other => sameCell(cell, other)))) {
@@ -151,9 +158,10 @@ export function placementIssue(placements: Placement[], candidate: Placement): s
   return null;
 }
 
-export function createDuel(): Duel {
+export function createDuel(rulesVersion: Duel["rulesVersion"] = RULES_VERSION): Duel {
   const side = (mana: number): Side => ({ placements: {}, ready: false, mana, shots: [] });
   return {
+    rulesVersion,
     sides: { challenger: side(STARTING_MANA), rival: side(0) },
     phase: "placement",
     turn: "challenger",
@@ -212,7 +220,7 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     if (move.type === "place") {
       const { dragon, shape, direction, origin } = move.placement;
       const candidate = { dragon, shape, direction, origin: { ...origin } };
-      const issue = placementIssue(Object.values(side.placements), candidate);
+      const issue = placementIssue(Object.values(side.placements), candidate, state.rulesVersion);
       if (issue) return reject(issue);
       return {
         ok: true,

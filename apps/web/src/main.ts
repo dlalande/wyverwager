@@ -29,7 +29,6 @@ const keepStage = element("keep-stage");
 const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
-const shapePicker = element<HTMLSelectElement>("dragon-shape");
 const reset = element<HTMLButtonElement>("reset");
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
@@ -50,7 +49,7 @@ let animationTimer: number | undefined;
 let animatedEvent: BattleEvent | null = null;
 
 function save() {
-  element("save-note").textContent = saveSession(session) ? "Saved on this device" : "Local save unavailable";
+  if (!saveSession(session)) console.warn("Local save unavailable.");
 }
 
 function cellName(cell: Cell) {
@@ -534,8 +533,6 @@ function render() {
   element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
   element("rival-count").textContent = String(DRAGON_ROSTER.length - view.rivalLosses);
 
-  element("shape-picker").hidden = !placement || !DRAGON_ROSTER.some(dragon => dragon.id === placement.dragon && dragon.shapes.length > 1);
-  if (placement) shapePicker.value = placement.shape;
   rotate.hidden = !placement;
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
@@ -573,11 +570,6 @@ rotate.addEventListener("click", () => {
     return;
   }
   setMessage("Move " + dragonName(placement.dragon) + " to give it room to rotate.");
-});
-shapePicker.addEventListener("change", () => {
-  const placement = selectedPlacement();
-  const shape = DRAGON_ROSTER.find(dragon => dragon.id === placement?.dragon)?.shapes.find(item => item === shapePicker.value);
-  if (placement && shape) changePlacement({ ...placement, shape }, " changed shape.");
 });
 begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
@@ -625,7 +617,6 @@ scheduleOpponent();
 
 if (document.querySelector('meta[name="offline-build"]') && "serviceWorker" in navigator) {
   navigator.serviceWorker.register(new URL("./sw.js", document.baseURI)).catch(() => {
-    const note = element("save-note");
-    note.title = "Offline installation could not be completed in this browser.";
+    console.warn("Offline installation could not be completed in this browser.");
   });
 }

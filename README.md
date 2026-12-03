@@ -12,6 +12,6 @@ Use Node.js 24 or newer. The build requires no dependency installation.
 
 The current playtest uses a 14 × 14 board and five dragons for each wizard. The game saves one local duel per rules version in the browser. Use **New duel** to replace the current version’s save.
 
-During placement, rotate any footprint in 90° steps. Either three-cell dragon can use a straight or bent footprint.
+During placement, rotate any footprint in 90° steps. Embercrest has a bent three-cell footprint and Frostscale has a straight one.
 
 `packages/game-core` owns the rules and player-specific views. `apps/web` owns presentation, local saves, and the computer opponent.

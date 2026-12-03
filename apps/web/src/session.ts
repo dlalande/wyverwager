@@ -1,9 +1,8 @@
-import { applyMove, createDuel, DRAGON_ROSTER, isBoardCell, RULES_VERSION } from "@wyverwager/game-core";
-import type { Cell, Duel, Move, Player } from "@wyverwager/game-core";
+import { applyMove, createDuel, DRAGON_ROSTER, isBoardCell, placementIssue, RULES_VERSION } from "@wyverwager/game-core";
+import type { Cell, Duel, Move, Placement, Player } from "@wyverwager/game-core";
 import { computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
 
-const SAVE_KEY = "wyverwager.local-duel.v" + RULES_VERSION;
-const PREVIOUS_SAVE_KEY = "wyverwager.local-duel.v4";
+const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
 type Turn = { player: Player; move: Move };
 export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean };
 
@@ -25,7 +24,7 @@ export function startPlacementSession(session: Session): Session {
   let state = session.state;
   const turns = [...session.turns];
   const existing = Object.values(state.sides.challenger.placements);
-  for (const placement of randomPlacements(existing, { defaultShapesOnly: true })) {
+  for (const placement of randomPlacements(existing)) {
     const move = { type: "place", placement } as const;
     const result = applyMove(state, "challenger", move);
     if (!result.ok) throw new Error(result.reason);
@@ -36,9 +35,10 @@ export function startPlacementSession(session: Session): Session {
 }
 
 export function saveSession(session: Session): boolean {
+  const version = session.state.rulesVersion;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
-      version: RULES_VERSION, turns: session.turns, placementStarted: session.placementStarted,
+    localStorage.setItem(SAVE_KEY_PREFIX + version, JSON.stringify({
+      version, turns: session.turns, placementStarted: session.placementStarted,
     }));
     return true;
   } catch {
@@ -71,38 +71,69 @@ function readMove(value: unknown): Move | null {
   if (move?.type === "place") {
     const placement = record(move.placement);
     const dragon = DRAGON_ROSTER.find(({ id }) => id === placement?.dragon);
-    const shape = dragon?.shapes.find(item => item === placement?.shape);
+    const shape = placement?.shape;
     const direction = DIRECTIONS.find(item => item === placement?.direction);
     const origin = readCell(placement?.origin);
-    if (dragon && shape && direction && origin) {
+    if (dragon && direction && origin && (shape === "straight" || shape === "bent" || shape === "square" || shape === "u")) {
       return { type: "place", placement: { dragon: dragon.id, shape, direction, origin } };
     }
   }
   return null;
 }
 
+function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"]) {
+  let state = createDuel(rulesVersion);
+  for (const { player, move } of turns) {
+    const result = applyMove(state, player, move);
+    if (!result.ok) throw new Error(result.reason);
+    state = result.state;
+  }
+  return state;
+}
+
+function upgradePlacement({ state, placementStarted }: Session): Session {
+  const turns = (["rival", "challenger"] as const).flatMap(player => {
+    const existing = state.sides[player].placements;
+    const keep: Placement[] = [];
+    const reshape: Placement[] = [];
+    for (const { id, shape } of DRAGON_ROSTER) {
+      const placement = existing[id];
+      if (!placement) continue;
+      if (placement.shape === shape) keep.push(placement);
+      else reshape.push({ ...placement, shape });
+    }
+    // Keep legal positions first. Only re-roll dragons whose fixed shape cannot fit there.
+    for (const candidate of reshape) {
+      if (!placementIssue(keep, candidate)) keep.push(candidate);
+    }
+    if (player === "rival" || placementStarted) keep.push(...randomPlacements(keep));
+    const moves = keep.map((placement): Turn => ({ player, move: { type: "place", placement } }));
+    if (player === "rival") moves.push({ player, move: { type: "ready" } });
+    return moves;
+  });
+  return { state: replay(turns, RULES_VERSION), turns, placementStarted };
+}
+
 export function loadSession(): Session | null {
   try {
-    const current = localStorage.getItem(SAVE_KEY);
-    const stored = current ?? localStorage.getItem(PREVIOUS_SAVE_KEY);
+    const version = [RULES_VERSION, 5, 4].find(value => localStorage.getItem(SAVE_KEY_PREFIX + value) !== null);
+    const stored = version && localStorage.getItem(SAVE_KEY_PREFIX + version);
     if (!stored) return null;
     const data = record(JSON.parse(stored));
-    if (data?.version !== (current === null ? 4 : RULES_VERSION) || !Array.isArray(data.turns)) return null;
-    let state = createDuel();
+    if (data?.version !== version || !Array.isArray(data?.turns)) return null;
     const turns: Turn[] = [];
     for (const entry of data.turns) {
       const fields = record(entry);
       const player = fields?.player;
       const move = readMove(fields?.move);
       if ((player !== "challenger" && player !== "rival") || !move) return null;
-      const result = applyMove(state, player, move);
-      if (!result.ok) return null;
-      state = result.state;
       turns.push({ player, move });
     }
+    const state = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5);
     if (!state.sides.rival.ready) return null;
     const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
     const session = { state, turns, placementStarted };
+    if (state.rulesVersion !== RULES_VERSION && state.phase === "placement") return upgradePlacement(session);
     return placementStarted ? startPlacementSession(session) : session;
   } catch {
     return null;
