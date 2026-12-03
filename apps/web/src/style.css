@@ -225,28 +225,39 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .rival-shadow, .mist-drift, .mist-drift::before,
+.terrain, .rival-shadow, .mist-drift, .mist-drift::before, .mist-drift::after,
 .crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
-.mist-drift::before,
+.mist-drift::before, .mist-drift::after,
 .crystal-glass::before, .crystal-glass::after { content: ""; }
 .rival-mist {
   position: absolute;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at 62% 58%, #17101eea 10%, #2a1939c4 53%, #241a2a7d);
+  background: radial-gradient(ellipse at 62% 58%, #0d0d10eb 10%, #19191cc9 53%, #24242880);
   mask-composite: intersect;
 }
 .mist-drift { animation: mist-drift 22s ease-in-out infinite alternate; }
 .mist-drift::before {
   inset: -8%;
   background: var(--battlefield-mist) center / cover no-repeat;
-  filter: sepia(.58) hue-rotate(226deg) saturate(2.65) brightness(.85) contrast(1.18);
-  opacity: .84;
+  filter: grayscale(1) brightness(.89) contrast(1.2);
+  opacity: .86;
+}
+.mist-drift::after {
+  inset: -8%;
+  background: var(--battlefield-mist) center / cover no-repeat;
+  filter: grayscale(1) sepia(.9) hue-rotate(226deg) saturate(3.6) brightness(1.28);
+  mask-image:
+    radial-gradient(ellipse 24% 13% at 61% 29%, #000c, transparent),
+    radial-gradient(ellipse 23% 11% at 77% 53%, #000, transparent),
+    radial-gradient(ellipse 26% 12% at 43% 73%, #000d, transparent);
+  mix-blend-mode: screen;
+  opacity: .45;
 }
 @keyframes mist-drift {
   from { transform: translate(-3.5%, 1.2%); }
@@ -261,7 +272,7 @@ p, h1, h2, h3 { margin: 0; }
 .mist-treetop {
   translate: -50% -50%;
   mask-image: linear-gradient(#000 32%, #000d 60%, transparent 92%);
-  filter: brightness(.63) saturate(.65) drop-shadow(0 10px 10px #301943);
+  filter: brightness(.63) saturate(.65) drop-shadow(0 10px 10px #17171d);
 }
 .field-treetop {
   translate: -50% -72%;
@@ -439,7 +450,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dragon-art-layer .fallen-dragon {
   object-fit: contain;
-  filter: brightness(.8) saturate(.65) drop-shadow(1px 2px 1px #070b07c9);
+  filter: brightness(.94) saturate(.78) drop-shadow(1px 2px 1px #070b07c9);
 }
 .dragon-wounds {
   position: absolute;

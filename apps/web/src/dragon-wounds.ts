@@ -1,5 +1,5 @@
-import { BOARD_SIZE } from "@wyverwager/game-core";
-import type { Cell } from "@wyverwager/game-core";
+import { BOARD_SIZE, DRAGON_ROSTER } from "@wyverwager/game-core";
+import type { Cell, DragonId } from "@wyverwager/game-core";
 import { visualNoise } from "./visual-noise.js";
 
 export type DragonPose = { x: number; y: number; width: number; height: number; angle: number; mirror: boolean };
@@ -45,7 +45,7 @@ function woundCenter(mask: CanvasRenderingContext2D, left: number, top: number) 
   return point;
 }
 
-export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number, revealSprite = false) {
+export function createDragonWounds(dragon: DragonId, sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number, revealSprite = false) {
   const canvas = boardCanvas();
   canvas.className = "dragon-wounds";
   canvas.hidden = true;
@@ -63,15 +63,16 @@ export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, c
     if (pose.mirror) mask.scale(-1, 1);
     mask.drawImage(sprite, -width / 2, -height / 2, width, height);
 
-    const tile = atlas.naturalWidth / 2;
-    const size = CELL_PIXELS * .96;
+    const tile = atlas.naturalWidth / DRAGON_ROSTER.length;
+    const species = DRAGON_ROSTER.findIndex(({ id }) => id === dragon);
     for (const { row, column } of cells) {
       const left = column * CELL_PIXELS;
       const top = row * CELL_PIXELS;
       const point = woundCenter(mask, left, top);
       if (!point) continue;
       const key = seed ^ (row * BOARD_SIZE + column + 0x3f25);
-      const variant = Math.floor(visualNoise(key) * 4);
+      const variant = Math.floor(visualNoise(key) * 2);
+      const size = CELL_PIXELS * (.68 + .18 * visualNoise(key + 2));
 
       wounds.save();
       wounds.beginPath();
@@ -80,13 +81,7 @@ export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, c
       wounds.translate(left + point.x + .5, top + point.y + .5);
       wounds.rotate(pose.angle * Math.PI / 180 + (visualNoise(key + 1) - .5) * 1.4);
       if (pose.mirror) wounds.scale(-1, 1);
-      const bruise = wounds.createRadialGradient(0, 0, 0, 0, 0, size / 2);
-      bruise.addColorStop(0, "#60182edc");
-      bruise.addColorStop(1, "transparent");
-      wounds.fillStyle = bruise;
-      wounds.fillRect(-size / 2, -size / 2, size, size);
-      wounds.globalAlpha = .84;
-      wounds.drawImage(atlas, variant % 2 * tile, Math.floor(variant / 2) * tile, tile, tile,
+      wounds.drawImage(atlas, species * tile, variant * tile, tile, tile,
         -size / 2, -size / 2, size, size);
       wounds.restore();
       canvas.hidden = false;

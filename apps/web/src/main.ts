@@ -357,7 +357,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     if (mirror) sprite.style.scale = "-1 1";
 
     if (!wounds.length || fallen) return [sprite];
-    const woundLayer = createDragonWounds(sprite, pose, wounds, seed, concealed);
+    const woundLayer = createDragonWounds(placement.dragon, sprite, pose, wounds, seed, concealed);
     return concealed ? [woundLayer] : [sprite, woundLayer];
   });
   layer.replaceChildren(...artwork);

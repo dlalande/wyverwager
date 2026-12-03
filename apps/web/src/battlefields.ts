@@ -30,7 +30,7 @@ export type BattlefieldLocation = {
   };
 };
 
-// Coordinates are in the unzoomed landscape's native pixels.
+// Coordinates use the location's logical reference frame, independent of image resolution.
 export const verdantValley: BattlefieldLocation = {
   artwork: new URL("./assets/verdant-valley.webp", import.meta.url),
   width: 1536,
