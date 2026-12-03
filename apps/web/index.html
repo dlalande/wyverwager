@@ -39,10 +39,10 @@
             <span class="save-note" id="save-note">Local duel</span>
           </div>
         </div>
-        <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Rival duel stats">
+        <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Your opponent’s duel stats">
           <img class="dueler-avatar" src="./apps/web/src/assets/rival-wizard.webp" alt="">
           <div class="dueler-stats">
-            <p class="dueler-name">Rival</p>
+            <p class="dueler-name">Opponent</p>
             <span class="dragon-tally"><strong id="rival-count"></strong> Dragons left</span>
           </div>
         </div>
@@ -53,7 +53,7 @@
           <div class="board-switch" role="group" aria-label="Battlefield view" id="board-switch" hidden>
             <button type="button" id="show-both" aria-pressed="true">Both territories</button>
             <button type="button" id="show-own" aria-pressed="false">Your territory</button>
-            <button type="button" id="show-rival" aria-pressed="false">Rival territory</button>
+            <button type="button" id="show-rival" aria-pressed="false">Opponent’s territory</button>
           </div>
           <div class="scrying-orb">
             <div class="orb" id="orb" data-camera="both">
@@ -64,8 +64,8 @@
                   <section class="territory own" aria-label="Your territory">
                     <div class="board" id="own-board" role="group" aria-label="Your grid"></div>
                   </section>
-                  <section class="territory rival" aria-label="Rival territory">
-                    <div class="board" id="rival-board" role="group" aria-label="Rival grid"></div>
+                  <section class="territory rival" aria-label="Your opponent’s territory">
+                    <div class="board" id="rival-board" role="group" aria-label="Your opponent’s grid"></div>
                   </section>
                 </div>
                 <div class="crystal-glass" aria-hidden="true"></div>

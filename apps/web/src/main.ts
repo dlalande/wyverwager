@@ -71,10 +71,10 @@ function setMessage(message: string) {
 }
 
 function describe(event: BattleEvent | null) {
-  if (!event) return "The rival has placed their dragons.";
-  const who = event.player === "challenger" ? "You" : "The rival";
+  if (!event) return "Your opponent has placed their dragons.";
+  const who = event.player === "challenger" ? "You" : "Your opponent";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
-  const place = event.player === "challenger" ? " in rival territory" : " in your territory";
+  const place = event.player === "challenger" ? " in your opponent’s territory" : " in your territory";
   const cast = who + " cast " + ATTACK_SPELLS[event.spell].name + place;
   const hits = event.revealed.filter(({ impact }) => impact !== "miss").length;
   if (!event.revealed.length) return cast + " and revealed no new cells.";
@@ -368,12 +368,12 @@ function renderDragonArt() {
 
 type SpellChoice = AttackSpell | "meditate";
 const spellDetails: Record<SpellChoice, { rune: string; description: string }> = {
-  meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain the usual mana after the rival acts." },
-  firebolt: { rune: "ᛋ", description: "Strike one unrevealed cell of your choice in rival territory." },
+  meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain the usual mana after your opponent acts." },
+  firebolt: { rune: "ᛋ", description: "Strike one unrevealed cell of your choice in your opponent’s territory." },
   explode: { rune: "ᚲ", description: "Blast a 2 × 2 area around the chosen cell. If you target the bottom or right edge, the blast extends inward to stay on the board." },
-  verticalBlast: { rune: "ᚺ", description: "Strike every cell in the chosen column of rival territory." },
-  horizontalBlast: { rune: "ᛁ", description: "Strike every cell in the chosen row of rival territory." },
-  dragonFury: { rune: "ᛞ", description: "Cast immediately. Each of your surviving dragons blasts a random 2 × 2 area in rival territory." },
+  verticalBlast: { rune: "ᚺ", description: "Strike every cell in the chosen column of your opponent’s territory." },
+  horizontalBlast: { rune: "ᛁ", description: "Strike every cell in the chosen row of your opponent’s territory." },
+  dragonFury: { rune: "ᛞ", description: "Cast immediately. Each of your surviving dragons blasts a random 2 × 2 area in your opponent’s territory." },
 };
 const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   const details = spellDetails[spell];
@@ -441,7 +441,7 @@ function selectSpell(spell: AttackSpell) {
   armed = armed === spell ? null : spell;
   hoverCell = null;
   if (armed && shownBoard === "own") showTerritory("rival");
-  setMessage(armed === "firebolt" ? "Select an unrevealed cell in rival territory."
+  setMessage(armed === "firebolt" ? "Select an unrevealed cell in your opponent’s territory."
     : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : describe(view.lastEvent));
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
@@ -526,7 +526,7 @@ function render() {
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
   element("rival-dueler").classList.toggle("dueler--active", rivalTurn);
   const turnStatus = element("turn-status");
-  const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "The rival’s turn." : "";
+  const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "Your opponent’s turn." : "";
   if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
   element("guidance").hidden = !placement;
   if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
@@ -551,7 +551,7 @@ function render() {
   renderBoards();
 }
 
-element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after the rival acts";
+element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after your opponent acts";
 
 startPlacement.addEventListener("click", () => {
   session = startPlacementSession(session);
