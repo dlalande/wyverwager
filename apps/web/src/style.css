@@ -71,6 +71,7 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 .quiet-button:hover { background: #52391e; }
+.orientation-notice { display: none; }
 
 .layout {
   width: min(1500px, 100%);
@@ -100,7 +101,10 @@ p, h1, h2, h3 { margin: 0; }
 .duel-heading h2 { font-size: clamp(24px, 2.8vw, 37px); line-height: 1; }
 .guidance { color: var(--muted); font-size: .84rem; line-height: 1.45; padding-bottom: 2px; }
 
-.scrying-orb { position: relative; }
+.scrying-orb {
+  position: relative;
+  filter: drop-shadow(0 3px 7px #e4b2733b) drop-shadow(0 13px 17px #150b06a8);
+}
 .scrying-orb::after {
   position: absolute;
   content: "";
@@ -116,12 +120,15 @@ p, h1, h2, h3 { margin: 0; }
   position: relative;
   height: clamp(176px, min(47vw, 64svh), 690px);
   isolation: isolate;
+}
+.orb-lens {
+  --glass-center-y: 87%;
+  --glass-radii: 50% var(--glass-center-y) at 50% var(--glass-center-y);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border: 1px solid #f9d9a8;
-  border-radius: 43% 43% 22% 22% / 34% 34% 22% 22%;
+  clip-path: ellipse(var(--glass-radii));
   background: #253a2d;
-  box-shadow: 0 0 5px 2px #ecc19373, 0 0 0 4px #9aaaf230, 0 0 24px 2px #e7a9553b,
-    0 22px 48px #120902ad;
 }
 .orb:not([data-camera="both"]) { height: clamp(360px, 69svh, 690px); }
 .battlefield-scene {
@@ -129,13 +136,15 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .terrain::before, .terrain::after, .rival-mist, .rival-mist::after, .orb::after {
+.terrain, .terrain::before, .terrain::after, .rival-mist, .rival-mist::after,
+.crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: url("./assets/verdant-battlefield.webp") center / 100% 100%; }
-.terrain::before, .terrain::after, .rival-mist::after, .orb::after { content: ""; }
+.terrain::before, .terrain::after, .rival-mist::after,
+.crystal-glass::before, .crystal-glass::after { content: ""; }
 .terrain::before {
   /* The arch art replaces a 576 × 320 crop of the 1600 × 800 terrain. */
   inset: 0 auto auto 0;
@@ -168,15 +177,28 @@ p, h1, h2, h3 { margin: 0; }
 }
 .orb[data-camera="own"] .terrain::after,
 .orb[data-camera="own"] .rival-mist { opacity: 0; }
-.orb::after {
-  z-index: 1;
-  border-radius: inherit;
-  box-shadow: inset 0 0 4px 1px #fff3c6d8, inset 0 0 12px 4px #9696e16e,
-    inset 0 0 30px 6px #b7aeeb46, inset 0 0 43px 6px #100e1ba3;
+.crystal-glass {
+  z-index: 2;
+  /* Hide the edge effects behind a clear center so the grid and dragons stay crisp. */
   background:
-    radial-gradient(ellipse at 15% 14%, #fff5c15e, transparent 17%),
-    radial-gradient(ellipse at 96% 69%, #b9a0f74d, transparent 11%),
-    radial-gradient(ellipse at 86% 2%, #c7d2f342, transparent 22%);
+    radial-gradient(ellipse 15% 9% at 21% 17%, #fff2cd40, transparent 92%),
+    radial-gradient(ellipse 6% 19% at 95% 69%, #b7d9ff30, transparent 86%),
+    radial-gradient(ellipse var(--glass-radii), transparent 82%, #1922393d 91%, #675eb95c 96%, #d9ddff96 99%, #fff5d7b0 100%),
+    linear-gradient(0deg, #18102e65, transparent 12%);
+}
+.crystal-glass::before {
+  -webkit-backdrop-filter: blur(3px) saturate(1.55);
+  backdrop-filter: blur(3px) saturate(1.55);
+  mask-image: radial-gradient(ellipse var(--glass-radii), transparent 87%, #000 97%);
+  background: radial-gradient(ellipse var(--glass-radii), transparent 92%, #9f7ecc69 95%, #75bff979 96%,
+    #ffc9a76b 97.25%, transparent 98.4%, #faf1f9b5 99.5%, #eaf7ffda 100%);
+}
+.crystal-glass::after {
+  mask-image: radial-gradient(ellipse var(--glass-radii), transparent 94%, #000 98%, #000);
+  background: conic-gradient(from 295deg at 50% var(--glass-center-y), #fba15b00 6deg, #ffd4aa76 15deg, #fff8e9 21deg,
+    #ff9d6780 25deg, #ae97f030 36deg, #9babff79 65deg, #e8c1fdba 101deg, #ffc29bb0 113deg,
+    #fff6df 119deg, #e9a97055 125deg, #eda57a00 135deg, #cabafa40 244deg, #fff5da 297deg,
+    #f3ad8080 302deg, #f3ad8000 316deg);
 }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
@@ -555,7 +577,15 @@ p, h1, h2, h3 { margin: 0; }
   .wordmark::before, .wordmark::after { display: none; }
   .sigil { width: 26px; height: 26px; font-size: 16px; }
   .scrying-orb::after { inset-inline: -2%; bottom: -16px; }
-  .board-switch { display: flex; gap: 7px; margin: 0 0 12px; }
+  .orb:not([data-camera="both"]) { height: clamp(280px, 74vw, 520px); }
+  .territory-title { gap: 1px 6px; padding: 3px 5px; }
+  .dragon-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spell-icon { width: clamp(46px, 8vw, 70px); }
+  .duel-heading { margin-bottom: 12px; }
+}
+@media (max-width: 780px), (any-pointer: coarse) {
+  .board-switch { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 8px; }
   .board-switch button {
     background: #33271a;
     border: 1px solid var(--line);
@@ -564,31 +594,51 @@ p, h1, h2, h3 { margin: 0; }
     border-radius: 6px;
   }
   .board-switch button[aria-pressed="true"] { border-color: var(--gold); background: #513923; }
-  .orb { border-radius: 34% 34% 18% 18% / 24% 24% 17% 17%; }
-  .orb:not([data-camera="both"]) { height: clamp(280px, 74vw, 520px); }
-  .territory-title { gap: 1px 6px; padding: 3px 5px; }
-  .dragon-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .spells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .spell-icon { width: clamp(46px, 8vw, 70px); }
-  .duel-heading { margin-bottom: 12px; }
 }
-@media (max-width: 525px) {
+@media (orientation: landscape) and (max-height: 550px) {
+  .masthead { min-height: 45px; padding-block: 3px; }
+  .wordmark h1 { font-size: clamp(21px, 3.4vw, 32px); }
+  .mana-status { gap: 5px; padding: 3px 8px 3px 5px; }
+  .mana-gem { flex-basis: 21px; height: 25px; }
+  .mana-regen { font-size: .62rem; }
+  .layout, .layout[data-phase="battle"] { padding: 6px clamp(11px, 3vw, 24px) 10px; }
+  .duel-heading { margin-bottom: 5px; }
+  .duel-heading h2 { font-size: clamp(20px, 3vw, 27px); }
+  .guidance { font-size: .76rem; }
+  .board-switch { margin-bottom: 5px; }
+  .board-switch button { padding-block: 5px; }
+  .orb, .layout[data-phase="battle"] .orb[data-camera="both"] { height: clamp(157px, 49svh, 275px); }
+  .orb:not([data-camera="both"]) { height: clamp(176px, 61svh, 334px); }
+  .orb-lens { --glass-center-y: 73%; }
+  .territory-title h3 { font-size: clamp(11px, 1.7vw, 16px); }
+  .territory-title span { font-size: .66rem; }
+  .scrying-orb::after { height: clamp(53px, 9vw, 79px); bottom: -15px; inset-inline: -1.2%; }
+  .battle-note { margin-top: 7px; }
+  .spells { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .spell { min-height: 94px; padding: 8px 12% 10px; }
+  .spell-icon { width: clamp(30px, 5vw, 45px); }
+  .spell strong { font-size: .79rem; }
+  .spell small { font-size: .62rem; }
+}
+@media (max-width: 525px) and (orientation: landscape) {
   .masthead { gap: 5px 10px; }
-  .wordmark { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
-  .masthead-actions { grid-column: 1; grid-row: 2; }
-  .mana-status { grid-column: 2 / -1; grid-row: 2; }
-  .mana-gem { flex-basis: 20px; height: 24px; }
-  .duel-heading { row-gap: 4px; }
+  .spells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 450px) {
-  .spells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #placement-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .shape-picker { grid-column: 1 / -1; }
-  .rotate-button { grid-column: 1; }
-  .primary-button { grid-column: 2; }
-}
-@media (max-width: 380px) {
-  .layout { padding-inline: 8px; }
+@media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 600px) {
+  .masthead, .layout { display: none; }
+  .orientation-notice {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 100svh;
+    padding: 26px;
+    gap: 9px;
+    text-align: center;
+    background: #130d08b8;
+    text-shadow: 0 2px 6px #100702;
+  }
+  .orientation-notice h1 { font: 700 clamp(1.5rem, 6vw, 2.3rem)/1.08 var(--display-font); }
+  .orientation-notice p { color: var(--muted); font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spell { transition: none; }

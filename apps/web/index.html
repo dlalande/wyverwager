@@ -12,6 +12,10 @@
   <script type="module" src="./apps/web/src/main.js"></script>
 </head>
 <body>
+  <section class="orientation-notice" aria-labelledby="orientation-title">
+    <h1 id="orientation-title">Turn your device sideways</h1>
+    <p>Wyverwager plays in landscape orientation.</p>
+  </section>
   <header class="masthead">
     <div class="masthead-actions">
       <button class="quiet-button" id="reset" type="button">New duel</button>
@@ -40,15 +44,18 @@
       </div>
       <div class="scrying-orb">
         <div class="orb" id="orb" data-camera="both">
-          <div class="battlefield-scene">
-            <div class="terrain" aria-hidden="true"></div>
-            <div class="rival-mist" aria-hidden="true"></div>
-            <section class="territory own" aria-labelledby="own-heading">
-              <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
-            </section>
-            <section class="territory rival" aria-labelledby="rival-heading">
-              <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
-            </section>
+          <div class="orb-lens">
+            <div class="battlefield-scene">
+              <div class="terrain" aria-hidden="true"></div>
+              <div class="rival-mist" aria-hidden="true"></div>
+              <section class="territory own" aria-labelledby="own-heading">
+                <div class="board" id="own-board" role="group" aria-labelledby="own-heading"></div>
+              </section>
+              <section class="territory rival" aria-labelledby="rival-heading">
+                <div class="board" id="rival-board" role="group" aria-labelledby="rival-heading"></div>
+              </section>
+            </div>
+            <div class="crystal-glass" aria-hidden="true"></div>
           </div>
           <div class="territory-title own"><h3 id="own-heading">Your territory</h3><span id="own-count"></span></div>
           <div class="territory-title rival"><h3 id="rival-heading">Rival territory</h3><span id="rival-count"></span></div>
