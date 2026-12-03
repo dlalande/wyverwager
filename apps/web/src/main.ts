@@ -18,7 +18,10 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
-const battlefieldCamera = createBattlefieldCamera(orb);
+const spellDeck = element("battle-controls");
+const battlefieldCamera = createBattlefieldCamera(orb, spellDeck);
+const keepViewport = element("keep-viewport");
+const keepStage = element("keep-stage");
 const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const meditate = element<HTMLButtonElement>("meditate");
@@ -221,11 +224,22 @@ function positionRotateButton() {
 
   const cells = footprint(placement).map(cell => own.buttons[cellKey(cell)].getBoundingClientRect());
   const field = orb.getBoundingClientRect();
+  const scale = field.width / orb.clientWidth;
+  if (!scale) return;
   const center = (Math.min(...cells.map(cell => cell.left)) + Math.max(...cells.map(cell => cell.right))) / 2;
-  rotate.style.left = center - field.left + "px";
-  rotate.style.top = Math.max(...cells.map(cell => cell.bottom)) - field.top + 5 + "px";
+  rotate.style.left = (center - field.left) / scale + "px";
+  rotate.style.top = (Math.max(...cells.map(cell => cell.bottom)) - field.top) / scale + 5 + "px";
 }
 
+function fitKeepStage() {
+  if (!keepViewport.clientWidth || !keepViewport.clientHeight) return;
+  const scale = Math.min(keepViewport.clientWidth / keepStage.offsetWidth, keepViewport.clientHeight / keepStage.offsetHeight);
+  keepStage.style.setProperty("--stage-scale", String(scale));
+  positionRotateButton();
+}
+
+fitKeepStage();
+new ResizeObserver(fitKeepStage).observe(keepViewport);
 new ResizeObserver(positionRotateButton).observe(orb);
 orb.addEventListener("transitionend", event => {
   if (event.target === orb.querySelector(".battlefield-scene")) positionRotateButton();
@@ -327,7 +341,7 @@ const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
   text.append(name, detail);
   button.append(icon, text);
   button.addEventListener("click", () => selectSpell(spell));
-  element("spells").append(button);
+  spellDeck.append(button);
   return { spell, button };
 });
 
@@ -411,15 +425,13 @@ function render() {
   element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
   element("overview-controls").hidden = !overview;
   element("placement-controls").hidden = !placing || overview;
-  element("battle-controls").hidden = placing;
+  spellDeck.hidden = placing;
   element("mana-status").hidden = placing;
   element("board-switch").hidden = placing;
   battlefieldCamera.show(placing && !overview ? "own" : shownBoard);
   element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
   element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
   element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
-  element("controls-label").textContent = placing ? "Placement" : "Spellbook";
-  element("controls-heading").textContent = placing ? "Your dragons" : "Your spells";
   element("phase-label").textContent = overview ? "Before the duel" : placing ? "Placement" : finished ? "Duel complete" : "Round " + view.round;
   element("duel-heading").textContent = overview ? "The battlefield" : placing ? "Place your dragons"
     : finished ? (view.winner === "challenger" ? "Victory" : "Defeat")

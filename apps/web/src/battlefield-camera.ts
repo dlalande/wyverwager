@@ -40,7 +40,7 @@ function groundProjection(width: number, height: number, shift: number) {
   return "matrix3d(" + matrix.join(", ") + ")";
 }
 
-export function createBattlefieldCamera(orb: HTMLElement) {
+export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement) {
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   scene.style.width = px(ART_WIDTH);
   scene.style.height = px(ART_HEIGHT);
@@ -61,6 +61,8 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     const height = orb.clientHeight;
     if (!width || !height) return;
 
+    // The deck is positioned relative to the same cradle as the orb. Keep cells above its top edge.
+    const playableHeight = spellDeck.hidden ? height : Math.min(height, spellDeck.offsetTop - 10);
     const focus = current && current !== "both" ? current : null;
     let scale: number;
     let x: number;
@@ -68,21 +70,22 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     if (focus) {
       const left = fieldLeft[focus];
       const fieldWidth = FIELD_WIDTH + farEdgeShift[focus];
+      const top = height * FOCUS_TOP;
+      const bottom = Math.min(height * FOCUS_BOTTOM, playableHeight - 14);
       scale = Math.min(width * (1 - 2 * FOCUS_INSET_X) / fieldWidth,
-        height * (FOCUS_BOTTOM - FOCUS_TOP) / FIELD_HEIGHT);
+        (bottom - top) / FIELD_HEIGHT);
       const centerX = left + fieldWidth / 2;
       const centerY = FIELD_TOP + FIELD_HEIGHT / 2;
       const framedX = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
-      const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, (FOCUS_TOP + FOCUS_BOTTOM) / 2);
+      const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, (top + bottom) / (2 * height));
       x = clamp(framedX, width * FOCUS_INSET_X - left * scale,
         width * (1 - FOCUS_INSET_X) - (left + fieldWidth) * scale);
-      y = clamp(framedY, height * FOCUS_TOP - FIELD_TOP * scale,
-        height * FOCUS_BOTTOM - (FIELD_TOP + FIELD_HEIGHT) * scale);
+      y = clamp(framedY, top - FIELD_TOP * scale, bottom - (FIELD_TOP + FIELD_HEIGHT) * scale);
     } else {
-      scale = Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 50) / FIELD_HEIGHT);
+      scale = Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (playableHeight - 50) / FIELD_HEIGHT);
       x = cameraOffset(width, ART_WIDTH * scale, ART_WIDTH / 2 * scale, 0.5);
       const framedY = cameraOffset(height, ART_HEIGHT * scale, (ART_HEIGHT / 2 - 42) * scale, 0.5);
-      y = Math.max(36 - FIELD_TOP * scale, Math.min(framedY, height - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
+      y = Math.max(36 - FIELD_TOP * scale, Math.min(framedY, playableHeight - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
     }
 
     // The grids and the terrain share a camera so a cell never slides over the art.
@@ -98,7 +101,6 @@ export function createBattlefieldCamera(orb: HTMLElement) {
 
   return {
     show(view: CameraView) {
-      if (view === current) return;
       current = view;
       orb.dataset.camera = view;
       frame();
