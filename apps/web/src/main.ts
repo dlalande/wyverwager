@@ -8,6 +8,7 @@ import type {
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
+import { verdantValley } from "./battlefields.js";
 import { createTerritoryMist } from "./territory-mist.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
@@ -23,7 +24,7 @@ const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
 const spellDeck = element("battle-controls");
-const battlefieldCamera = createBattlefieldCamera(orb, spellDeck);
+const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, verdantValley);
 const keepViewport = element("keep-viewport");
 const keepStage = element("keep-stage");
 const startPlacement = element<HTMLButtonElement>("start-placement");

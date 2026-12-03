@@ -1,23 +1,16 @@
+import type { BattlefieldLocation } from "./battlefields.js";
+
 type CameraView = "both" | "own" | "rival";
 
-const ART_WIDTH = 1600;
-const ART_HEIGHT = 800;
 const FAR_EDGE_WIDTH = 0.8;
 const FAR_EDGE_INSET = 1 - FAR_EDGE_WIDTH;
 const NEAR_EDGE_INSET = 0.07;
 
-// Both boards share the same depth and edge widths. The player's far edge leans farther right.
-const FIELD_TOP = 310;
-const FIELD_WIDTH = 452;
-const FIELD_HEIGHT = 310;
-const fieldLeft = { own: 160, rival: 947 } as const;
-const farEdgeShift = { own: 32, rival: 0 } as const;
-
 // The curved lens leaves less room across the top than across the middle.
 // Keep the whole focused field inside this rectangle, including all four corners.
-const FOCUS_INSET_X = 0.17;
-const FOCUS_TOP = 0.23;
-const FOCUS_BOTTOM = 0.90;
+const FOCUS_INSET_X = 0.20;
+const FOCUS_TOP = 0.22;
+const FOCUS_BOTTOM = 0.87;
 const sides = ["own", "rival"] as const;
 const px = (value: number) => value + "px";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -40,17 +33,34 @@ function groundProjection(width: number, height: number, shift: number) {
   return "matrix3d(" + matrix.join(", ") + ")";
 }
 
-export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement) {
+export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
-  scene.style.width = px(ART_WIDTH);
-  scene.style.height = px(ART_HEIGHT);
+  const { artwork, width: artWidth, height: artHeight, fields, mist } = location;
+  scene.style.width = px(artWidth);
+  scene.style.height = px(artHeight);
+  scene.style.setProperty("--battlefield-art", `url("${artwork.href}")`);
+
+  const opponentMist = scene.querySelector<HTMLElement>(".rival-mist")!;
+  opponentMist.style.left = px(mist.left);
+  opponentMist.style.top = px(mist.top);
+  opponentMist.style.width = px(mist.width);
+  opponentMist.style.height = px(mist.height);
+  opponentMist.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
+  opponentMist.style.maskImage = [
+    "linear-gradient(90deg, transparent 3%, #000 29%)",
+    "linear-gradient(transparent, #000 32% 83%, #0009)",
+    ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
+      `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #0003, #000 100%)`),
+  ].join(", ");
+
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
-    territory.style.setProperty("--ground-projection", groundProjection(FIELD_WIDTH, FIELD_HEIGHT, farEdgeShift[side]));
-    territory.style.left = px(fieldLeft[side]);
-    territory.style.top = px(FIELD_TOP);
-    territory.style.width = px(FIELD_WIDTH);
-    territory.style.height = px(FIELD_HEIGHT);
+    const { left, top, width, height, farEdgeShift } = fields[side];
+    territory.style.setProperty("--ground-projection", groundProjection(width, height, farEdgeShift));
+    territory.style.left = px(left);
+    territory.style.top = px(top);
+    territory.style.width = px(width);
+    territory.style.height = px(height);
   }
 
   let current: CameraView | undefined;
@@ -67,24 +77,23 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     let x: number;
     let y: number;
     if (focus) {
-      const left = fieldLeft[focus];
-      const fieldWidth = FIELD_WIDTH + farEdgeShift[focus];
+      const { left, top: fieldTop, width: groundWidth, height: fieldHeight, farEdgeShift } = fields[focus];
+      const fieldWidth = groundWidth + farEdgeShift;
       const top = height * FOCUS_TOP;
       const bottom = Math.min(height * FOCUS_BOTTOM, playableHeight - 14);
       scale = Math.min(width * (1 - 2 * FOCUS_INSET_X) / fieldWidth,
-        (bottom - top) / FIELD_HEIGHT);
+        (bottom - top) / fieldHeight);
       const centerX = left + fieldWidth / 2;
-      const centerY = FIELD_TOP + FIELD_HEIGHT / 2;
-      const framedX = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
-      const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, (top + bottom) / (2 * height));
+      const centerY = fieldTop + fieldHeight / 2;
+      const framedX = cameraOffset(width, artWidth * scale, centerX * scale, 0.5);
+      const framedY = cameraOffset(height, artHeight * scale, centerY * scale, (top + bottom) / (2 * height));
       x = clamp(framedX, width * FOCUS_INSET_X - left * scale,
         width * (1 - FOCUS_INSET_X) - (left + fieldWidth) * scale);
-      y = clamp(framedY, top - FIELD_TOP * scale, bottom - (FIELD_TOP + FIELD_HEIGHT) * scale);
+      y = clamp(framedY, top - fieldTop * scale, bottom - (fieldTop + fieldHeight) * scale);
     } else {
-      scale = width * 1.045 / ART_WIDTH;
-      x = cameraOffset(width, ART_WIDTH * scale, ART_WIDTH / 2 * scale, 0.5);
-      const centerY = Math.min(height * 0.62, playableHeight - 14 - FIELD_HEIGHT * scale / 2);
-      y = centerY - (FIELD_TOP + FIELD_HEIGHT / 2) * scale;
+      scale = Math.max(width / artWidth, height / artHeight);
+      x = (width - artWidth * scale) / 2;
+      y = (height - artHeight * scale) / 2;
     }
 
     // The grids and the terrain share a camera so a cell never slides over the art.

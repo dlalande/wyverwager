@@ -15,3 +15,12 @@ The current playtest uses a 14 × 14 board and five dragons for each wizard. The
 During placement, rotate any footprint in 90° steps. Embercrest has a bent three-cell footprint and Frostscale has a straight one.
 
 `packages/game-core` owns the rules and player-specific views. `apps/web` owns presentation, local saves, and the computer opponent.
+
+## Battlefield art
+
+Each duel location is defined in `apps/web/src/battlefields.ts`. Use one continuous landscape plate for the sky, distant landmarks, playable ground, and near foreground. Compose for the crystal ball’s round crop and keep landmarks away from its extreme corners.
+
+- Reserve two uninterrupted areas of ground for the 14 × 14 grids. Keep rivers, cliffs, buildings, and tall vegetation outside the projected footprints.
+- Set each field’s position and depth in native artwork pixels. Use the same apparent cell scale on both sides unless their distance from the camera calls for different scales. Judge the size of trees and buildings against the dragon sprites in placement view.
+- Paint local vegetation into the terrain. Use the separate mist texture and canopy openings to reveal selected trees already in the painting.
+- Check the full view and both focused views. Confirm every cell is reachable and the spell scrolls clear both grids in landscape layouts.

@@ -225,67 +225,32 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.battlefield-scene::before, .battlefield-scene::after {
-  position: absolute;
-  content: "";
-  inset-inline: 0;
-  pointer-events: none;
-}
-.battlefield-scene::before {
-  z-index: 1;
-  bottom: calc(100% - 66px);
-  height: 326px;
-  background: url("./assets/valley-sky.webp") center / 100% 100% no-repeat;
-  mask-image: linear-gradient(#000 78%, transparent 100%);
-}
-.battlefield-scene::after {
-  top: 100%;
-  height: 180px;
-  background:
-    linear-gradient(0deg, transparent, #101717cf),
-    url("./assets/verdant-battlefield.webp") center bottom / 100% 800px;
-  scale: 1 -1;
-}
-.terrain, .terrain::before, .terrain::after, .rival-mist, .rival-mist::after,
+.terrain, .rival-mist::after,
 .crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.terrain { background: url("./assets/verdant-battlefield.webp") center / 100% 100%; }
-.terrain::before, .terrain::after, .rival-mist::after,
+.terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
+.rival-mist::after,
 .crystal-glass::before, .crystal-glass::after { content: ""; }
-.terrain::before {
-  /* The arch art replaces a 576 × 320 crop of the 1600 × 800 terrain. */
-  inset: 0 auto auto 0;
-  width: 36%;
-  height: 40%;
-  background: url("./assets/battlefield-arch.webp") center / 100% 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent 14%, #000 22% 62%, transparent 75%),
-    linear-gradient(transparent 6%, #000 14% 78%, transparent 92%);
+.rival-mist {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 63% 55%, #10131cda 13%, #161926bb 55%, #18202777);
   mask-composite: intersect;
 }
-.terrain::after {
-  background: linear-gradient(94deg, transparent 44%, #0c0b1333 51%, #0c0b1380 69%, #090910a6 100%);
-}
-.rival-mist {
-  inset: -4% -8% -4% 43%;
-  background: url("./assets/rival-mist.webp") center / 100% 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 22%);
-}
 .rival-mist::after {
-  inset: 14% 5% 8% 8%;
-  background:
-    radial-gradient(ellipse 47% 14% at 49% 40%, #8f829236, transparent 92%),
-    radial-gradient(ellipse 44% 16% at 68% 61%, #1919238f, transparent 92%),
-    radial-gradient(ellipse 46% 12% at 56% 79%, #85809a2b, transparent 94%);
+  inset: -8%;
+  background: var(--battlefield-mist) center / cover no-repeat;
+  opacity: .87;
   animation: mist-drift 22s ease-in-out infinite alternate;
 }
 @keyframes mist-drift {
   from { transform: translate(-3%, 1%); }
   to { transform: translate(5%, -3%); }
 }
-.orb[data-camera="own"] .terrain::after,
 .orb[data-camera="own"] .rival-mist { opacity: 0; }
 .crystal-reflections, .crystal-flares {
   position: absolute;
@@ -295,7 +260,7 @@ p, h1, h2, h3 { margin: 0; }
 .crystal-reflections {
   z-index: 1;
   mix-blend-mode: screen;
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 67%, #0009 83%, #000 95%);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 75%, #0008 88%, #000 96%);
 }
 .crystal-reflections::before, .crystal-reflections::after, .lantern-reflection {
   position: absolute;
@@ -312,14 +277,14 @@ p, h1, h2, h3 { margin: 0; }
   left: 3.5%;
   top: 22%;
   transform: rotate(17deg) skewY(-20deg);
-  opacity: .51;
+  opacity: .32;
 }
 .crystal-reflections::after {
   --reflection-crop: -790px -2px;
   right: 3.8%;
   top: 23%;
   transform: rotate(-16deg) skewY(18deg);
-  opacity: .45;
+  opacity: .29;
 }
 .lantern-reflection {
   --reflection-crop: -851px -206px;
@@ -328,7 +293,7 @@ p, h1, h2, h3 { margin: 0; }
   width: 108px;
   height: 152px;
   transform: rotate(12deg) scaleX(-1);
-  opacity: .52;
+  opacity: .38;
 }
 .crystal-glass {
   z-index: 2;
@@ -340,8 +305,6 @@ p, h1, h2, h3 { margin: 0; }
     linear-gradient(0deg, #18102eb5, transparent 15%);
 }
 .crystal-glass::before {
-  -webkit-backdrop-filter: blur(3px) saturate(1.55);
-  backdrop-filter: blur(3px) saturate(1.55);
   mask-image: radial-gradient(circle var(--glass-curve), transparent 87%, #000 97%);
   background: radial-gradient(circle var(--glass-curve), transparent 92%, #9f7ecc69 95%, #75bff979 96%,
     #ffc9a76b 97.25%, transparent 98.4%, #faf1f9b5 99.5%, #eaf7ffda 100%);
@@ -384,7 +347,6 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
 .orb.camera-motion .battlefield-scene { transition: transform var(--camera-ease); }
-.orb.camera-motion .terrain::after,
 .orb.camera-motion .rival-mist,
 .orb.camera-motion .territory { transition: opacity var(--camera-ease); }
 .board {
@@ -787,7 +749,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orb.camera-motion .battlefield-scene,
-  .orb.camera-motion .terrain::after,
   .orb.camera-motion .rival-mist,
   .orb.camera-motion .territory { transition: none; }
   .rival-mist::after { animation: none; }
