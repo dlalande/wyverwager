@@ -52,6 +52,19 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
       `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #0003, #000 100%)`),
   ].join(", ");
+  if (mist.treetops) {
+    const drift = opponentMist.querySelector<HTMLElement>(".mist-drift")!;
+    drift.style.setProperty("--mist-treetops", `url("${mist.treetops.atlas.href}")`);
+    for (const { x, y, width, frame } of mist.treetops.crowns) {
+      const crown = document.createElement("span");
+      crown.className = "mist-treetop";
+      crown.style.left = px(x - mist.left);
+      crown.style.top = px(y - mist.top);
+      crown.style.width = px(width);
+      crown.style.backgroundPosition = frame;
+      drift.append(crown);
+    }
+  }
 
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;

@@ -225,14 +225,14 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .rival-mist::after,
+.terrain, .mist-drift, .mist-drift::before,
 .crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
-.rival-mist::after,
+.mist-drift::before,
 .crystal-glass::before, .crystal-glass::after { content: ""; }
 .rival-mist {
   position: absolute;
@@ -241,15 +241,23 @@ p, h1, h2, h3 { margin: 0; }
   background: radial-gradient(ellipse at 63% 55%, #10131cda 13%, #161926bb 55%, #18202777);
   mask-composite: intersect;
 }
-.rival-mist::after {
+.mist-drift { animation: mist-drift 22s ease-in-out infinite alternate; }
+.mist-drift::before {
   inset: -8%;
   background: var(--battlefield-mist) center / cover no-repeat;
   opacity: .87;
-  animation: mist-drift 22s ease-in-out infinite alternate;
 }
 @keyframes mist-drift {
-  from { transform: translate(-3%, 1%); }
-  to { transform: translate(5%, -3%); }
+  from { transform: translate(-3.5%, 1.2%); }
+  to { transform: translate(5.8%, -3.5%); }
+}
+.mist-treetop {
+  position: absolute;
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+  background: var(--mist-treetops) 0 0 / 200% 200% no-repeat;
+  mask-image: linear-gradient(#000 32%, #000d 60%, transparent 92%);
+  filter: brightness(.78) saturate(.71);
 }
 .orb[data-camera="own"] .rival-mist { opacity: 0; }
 .crystal-reflections, .crystal-flares {
@@ -751,6 +759,6 @@ p, h1, h2, h3 { margin: 0; }
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .rival-mist,
   .orb.camera-motion .territory { transition: none; }
-  .rival-mist::after { animation: none; }
+  .mist-drift { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }

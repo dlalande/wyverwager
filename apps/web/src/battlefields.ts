@@ -7,13 +7,22 @@ type Field = {
 };
 
 type Canopy = { x: number; y: number; radiusX: number; radiusY: number };
+type Treetop = { x: number; y: number; width: number; frame: "left top" | "right top" | "left bottom" | "right bottom" };
 
 export type BattlefieldLocation = {
   artwork: URL;
   width: number;
   height: number;
   fields: Record<"own" | "rival", Field>;
-  mist: { artwork: URL; left: number; top: number; width: number; height: number; canopies: Canopy[] };
+  mist: {
+    artwork: URL;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    canopies: Canopy[];
+    treetops?: { atlas: URL; crowns: Treetop[] };
+  };
 };
 
 // Coordinates are in the unzoomed landscape's native pixels.
@@ -37,5 +46,14 @@ export const verdantValley: BattlefieldLocation = {
       { x: 1422, y: 524, radiusX: 49, radiusY: 58 },
       { x: 1438, y: 626, radiusX: 87, radiusY: 64 },
     ],
+    treetops: {
+      atlas: new URL("./assets/valley-treetops.webp", import.meta.url),
+      crowns: [
+        { x: 1118, y: 416, width: 126, frame: "left top" }, // Oak
+        { x: 1376, y: 449, width: 110, frame: "right top" }, // Birch
+        { x: 1385, y: 524, width: 108, frame: "left bottom" }, // Fir
+        { x: 1388, y: 657, width: 127, frame: "right bottom" }, // Alder
+      ],
+    },
   },
 };
