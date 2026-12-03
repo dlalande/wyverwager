@@ -37,8 +37,8 @@ const arrows: Partial<Record<string, Cell>> = {
 let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
 let selected: DragonId = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id))?.id ?? DRAGON_ROSTER[0].id;
-let direction: Direction = view.placements.find(item => item.dragon === selected)?.direction ?? "east";
 let selectedShape: DragonShape = shapeFor(selected);
+let direction = view.placements.find(item => item.dragon === selected)?.direction ?? rivalFacingDirection(selectedShape);
 let armed: TargetedSpell | null = null;
 let shownBoard: "both" | "own" | "rival" = "both";
 let hoverCell: Cell | null = null;
@@ -113,10 +113,20 @@ function shapeFor(id: DragonId): DragonShape {
     DRAGON_ROSTER.find(dragon => dragon.id === id)?.shapes[0] ?? DRAGON_ROSTER[0].shapes[0];
 }
 
+function rivalFacingDirection(shape: DragonShape): Direction {
+  // Direction describes how the body extends from the head. The U faces its opening.
+  return shape === "u" ? "south" : "west";
+}
+
+function rotationFromRival(shape: DragonShape, direction: Direction) {
+  const base = DIRECTIONS.indexOf(rivalFacingDirection(shape));
+  return (DIRECTIONS.indexOf(direction) - base + DIRECTIONS.length) % DIRECTIONS.length;
+}
+
 function selectDragon(id: DragonId) {
   selected = id;
-  direction = view.placements.find(item => item.dragon === id)?.direction ?? "east";
   selectedShape = shapeFor(id);
+  direction = view.placements.find(item => item.dragon === id)?.direction ?? rivalFacingDirection(selectedShape);
   render();
 }
 
@@ -372,7 +382,7 @@ function renderBoards() {
     b.tabIndex = targeting && rival.current() === index ? 0 : -1;
     a.className = [
       "cell", dragon ? "occupied " + dragon.dragon : "", hasArt ? "dragon-art-cell" : "",
-      dragon?.head && !hasArt ? "dragon-head " + dragon.direction : "",
+      dragon?.head && !hasArt ? "dragon-head " + DIRECTIONS[rotationFromRival(dragon.shape, dragon.direction)] : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
       flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
     ].filter(Boolean).join(" ");
@@ -421,7 +431,8 @@ function render() {
     const placed = view.placements.find(item => item.dragon === dragon.id);
     const isSelected = selected === dragon.id;
     const preview: Placement = isSelected ? candidateAt({ row: 0, column: 0 }) : placed ?? {
-      dragon: dragon.id, shape: dragon.shapes[0], origin: { row: 0, column: 0 }, direction: "east",
+      dragon: dragon.id, shape: dragon.shapes[0], origin: { row: 0, column: 0 },
+      direction: rivalFacingDirection(dragon.shapes[0]),
     };
     button.setAttribute("aria-pressed", String(isSelected));
     check.textContent = placed ? "Placed" : "";
@@ -430,7 +441,7 @@ function render() {
   }
   element("shape-picker").hidden = !DRAGON_ROSTER.some(dragon => dragon.id === selected && dragon.shapes.length > 1);
   shapePicker.value = selectedShape;
-  element("direction").textContent = "Rotate · " + DIRECTIONS.indexOf(direction) * 90 + "°";
+  element("direction").textContent = "Rotate · " + rotationFromRival(selectedShape, direction) * 90 + "°";
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
   for (const { spell, button } of spellButtons) {
     button.disabled = !yourTurn || view.mana < ATTACK_SPELLS[spell].cost;
@@ -491,7 +502,7 @@ reset.addEventListener("click", () => {
   view = getPlayerView(session.state, "challenger");
   selected = DRAGON_ROSTER[0].id;
   selectedShape = DRAGON_ROSTER[0].shapes[0];
-  direction = "east";
+  direction = rivalFacingDirection(selectedShape);
   hoverCell = null;
   armed = null;
   showTerritory("both");
