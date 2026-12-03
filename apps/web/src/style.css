@@ -615,12 +615,11 @@ p, h1, h2, h3 { margin: 0; }
   isolation: isolate;
   width: 100%;
   height: 100%;
-  padding: 39px 9% 14px;
+  padding: 37px 9% 24px;
   display: grid;
   align-content: start;
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -659,8 +658,8 @@ p, h1, h2, h3 { margin: 0; }
 .spell:disabled .spell-icon { filter: saturate(.52); }
 .spell-icon {
   position: relative;
-  top: var(--spell-icon-offset, 0px);
-  width: 47px;
+  top: calc(4px + var(--spell-icon-offset, 0px));
+  width: 43px;
   aspect-ratio: 1;
   background: url("./assets/spell-emblems.webp") var(--emblem-position) / 300% 200% no-repeat;
 }
@@ -672,10 +671,10 @@ p, h1, h2, h3 { margin: 0; }
   font: 800 14px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.spell-rune { margin-top: -2px; color: #523116; font: 700 12px/1 serif; }
+.spell-rune { color: #523116; font: 700 12px/1 serif; }
 .spell-name {
   width: 100%;
-  font: 700 var(--spell-name-size, 17px)/1 var(--display-font);
+  font: 700 var(--spell-name-size, 17px)/.94 var(--display-font);
   white-space: nowrap;
 }
 #firebolt { --emblem-position: 0 0; --spell-name-size: 16px; }
