@@ -22,5 +22,5 @@ Each duel location is defined in `apps/web/src/battlefields.ts`. Use one continu
 
 - Reserve two uninterrupted areas of ground for the 14 × 14 grids. Keep rivers, cliffs, buildings, and tall vegetation outside the projected footprints.
 - Set each field’s position and depth in native artwork pixels. Use the same apparent cell scale on both sides unless their distance from the camera calls for different scales. Judge the size of trees and buildings against the dragon sprites in placement view.
-- Paint local vegetation into the terrain. Use the separate mist texture and canopy openings to reveal selected trees already in the painting. Optional treetop sprites can peek out of the fog and drift with it.
+- Paint local vegetation into the terrain. Use the separate mist texture and canopy openings to reveal selected trees already in the painting. Anchor optional treetop sprites to the terrain so the fog drifts around them.
 - Check the full view and both focused views. Confirm every cell is reachable and the spell scrolls clear both grids in landscape layouts.
