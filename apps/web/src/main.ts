@@ -8,6 +8,7 @@ import type {
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
+import { createTerritoryMist } from "./territory-mist.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -167,12 +168,6 @@ function createBoard(board: HTMLElement, side: Player) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cell";
-    if (side === "challenger") {
-      if (cell.column === 0) button.dataset.shadowX = "left";
-      if (cell.column === BOARD_SIZE - 1) button.dataset.shadowX = "right";
-      if (cell.row === 0) button.dataset.shadowY = "top";
-      if (cell.row === BOARD_SIZE - 1) button.dataset.shadowY = "bottom";
-    }
     const mark = document.createElement("span");
     mark.className = "cell-mark";
     mark.setAttribute("aria-hidden", "true");
@@ -217,6 +212,31 @@ function createBoard(board: HTMLElement, side: Player) {
 
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
+
+const territoryMist = createTerritoryMist();
+const scorchLayer = document.createElement("div");
+scorchLayer.className = "scorch-layer";
+scorchLayer.setAttribute("aria-hidden", "true");
+ownBoard.append(scorchLayer, territoryMist.canvas);
+let shownReveals: PlayerView["incoming"] | undefined;
+
+function renderPlayerTerrain() {
+  const showTerrain = view.phase !== "placement";
+  territoryMist.canvas.hidden = scorchLayer.hidden = !showTerrain;
+  if (!showTerrain || view.incoming === shownReveals) return;
+  shownReveals = view.incoming;
+
+  const cells = view.incoming.map(({ cell }) => cell);
+  territoryMist.reveal(cells);
+  scorchLayer.replaceChildren(...cells.map(cell => {
+    const scorch = document.createElement("span");
+    scorch.className = "scorch-mark";
+    scorch.style.gridColumn = String(cell.column + 1);
+    scorch.style.gridRow = String(cell.row + 1);
+    scorch.style.rotate = (cellKey(cell) * 137 % 360) + "deg";
+    return scorch;
+  }));
+}
 
 function positionRotateButton() {
   const placement = selectedPlacement();
@@ -365,8 +385,7 @@ function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
-  ownBoard.classList.toggle("half-shadow", view.phase !== "placement");
-  ownBoard.classList.toggle("overview-grid", !placing);
+  ownBoard.classList.toggle("overview-grid", view.phase === "placement" && !placing);
   rivalBoard.classList.toggle("overview-grid", view.phase !== "placement");
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
@@ -458,6 +477,7 @@ function render() {
   }
   meditate.disabled = !yourTurn;
   element("mana-value").textContent = String(view.mana);
+  renderPlayerTerrain();
   renderDragonArt();
   renderBoards();
 }
