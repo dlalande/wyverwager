@@ -144,6 +144,7 @@ function chooseCell(side: Player, cell: Cell) {
   if (view.phase === "placement" && session.placementStarted && side === "challenger") {
     const candidate = candidateAt(cell);
     if (!commit("challenger", { type: "place", placement: candidate })) return;
+    hoverCell = null;
     setMessage(DRAGON_ROSTER.find(({ id }) => id === selected)?.name + " placed.");
     const next = DRAGON_ROSTER.find(({ id }) => !view.placements.some(item => item.dragon === id));
     if (next) selectDragon(next.id);
@@ -240,11 +241,6 @@ dragonArtLayer.setAttribute("aria-hidden", "true");
 ownBoard.append(dragonArtLayer);
 
 function renderDragonArt() {
-  if (view.phase === "placement") {
-    dragonArtLayer.replaceChildren();
-    return;
-  }
-
   const cellPercent = 100 / BOARD_SIZE;
   const artwork = view.placements.flatMap(placement => {
     const art = dragonArt[placement.dragon][placement.shape];
@@ -388,7 +384,7 @@ function renderBoards() {
 
   for (const [index, cell] of BOARD_CELLS.entries()) {
     const dragon = occupied.get(index);
-    const hasArt = view.phase !== "placement" && dragon && dragonArt[dragon.dragon][dragon.shape];
+    const hasArt = dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
     const a = own.buttons[index];
