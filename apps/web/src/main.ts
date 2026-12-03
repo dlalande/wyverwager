@@ -31,6 +31,7 @@ const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
 const shapePicker = element<HTMLSelectElement>("dragon-shape");
 const reset = element<HTMLButtonElement>("reset");
+const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
   ArrowDown: { row: 1, column: 0 },
@@ -527,10 +528,7 @@ function render() {
   const turnStatus = element("turn-status");
   const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "The rival’s turn." : "";
   if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
-  const guidance = element("guidance");
-  guidance.hidden = !placing;
-  if (placing) guidance.textContent = overview ? "Arrange your dragons before the duel begins."
-    : placement ? "Choose a cell to move the dragon, or use Rotate." : "Select a dragon to move or rotate it.";
+  element("guidance").hidden = !placement;
   if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.ownLosses);
@@ -560,7 +558,7 @@ startPlacement.addEventListener("click", () => {
   view = getPlayerView(session.state, "challenger");
   showTerritory("both");
   save();
-  setMessage("Your dragons have taken their positions.");
+  setMessage(placementPrompt);
   render();
   own.buttons[own.current()].focus({ preventScroll: true });
 });
@@ -622,7 +620,7 @@ reset.addEventListener("click", () => {
 });
 
 save();
-setMessage(describe(view.lastEvent));
+setMessage(view.phase === "placement" && session.placementStarted ? placementPrompt : describe(view.lastEvent));
 render();
 scheduleOpponent();
 
