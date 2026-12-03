@@ -13,12 +13,18 @@ const FIELD_HEIGHT = 310;
 const fieldLeft = { own: 160, rival: 947 } as const;
 const farEdgeShift = { own: 32, rival: 0 } as const;
 
+// The curved lens leaves less room across the top than across the middle.
+// Keep the whole focused field inside this rectangle, including all four corners.
+const FOCUS_INSET_X = 0.17;
+const FOCUS_TOP = 0.23;
+const FOCUS_BOTTOM = 0.90;
 const sides = ["own", "rival"] as const;
 const px = (value: number) => value + "px";
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function cameraOffset(viewport: number, artwork: number, center: number, fraction: number) {
   if (artwork <= viewport) return (viewport - artwork) / 2;
-  return Math.min(0, Math.max(viewport - artwork, viewport * fraction - center));
+  return clamp(viewport * fraction - center, viewport - artwork, 0);
 }
 
 function groundProjection(width: number, height: number, shift: number) {
@@ -56,15 +62,28 @@ export function createBattlefieldCamera(orb: HTMLElement) {
     if (!width || !height) return;
 
     const focus = current && current !== "both" ? current : null;
-    const scale = focus
-      ? Math.min(width * 0.88 / FIELD_WIDTH, height * 0.83 / FIELD_HEIGHT)
-      : Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 50) / FIELD_HEIGHT);
-    const centerX = focus ? fieldLeft[focus] + (FIELD_WIDTH + farEdgeShift[focus]) / 2 : ART_WIDTH / 2;
-    const centerY = focus ? FIELD_TOP + FIELD_HEIGHT / 2 : ART_HEIGHT / 2 - 42;
-    const x = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
-    const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, focus ? 0.54 : 0.5);
-    const y = focus ? framedY : Math.max(36 - FIELD_TOP * scale,
-      Math.min(framedY, height - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
+    let scale: number;
+    let x: number;
+    let y: number;
+    if (focus) {
+      const left = fieldLeft[focus];
+      const fieldWidth = FIELD_WIDTH + farEdgeShift[focus];
+      scale = Math.min(width * (1 - 2 * FOCUS_INSET_X) / fieldWidth,
+        height * (FOCUS_BOTTOM - FOCUS_TOP) / FIELD_HEIGHT);
+      const centerX = left + fieldWidth / 2;
+      const centerY = FIELD_TOP + FIELD_HEIGHT / 2;
+      const framedX = cameraOffset(width, ART_WIDTH * scale, centerX * scale, 0.5);
+      const framedY = cameraOffset(height, ART_HEIGHT * scale, centerY * scale, (FOCUS_TOP + FOCUS_BOTTOM) / 2);
+      x = clamp(framedX, width * FOCUS_INSET_X - left * scale,
+        width * (1 - FOCUS_INSET_X) - (left + fieldWidth) * scale);
+      y = clamp(framedY, height * FOCUS_TOP - FIELD_TOP * scale,
+        height * FOCUS_BOTTOM - (FIELD_TOP + FIELD_HEIGHT) * scale);
+    } else {
+      scale = Math.min(Math.max(width / ART_WIDTH, height / ART_HEIGHT), (height - 50) / FIELD_HEIGHT);
+      x = cameraOffset(width, ART_WIDTH * scale, ART_WIDTH / 2 * scale, 0.5);
+      const framedY = cameraOffset(height, ART_HEIGHT * scale, (ART_HEIGHT / 2 - 42) * scale, 0.5);
+      y = Math.max(36 - FIELD_TOP * scale, Math.min(framedY, height - 14 - (FIELD_TOP + FIELD_HEIGHT) * scale));
+    }
 
     // The grids and the terrain share a camera so a cell never slides over the art.
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";
