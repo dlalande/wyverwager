@@ -475,6 +475,7 @@ function render() {
   element("placement-controls").hidden = !placing || overview;
   spellDeck.hidden = placing;
   element("mana-status").hidden = placing;
+  element("mana-regen").hidden = placing;
   element("board-switch").hidden = placing;
   battlefieldCamera.show(placing && !overview ? "own" : shownBoard);
   element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
@@ -491,8 +492,9 @@ function render() {
     : armed === "firebolt" ? "Select an unrevealed cell in rival territory."
     : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : "Choose a spell to take your turn.";
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
-    : (DRAGON_ROSTER.length - view.ownLosses) + " remaining";
-  element("rival-count").textContent = placing ? "Under fog" : (DRAGON_ROSTER.length - view.rivalLosses) + " remaining";
+    : String(DRAGON_ROSTER.length - view.ownLosses);
+  element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
+  element("rival-count").textContent = String(DRAGON_ROSTER.length - view.rivalLosses);
 
   element("shape-picker").hidden = !placement || !DRAGON_ROSTER.some(dragon => dragon.id === placement.dragon && dragon.shapes.length > 1);
   if (placement) shapePicker.value = placement.shape;

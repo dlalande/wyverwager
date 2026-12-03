@@ -51,7 +51,7 @@ p, h1, h2, h3 { margin: 0; }
 
 .masthead {
   height: 74px;
-  padding: 7px 44px;
+  padding: 4px 44px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -59,11 +59,12 @@ p, h1, h2, h3 { margin: 0; }
   border-bottom: 1px solid #c598583b;
   background: linear-gradient(90deg, #21160bd9, #291d1280 48%, #21160bd9);
 }
+.masthead-center { display: grid; justify-items: center; gap: 3px; }
 .wordmark, .masthead-actions { display: flex; align-items: center; gap: 10px; }
-.wordmark h1, h2, .territory-title h3 { font-family: var(--display-font); font-weight: 700; }
+.wordmark h1, h2 { font-family: var(--display-font); font-weight: 700; }
 .wordmark h1 {
   color: #ffe0a0;
-  font-size: 46px;
+  font-size: 40px;
   line-height: 1;
   letter-spacing: .025em;
   text-shadow: 0 2px #694019, 0 3px 9px #120904;
@@ -86,16 +87,41 @@ p, h1, h2, h3 { margin: 0; }
   font-size: 21px;
   box-shadow: inset 0 0 6px #d08f3347;
 }
-.save-note { color: var(--muted); font-size: .78rem; }
+.save-note { color: var(--muted); font-size: .7rem; }
 .quiet-button {
   background: linear-gradient(#3f2b16, #21180f);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 8px 12px;
-  font-size: .79rem;
+  padding: 3px 10px;
+  font-size: .72rem;
   white-space: nowrap;
 }
 .quiet-button:hover { background: #52391e; }
+.dueler {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 12px;
+  min-width: 0;
+  text-shadow: 0 2px 4px #130a05;
+}
+.dueler--rival { justify-self: end; flex-direction: row-reverse; text-align: right; }
+.dueler-avatar {
+  width: 64px;
+  aspect-ratio: 1;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #e9b86b;
+  background: #241611;
+  box-shadow: 0 0 0 2px #604020, 0 0 0 3px #cf9b583d, 0 3px 9px #100803;
+}
+.dueler--rival .dueler-avatar { border-color: #d3a586; scale: -1 1; }
+.dueler-name { color: #ffdc9a; font: 700 19px/1 var(--display-font); margin-bottom: 3px; }
+.dueler--rival .dueler-name { color: #f4c9b1; }
+.dueler-meters { display: flex; align-items: baseline; gap: 11px; white-space: nowrap; }
+.dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
+.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
 .orientation-notice { display: none; }
 
 .layout {
@@ -267,30 +293,6 @@ p, h1, h2, h3 { margin: 0; }
 .orb.camera-motion .terrain::after,
 .orb.camera-motion .rival-mist,
 .orb.camera-motion .territory { transition: opacity var(--camera-ease); }
-.territory-title {
-  position: absolute;
-  z-index: 1;
-  width: max-content;
-  max-width: 45%;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2px 9px;
-  padding: 4px 11px;
-  color: #fbf0d9;
-  border: 1px solid #fbf0d938;
-  border-radius: 6px;
-  background: #111b16ce;
-  text-align: center;
-  transform: translate(-50%, calc(-100% - 6px));
-  pointer-events: none;
-}
-.orb.camera-motion .territory-title {
-  transition: left var(--camera-ease), top var(--camera-ease), opacity var(--camera-ease);
-}
-.territory-title h3 { font-size: 19px; }
-.territory-title span { color: #f2e4c4; font-size: .72rem; white-space: nowrap; }
 .board {
   position: relative;
   display: grid;
@@ -550,25 +552,21 @@ p, h1, h2, h3 { margin: 0; }
 .primary-button:hover:enabled { background: #efd098; }
 .primary-button:disabled { color: #d3ccba; border-color: #666452; background: #393a2f; }
 .mana-status {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-self: end;
-  gap: 9px;
-  padding: 4px 12px 4px 7px;
-  border: 1px solid #bc8b4caa;
-  border-radius: 99px;
-  background: #21170fe8;
+  gap: 3px;
+  border-left: 1px solid #e7b77765;
+  padding-left: 9px;
 }
 .mana-gem {
-  flex: 0 0 26px;
-  height: 32px;
+  flex: 0 0 13px;
+  height: 16px;
   clip-path: polygon(50% 0, 82% 20%, 100% 59%, 66% 91%, 44% 100%, 7% 76%, 0 39%, 22% 14%);
   background: conic-gradient(from 35deg at 52% 46%, #0860a0, #74f2ff 17%, #288dc4 25%, #0d3f91 44%, #62e8ff 55%,
     #e5fbff 66%, #1888db 79%, #9ff0f8 88%, #0860a0);
   box-shadow: inset 0 0 7px #d3faff;
 }
-.mana { display: flex; align-items: center; gap: 9px; color: #f5dfb6; font: 700 1rem/1 var(--display-font); }
-.mana strong { color: #bcefff; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+.mana-status strong { color: #bcefff; }
 .mana-regen { color: var(--muted); font-size: .68rem; line-height: 1.25; margin-top: 3px; }
 
 .spell {
@@ -659,8 +657,7 @@ p, h1, h2, h3 { margin: 0; }
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .terrain::after,
   .orb.camera-motion .rival-mist,
-  .orb.camera-motion .territory,
-  .orb.camera-motion .territory-title { transition: none; }
+  .orb.camera-motion .territory { transition: none; }
   .rival-mist::after { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }

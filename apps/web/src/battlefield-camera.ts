@@ -44,15 +44,14 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   scene.style.width = px(ART_WIDTH);
   scene.style.height = px(ART_HEIGHT);
-  const labels = sides.map(side => {
+  for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
     territory.style.setProperty("--ground-projection", groundProjection(FIELD_WIDTH, FIELD_HEIGHT, farEdgeShift[side]));
     territory.style.left = px(fieldLeft[side]);
     territory.style.top = px(FIELD_TOP);
     territory.style.width = px(FIELD_WIDTH);
     territory.style.height = px(FIELD_HEIGHT);
-    return orb.querySelector<HTMLElement>(".territory-title." + side)!;
-  });
+  }
 
   let current: CameraView | undefined;
 
@@ -90,11 +89,6 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
     // The grids and the terrain share a camera so a cell never slides over the art.
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";
-    for (const [index, side] of sides.entries()) {
-      const titleX = fieldLeft[side] + FIELD_WIDTH * (FAR_EDGE_INSET + FAR_EDGE_WIDTH / 2) + farEdgeShift[side];
-      labels[index].style.left = px(x + titleX * scale);
-      labels[index].style.top = px(y + FIELD_TOP * scale);
-    }
   }
 
   new ResizeObserver(frame).observe(orb);
