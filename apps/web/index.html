@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b1a14">
-  <title>Wyverwager</title>
+  <title>Wyverwager: Dragon Duels</title>
   <link rel="stylesheet" href="./apps/web/src/style.css">
   <script type="importmap">
     { "imports": { "@wyverwager/game-core": "./packages/game-core/src/index.js" } }
@@ -19,7 +19,7 @@
   <div class="keep-viewport" id="keep-viewport">
     <div class="keep-stage" id="keep-stage">
       <header class="masthead">
-        <div class="dueler" role="group" aria-label="Your duel stats">
+        <div class="dueler" id="player-dueler" role="group" aria-label="Your duel stats">
           <img class="dueler-avatar" src="./apps/web/src/assets/player-wizard.webp" alt="">
           <div class="dueler-stats">
             <p class="dueler-name">You</p>
@@ -33,13 +33,13 @@
           </div>
         </div>
         <div class="masthead-center">
-          <div class="wordmark"><span class="sigil" aria-hidden="true">ᛟ</span><h1>Wyverwager</h1></div>
+          <div class="wordmark"><span class="sigil" aria-hidden="true">ᛟ</span><h1>Wyverwager<span class="wordmark-subtitle">: Dragon Duels</span></h1></div>
           <div class="masthead-actions">
             <button class="quiet-button" id="reset" type="button">New duel</button>
             <span class="save-note" id="save-note">Local duel</span>
           </div>
         </div>
-        <div class="dueler dueler--rival" role="group" aria-label="Rival duel stats">
+        <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Rival duel stats">
           <img class="dueler-avatar" src="./apps/web/src/assets/rival-wizard.webp" alt="">
           <div class="dueler-stats">
             <p class="dueler-name">Rival</p>
@@ -47,15 +47,9 @@
           </div>
         </div>
       </header>
+      <p class="visually-hidden" id="turn-status" role="status"></p>
       <main class="layout" id="game-layout" data-phase="overview">
-        <section class="duel" aria-labelledby="duel-heading">
-          <div class="duel-heading">
-            <div>
-              <p class="eyebrow" id="phase-label">Before the duel</p>
-              <h2 id="duel-heading">The battlefield</h2>
-            </div>
-            <p class="guidance" id="guidance">Place your dragons before the duel begins.</p>
-          </div>
+        <section class="duel" aria-label="Battlefield">
           <div class="board-switch" role="group" aria-label="Battlefield view" id="board-switch" hidden>
             <button type="button" id="show-both" aria-pressed="true">Both territories</button>
             <button type="button" id="show-own" aria-pressed="false">Your territory</button>
@@ -84,26 +78,26 @@
               </button>
             </div>
           </div>
-          <div class="battle-note" aria-live="polite">
-            <span class="note-icon" aria-hidden="true">◆</span>
-            <p id="message"></p>
+          <div class="crystal-plinth">
+            <p class="guidance" id="guidance">Arrange your dragons before the duel begins.</p>
+            <div class="battle-note" role="status"><p id="message"></p></div>
+            <aside class="controls" aria-label="Placement">
+              <div id="overview-controls">
+                <button class="primary-button" id="start-placement" type="button">Start placement <span aria-hidden="true">→</span></button>
+              </div>
+              <div id="placement-controls" hidden>
+                <label class="shape-picker" id="shape-picker" hidden>
+                  <span>Shape</span>
+                  <select id="dragon-shape">
+                    <option value="straight">Straight</option>
+                    <option value="bent">Bent</option>
+                  </select>
+                </label>
+                <button class="primary-button" id="begin" type="button">Begin duel <span aria-hidden="true">→</span></button>
+              </div>
+            </aside>
           </div>
         </section>
-        <aside class="controls" aria-label="Placement">
-          <div id="overview-controls">
-            <button class="primary-button" id="start-placement" type="button">Start placement <span aria-hidden="true">→</span></button>
-          </div>
-          <div id="placement-controls" hidden>
-            <label class="shape-picker" id="shape-picker" hidden>
-              <span>Shape</span>
-              <select id="dragon-shape">
-                <option value="straight">Straight</option>
-                <option value="bent">Bent</option>
-              </select>
-            </label>
-            <button class="primary-button" id="begin" type="button">Begin duel <span aria-hidden="true">→</span></button>
-          </div>
-        </aside>
       </main>
     </div>
   </div>

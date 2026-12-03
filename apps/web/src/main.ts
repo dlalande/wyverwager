@@ -66,7 +66,8 @@ function dragonName(id: DragonId) {
 }
 
 function setMessage(message: string) {
-  element("message").textContent = message;
+  const display = element("message");
+  if (display.textContent !== message) display.textContent = message;
 }
 
 function describe(event: BattleEvent | null) {
@@ -402,6 +403,8 @@ function selectSpell(spell: AttackSpell) {
   armed = armed === spell ? null : spell;
   hoverCell = null;
   if (armed && shownBoard === "own") showTerritory("rival");
+  setMessage(armed === "firebolt" ? "Select an unrevealed cell in rival territory."
+    : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : describe(view.lastEvent));
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus();
 }
@@ -469,6 +472,7 @@ function render() {
   const overview = placing && !session.placementStarted;
   const finished = view.phase === "finished";
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
+  const rivalTurn = view.phase === "battle" && view.turn === "rival";
   const placement = placing && !overview ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
   element("overview-controls").hidden = !overview;
@@ -481,16 +485,16 @@ function render() {
   element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
   element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
   element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
-  element("phase-label").textContent = overview ? "Before the duel" : placing ? "Placement" : finished ? "Duel complete" : "Round " + view.round;
-  element("duel-heading").textContent = overview ? "The battlefield" : placing ? "Place your dragons"
-    : finished ? (view.winner === "challenger" ? "Victory" : "Defeat")
-    : yourTurn ? "Your turn" : "The rival’s turn";
-  element("guidance").textContent = overview ? "Arrange your dragons before the duel begins."
-    : placing ? (placement ? "Choose a cell to move the dragon, or use Rotate." : "Select a dragon to move or rotate it.")
-    : finished ? "Start a new duel to fight again."
-    : !yourTurn ? "Waiting for the rival wizard to act."
-    : armed === "firebolt" ? "Select an unrevealed cell in rival territory."
-    : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : "Choose a spell to take your turn.";
+  element("player-dueler").classList.toggle("dueler--active", yourTurn);
+  element("rival-dueler").classList.toggle("dueler--active", rivalTurn);
+  const turnStatus = element("turn-status");
+  const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "The rival’s turn." : "";
+  if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
+  const guidance = element("guidance");
+  guidance.hidden = !placing;
+  if (placing) guidance.textContent = overview ? "Arrange your dragons before the duel begins."
+    : placement ? "Choose a cell to move the dragon, or use Rotate." : "Select a dragon to move or rotate it.";
+  if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.ownLosses);
   element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
