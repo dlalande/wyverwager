@@ -398,8 +398,10 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   rune.setAttribute("aria-hidden", "true");
   const label = document.createElement("strong");
   label.className = "spell-name";
-  label.textContent = name;
-  button.append(mana, icon, rune, label);
+  const [firstWord, ...remainingWords] = name.split(" ");
+  label.append(rune, firstWord);
+  if (remainingWords.length) label.append(document.createElement("br"), remainingWords.join(" "));
+  button.append(mana, icon, label);
   button.addEventListener("click", () => {
     if (spell === "meditate") playMove({ type: spell });
     else selectSpell(spell);

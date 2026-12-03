@@ -665,24 +665,25 @@ p, h1, h2, h3 { margin: 0; }
 }
 .spell-mana {
   position: absolute;
-  top: 23px;
-  right: 13%;
-  color: #224662;
-  font: 700 13px/1 system-ui, sans-serif;
+  top: 31px;
+  right: 18%;
+  color: #183951;
+  font: 800 14px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.spell-rune { color: #623d1f; font: 700 13px/1 serif; }
+.spell-rune { margin-inline-end: 3px; color: #623d1f; font: 700 13px/1 serif; }
 .spell-name {
   width: 100%;
+  margin-top: 7px;
   font: 700 var(--spell-name-size, 17px)/1 var(--display-font);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
-#firebolt { --emblem-position: 0 0; --spell-name-size: 15px; }
-#explode { --emblem-position: 50% 0; }
+#firebolt { --emblem-position: 0 0; --spell-name-size: 14px; }
+#explode { --emblem-position: 50% 0; --spell-name-size: 16px; }
 #verticalBlast { --emblem-position: 100% 0; }
-#horizontalBlast { --emblem-position: 0 100%; --spell-name-size: 16px; }
+#horizontalBlast { --emblem-position: 0 100%; }
 #dragonFury { --emblem-position: 50% 100%; }
-#meditate { --emblem-position: 100% 100%; }
+#meditate { --emblem-position: 100% 100%; --spell-name-size: 16px; }
 .spell-tooltip {
   position: absolute;
   z-index: 1;
