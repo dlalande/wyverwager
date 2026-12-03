@@ -20,7 +20,7 @@ During placement, rotate any footprint in 90° steps. Embercrest has a bent thre
 
 Each duel location is defined in `apps/web/src/battlefields.ts`. Use one continuous landscape plate for the sky, distant landmarks, playable ground, and near foreground. Compose for the crystal ball’s round crop and keep landmarks away from its extreme corners.
 
-- Reserve two uninterrupted areas of ground for the 14 × 14 grids. Keep rivers, cliffs, buildings, and tall vegetation outside the projected footprints.
+- Reserve two continuous areas of ground for the 14 × 14 grids. Rocks, worn paths, and sparse low vegetation can sit inside the footprints. Keep rivers, cliffs, and buildings outside them.
 - Set each field’s position and depth in native artwork pixels. Use the same apparent cell scale on both sides unless their distance from the camera calls for different scales. Judge the size of trees and buildings against the dragon sprites in placement view.
-- Paint local vegetation into the terrain. Use the separate mist texture and canopy openings to reveal selected trees already in the painting. Anchor optional treetop sprites to the terrain so the fog drifts around them.
+- Paint local vegetation into the terrain. Use the separate mist texture and canopy openings to reveal selected trees already in the painting. Anchor optional treetops to the terrain and use cell-based trees for vegetation that can step aside during placement.
 - Check the full view and both focused views. Confirm every cell is reachable and the spell scrolls clear both grids in landscape layouts.

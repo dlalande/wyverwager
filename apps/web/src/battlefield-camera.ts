@@ -1,3 +1,5 @@
+import { BOARD_SIZE } from "@wyverwager/game-core";
+import type { Cell } from "@wyverwager/game-core";
 import type { BattlefieldLocation } from "./battlefields.js";
 
 type CameraView = "both" | "own" | "rival";
@@ -30,7 +32,7 @@ function groundProjection(width: number, height: number, shift: number) {
     0, 0, 1, 0,
     farEdgeLeft, 0, 0, 1,
   ];
-  return "matrix3d(" + matrix.join(", ") + ")";
+  return new DOMMatrix(matrix);
 }
 
 export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
@@ -41,19 +43,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   scene.style.setProperty("--battlefield-art", `url("${artwork.href}")`);
 
   const opponentMist = scene.querySelector<HTMLElement>(".rival-mist")!;
+  const opponentShadow = scene.querySelector<HTMLElement>(".rival-shadow")!;
   opponentMist.style.left = px(mist.left);
   opponentMist.style.top = px(mist.top);
   opponentMist.style.width = px(mist.width);
   opponentMist.style.height = px(mist.height);
   opponentMist.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
   opponentMist.style.maskImage = [
-    "linear-gradient(90deg, transparent 3%, #000 29%)",
-    "linear-gradient(transparent, #000 32% 83%, #0009)",
+    "linear-gradient(101deg, transparent 4%, #000 31%)",
+    "linear-gradient(transparent, #000 29% 83%, #000c)",
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
       `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #0003, #000 100%)`),
   ].join(", ");
   if (mist.treetops) {
-    opponentMist.style.setProperty("--mist-treetops", `url("${mist.treetops.atlas.href}")`);
+    scene.style.setProperty("--mist-treetops", `url("${mist.treetops.atlas.href}")`);
     for (const { x, y, width, frame } of mist.treetops.crowns) {
       const crown = document.createElement("span");
       crown.className = "mist-treetop";
@@ -65,15 +68,44 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     }
   }
 
+  const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
     const { left, top, width, height, farEdgeShift } = fields[side];
-    territory.style.setProperty("--ground-projection", groundProjection(width, height, farEdgeShift));
+    projections[side] = groundProjection(width, height, farEdgeShift);
+    territory.style.setProperty("--ground-projection", projections[side].toString());
     territory.style.left = px(left);
     territory.style.top = px(top);
     territory.style.width = px(width);
     territory.style.height = px(height);
   }
+
+  function groundPoint(side: typeof sides[number], row: number, column: number) {
+    const { left, top, width } = fields[side];
+    const point = projections[side].transformPoint({ x: column * width / BOARD_SIZE, y: row * width / BOARD_SIZE });
+    return { x: left + point.x / point.w, y: top + point.y / point.w };
+  }
+
+  const fieldTrees = sides.flatMap(side => (location.fieldTrees?.[side] ?? []).map(tree => {
+    const crown = document.createElement("span");
+    crown.className = "field-treetop";
+    crown.setAttribute("aria-hidden", "true");
+    crown.style.width = px(tree.width);
+    crown.style.backgroundPosition = tree.frame;
+    scene.insertBefore(crown, opponentShadow);
+    const candidates = Array.from({ length: BOARD_SIZE ** 2 }, (_, index) => ({
+      row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE,
+    }));
+    const distance = ({ row, column }: Cell) => Math.abs(row - tree.cell.row) + Math.abs(column - tree.cell.column);
+    candidates.sort((a, b) => distance(a) - distance(b));
+    return { side, crown, candidates };
+  }));
+
+  const revealMask = document.createElement("canvas");
+  revealMask.width = artWidth;
+  revealMask.height = artHeight;
+  const mask = revealMask.getContext("2d");
+  let revealedKey = "";
 
   let current: CameraView | undefined;
 
@@ -115,6 +147,44 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   new ResizeObserver(frame).observe(orb);
 
   return {
+    placeTrees(occupied: Record<typeof sides[number], Cell[]>) {
+      const cellId = ({ row, column }: Cell) => row * BOARD_SIZE + column;
+      const blocked = { own: new Set(occupied.own.map(cellId)), rival: new Set(occupied.rival.map(cellId)) };
+      for (const { side, crown, candidates } of fieldTrees) {
+        const spot = candidates.find(cell => !blocked[side].has(cellId(cell)));
+        if (!spot) continue;
+        blocked[side].add(cellId(spot));
+        const point = groundPoint(side, spot.row + .5, spot.column + .5);
+        crown.dataset.cell = spot.row + "," + spot.column;
+        crown.style.left = px(point.x);
+        crown.style.top = px(point.y);
+      }
+    },
+    revealOpponent(cells: Cell[]) {
+      const key = cells.map(({ row, column }) => row * BOARD_SIZE + column).join(",");
+      if (!mask || key === revealedKey) return;
+      revealedKey = key;
+      if (!cells.length) {
+        opponentShadow.style.maskImage = "";
+        return;
+      }
+      mask.globalCompositeOperation = "source-over";
+      mask.shadowBlur = 0;
+      mask.fillRect(0, 0, artWidth, artHeight);
+      mask.globalCompositeOperation = "destination-out";
+      mask.shadowColor = "#000";
+      mask.shadowBlur = 9;
+      mask.beginPath();
+      for (const { row, column } of cells) {
+        const points = [groundPoint("rival", row, column), groundPoint("rival", row, column + 1),
+          groundPoint("rival", row + 1, column + 1), groundPoint("rival", row + 1, column)];
+        mask.moveTo(points[0].x, points[0].y);
+        for (const point of points.slice(1)) mask.lineTo(point.x, point.y);
+        mask.closePath();
+      }
+      mask.fill();
+      opponentShadow.style.maskImage = `url("${revealMask.toDataURL()}")`;
+    },
     show(view: CameraView) {
       current = view;
       orb.dataset.camera = view;

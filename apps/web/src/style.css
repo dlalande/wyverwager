@@ -225,7 +225,7 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .mist-drift, .mist-drift::before,
+.terrain, .rival-shadow, .mist-drift, .mist-drift::before,
 .crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
@@ -238,28 +238,37 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at 63% 55%, #10131cda 13%, #161926bb 55%, #18202777);
+  background: radial-gradient(ellipse at 62% 58%, #17101eea 10%, #2a1939c4 53%, #241a2a7d);
   mask-composite: intersect;
 }
 .mist-drift { animation: mist-drift 22s ease-in-out infinite alternate; }
 .mist-drift::before {
   inset: -8%;
   background: var(--battlefield-mist) center / cover no-repeat;
-  opacity: .87;
+  filter: sepia(.58) hue-rotate(226deg) saturate(2.65) brightness(.85) contrast(1.18);
+  opacity: .84;
 }
 @keyframes mist-drift {
   from { transform: translate(-3.5%, 1.2%); }
   to { transform: translate(5.8%, -3.5%); }
 }
-.mist-treetop {
+.mist-treetop, .field-treetop {
   position: absolute;
   aspect-ratio: 3 / 2;
-  translate: -50% -50%;
   background: var(--mist-treetops) 0 0 / 200% 200% no-repeat;
-  mask-image: linear-gradient(#000 32%, #000d 60%, transparent 92%);
-  filter: brightness(.78) saturate(.71);
+  pointer-events: none;
 }
-.orb[data-camera="own"] .rival-mist { opacity: 0; }
+.mist-treetop {
+  translate: -50% -50%;
+  mask-image: linear-gradient(#000 32%, #000d 60%, transparent 92%);
+  filter: brightness(.63) saturate(.65) drop-shadow(0 10px 10px #301943);
+}
+.field-treetop {
+  translate: -50% -72%;
+  mask-image: linear-gradient(#000 65%, transparent 100%);
+  filter: drop-shadow(2px 4px 3px #141a0ba3);
+}
+.orb[data-camera="own"] .rival-shadow { opacity: 0; }
 .crystal-reflections, .crystal-flares {
   position: absolute;
   inset: 0;
@@ -355,7 +364,7 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
 .orb.camera-motion .battlefield-scene { transition: transform var(--camera-ease); }
-.orb.camera-motion .rival-mist,
+.orb.camera-motion .rival-shadow,
 .orb.camera-motion .territory { transition: opacity var(--camera-ease); }
 .board {
   position: relative;
@@ -411,6 +420,7 @@ p, h1, h2, h3 { margin: 0; }
   aspect-ratio: 1;
   background: url("./assets/ground-scorches.webp") var(--scorch-position) / 500% 200% no-repeat;
 }
+.kill-scorch { filter: brightness(.82) drop-shadow(0 0 2px #c6581f9c); }
 .cell.occupied:where(:not(.dragon-art-cell)) {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
   border-color: var(--dragon-color);
@@ -428,7 +438,8 @@ p, h1, h2, h3 { margin: 0; }
   filter: brightness(1.26) saturate(1.21) drop-shadow(1px 2px 1px #070b07c9);
 }
 .dragon-art-layer .fallen-dragon {
-  filter: brightness(.68) saturate(.45) drop-shadow(1px 2px 1px #070b07c9);
+  object-fit: contain;
+  filter: brightness(.8) saturate(.65) drop-shadow(1px 2px 1px #070b07c9);
 }
 .dragon-wounds {
   position: absolute;
@@ -436,7 +447,6 @@ p, h1, h2, h3 { margin: 0; }
   width: 100%;
   height: 100%;
 }
-.fallen-wounds { opacity: .76; }
 .thorn { --dragon-color: #a4ce8d; }
 .ember { --dragon-color: #dfa46f; }
 .frost { --dragon-color: #88cddd; }
@@ -462,24 +472,16 @@ p, h1, h2, h3 { margin: 0; }
   border-color: #ffecb5;
   box-shadow: inset 0 0 0 1px #ffecb590;
 }
-.rival .cell.miss { background: #c9cbef17; }
-.rival .cell.miss .cell-mark { width: 17%; aspect-ratio: 1; border-radius: 50%; background: #dbd9ec; }
-.cell.hit, .cell.kill { background: #772c37b5; border-color: #ef9c7d8c; }
-.cell.hit .cell-mark, .cell.kill .cell-mark {
-  width: 48%;
-  height: 48%;
-  background: #fbc598;
-  transform: none;
-  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
-}
-.cell.kill { background: #3a232ce6; border-color: #d78c8f; }
-.cell.kill .cell-mark { background: #f5969f; }
 .own .cell:where(.hit, .kill) { background: transparent; border-color: transparent; z-index: 3; }
 .own .cell:where(.hit, .kill) .cell-mark {
   width: 34%;
   height: 34%;
+  background: #fbc598;
+  transform: none;
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
   filter: drop-shadow(0 0 2px #5b2415);
 }
+.own .cell.kill .cell-mark { background: #f5969f; }
 .own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
 .cell.burst { z-index: 4; }
 .firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }
@@ -495,6 +497,17 @@ p, h1, h2, h3 { margin: 0; }
   box-shadow: 0 0 14px 6px var(--spell-glow, #fa9a4a), 0 0 26px 13px var(--spell-shadow, #df5c2d);
   pointer-events: none;
   animation: firebolt .65s ease-out both;
+}
+.cell.kill-burst::after {
+  background: radial-gradient(ellipse at 50% 66%, #fff4a7 5%, #ffb83c 28%, #e65422 50%, transparent 74%);
+  box-shadow: 0 0 14px 5px #fa7c32bc, 0 0 23px 9px #c0451890;
+  animation-name: dragon-burn;
+}
+@keyframes dragon-burn {
+  0% { opacity: 0; transform: translateY(20%) scale(.55); }
+  28% { opacity: .96; transform: translateY(-16%) scale(.78, 1.14); }
+  60% { opacity: .76; transform: translateY(-25%) scale(.94, 1.41); }
+  100% { opacity: 0; transform: translateY(-58%) scale(.6, 1.52); }
 }
 @keyframes firebolt {
   0% { opacity: 0; transform: translate(-60%, -115%) scale(.26); }
@@ -757,7 +770,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orb.camera-motion .battlefield-scene,
-  .orb.camera-motion .rival-mist,
+  .orb.camera-motion .rival-shadow,
   .orb.camera-motion .territory { transition: none; }
   .mist-drift { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }

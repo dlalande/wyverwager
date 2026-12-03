@@ -217,12 +217,18 @@ function createBoard(board: HTMLElement, side: Player) {
 const own = createBoard(ownBoard, "challenger");
 const rival = createBoard(rivalBoard, "rival");
 
+function addBoardArt(board: HTMLElement, className: string) {
+  const layer = document.createElement("div");
+  layer.className = className;
+  layer.setAttribute("aria-hidden", "true");
+  board.append(layer);
+  return layer;
+}
+
 const territoryMist = createTerritoryMist();
-const scorchLayer = document.createElement("div");
-scorchLayer.className = "scorch-layer";
-scorchLayer.setAttribute("aria-hidden", "true");
-ownBoard.append(scorchLayer, territoryMist.canvas);
-let shownReveals: PlayerView["incoming"] | undefined;
+const ownScorches = addBoardArt(ownBoard, "scorch-layer");
+const rivalScorches = addBoardArt(rivalBoard, "scorch-layer");
+ownBoard.append(territoryMist.canvas);
 
 function battleArtSeed() {
   return view.placements.reduce((seed, placement) => {
@@ -231,19 +237,12 @@ function battleArtSeed() {
   }, 2166136261);
 }
 
-function renderPlayerTerrain() {
-  const showTerrain = view.phase !== "placement";
-  territoryMist.canvas.hidden = scorchLayer.hidden = !showTerrain;
-  if (!showTerrain || view.incoming === shownReveals) return;
-  shownReveals = view.incoming;
-
-  const seed = battleArtSeed();
-  territoryMist.reveal(view.incoming.map(({ cell }) => cell), seed);
-  scorchLayer.replaceChildren(...view.incoming.filter(({ impact }) => impact === "miss").map(({ cell }) => {
+function renderScorches(layer: HTMLElement, reveals: PlayerView["incoming"], seed: number) {
+  layer.replaceChildren(...reveals.filter(({ impact }) => impact === "miss" || impact === "kill").map(({ cell, impact }) => {
     const key = seed + cellKey(cell) * 101;
     const variant = Math.floor(visualNoise(key) * 10);
     const scorch = document.createElement("span");
-    scorch.className = "scorch-mark";
+    scorch.className = impact === "kill" ? "scorch-mark kill-scorch" : "scorch-mark";
     scorch.style.gridColumn = String(cell.column + 1);
     scorch.style.gridRow = String(cell.row + 1);
     scorch.style.setProperty("--scorch-position", (variant % 5) * 25 + "% " + Math.floor(variant / 5) * 100 + "%");
@@ -302,23 +301,27 @@ const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = 
   elder: { square: { source: "elderwyrm", west: "elderwyrm-right" } },
   dusk: { u: { source: "duskfang-v2" } },
 };
-const dragonArtLayer = document.createElement("div");
-dragonArtLayer.className = "dragon-art-layer";
-dragonArtLayer.setAttribute("aria-hidden", "true");
-ownBoard.append(dragonArtLayer);
-let paintedDragons: PlayerView | undefined;
+const ownDragonArt = addBoardArt(ownBoard, "dragon-art-layer");
+const rivalDragonArt = addBoardArt(rivalBoard, "dragon-art-layer");
+let paintedBattlefield: PlayerView | undefined;
 
-function renderDragonArt() {
-  if (paintedDragons === view) return;
-  paintedDragons = view;
+function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
   const cellPercent = 100 / BOARD_SIZE;
-  const incoming = new Map(view.incoming.map(({ cell, impact }) => [cellKey(cell), impact]));
-  const seed = battleArtSeed();
-  const artwork = view.placements.flatMap<Node>(placement => {
-    const art = dragonArt[placement.dragon][placement.shape];
+  const impacts = new Map(reveals.map(({ cell, impact }) => [cellKey(cell), impact]));
+  const artwork = placements.flatMap<Node>(placement => {
+    const cells = footprint(placement);
+    const wounds = cells.filter(cell => {
+      const impact = impacts.get(cellKey(cell));
+      return impact === "hit" || impact === "kill";
+    });
+    if (concealed && !wounds.length) return [];
+    const fallen = wounds.length === cells.length;
+    const defaultShape = DRAGON_ROSTER.find(dragon => dragon.id === placement.dragon)?.shape;
+    const fallenSuffix = defaultShape === placement.shape ? "-fallen" : "-fallen-" + placement.shape;
+    const art: DragonSprite | undefined = fallen ? { source: placement.dragon + fallenSuffix }
+      : dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
 
-    const cells = footprint(placement);
     const rows = cells.map(cell => cell.row);
     const columns = cells.map(cell => cell.column);
     const top = Math.min(...rows);
@@ -332,6 +335,7 @@ function renderDragonArt() {
     sprite.src = new URL("./assets/" + filename + ".webp", import.meta.url).href;
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
+    sprite.classList.toggle("fallen-dragon", fallen);
     const mirror = placement.shape === "straight" && west;
     const angle = "source" in art && !alternate && !mirror ? DIRECTIONS.indexOf(placement.direction) * 90 : 0;
     const quarterTurn = angle % 180 !== 0;
@@ -352,18 +356,27 @@ function renderDragonArt() {
     if (angle) sprite.style.rotate = angle + "deg";
     if (mirror) sprite.style.scale = "-1 1";
 
-    const wounds = cells.filter(cell => {
-      const impact = incoming.get(cellKey(cell));
-      return impact === "hit" || impact === "kill";
-    });
-    if (!wounds.length) return [sprite];
-    const fallen = wounds.length === cells.length;
-    sprite.classList.toggle("fallen-dragon", fallen);
-    const woundLayer = createDragonWounds(sprite, pose, wounds, seed);
-    woundLayer.classList.toggle("fallen-wounds", fallen);
-    return [sprite, woundLayer];
+    if (!wounds.length || fallen) return [sprite];
+    const woundLayer = createDragonWounds(sprite, pose, wounds, seed, concealed);
+    return concealed ? [woundLayer] : [sprite, woundLayer];
   });
-  dragonArtLayer.replaceChildren(...artwork);
+  layer.replaceChildren(...artwork);
+}
+
+function renderBattlefieldArt() {
+  if (paintedBattlefield === view) return;
+  paintedBattlefield = view;
+  const seed = battleArtSeed();
+  // The local renderer has both boards. Its opponent art is clipped to public attack results.
+  const opponentPlacements = Object.values(session.state.sides.rival.placements);
+  battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
+  territoryMist.canvas.hidden = view.phase === "placement";
+  territoryMist.reveal(view.incoming.map(({ cell }) => cell), seed);
+  battlefieldCamera.revealOpponent(view.outgoing.map(({ cell }) => cell));
+  renderScorches(ownScorches, view.incoming, seed);
+  renderScorches(rivalScorches, view.outgoing, seed ^ 0x3729);
+  renderDragonArt(ownDragonArt, view.placements, view.incoming, seed);
+  renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);
 }
 
 type SpellChoice = AttackSpell | "meditate";
@@ -475,12 +488,22 @@ function renderBoards() {
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
   const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
   const flashing = new Set(flash?.cells.map(cellKey));
+  const burning = new Set<number>();
+  if (flash?.kills) {
+    const lastKills = new Set(flash.revealed.filter(({ impact }) => impact === "kill").map(({ cell }) => cellKey(cell)));
+    const victim = flash.player === "challenger" ? "rival" : "challenger";
+    for (const dragon of Object.values(session.state.sides[victim].placements)) {
+      const cells = footprint(dragon).map(cellKey);
+      if (cells.some(key => lastKills.has(key))) cells.forEach(key => burning.add(key));
+    }
+  }
 
   for (const [index, cell] of BOARD_CELLS.entries()) {
     const dragon = occupied.get(index);
     const hasArt = dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
+    const effect = burning.has(index) ? "burst kill-burst" : flashing.has(index) ? "burst " + flash?.spell : "";
     const a = own.buttons[index];
     const b = rival.buttons[index];
     a.disabled = !placing;
@@ -493,10 +516,10 @@ function renderBoards() {
       dragon && dragon.dragon === hoverDragon ? "hovered-dragon" : "",
       dragon?.head && !hasArt ? "dragon-head " + DIRECTIONS[rotationFromRival(dragon.shape, dragon.direction)] : "",
       ownHit ?? "", ghost.has(index) ? (invalid ? "invalid-ghost" : "ghost") : "",
-      flashing.has(index) && flash?.player === "rival" ? "burst " + flash.spell : "",
+      flash?.player === "rival" ? effect : "",
     ].filter(Boolean).join(" ");
     b.className = ["cell", rivalHit ?? "", aim.has(index) ? "target-preview" : "",
-      flashing.has(index) && flash?.player === "challenger" ? "burst " + flash.spell : ""]
+      flash?.player === "challenger" ? effect : ""]
       .filter(Boolean).join(" ");
     a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit].filter(Boolean).join(", "));
     b.setAttribute("aria-label", [cellName(cell), rivalHit ?? "unrevealed"].join(", "));
@@ -543,8 +566,7 @@ function render() {
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   element("mana-value").textContent = String(view.mana);
-  renderPlayerTerrain();
-  renderDragonArt();
+  renderBattlefieldArt();
   renderBoards();
 }
 

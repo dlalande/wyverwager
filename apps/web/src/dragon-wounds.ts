@@ -45,7 +45,7 @@ function woundCenter(mask: CanvasRenderingContext2D, left: number, top: number) 
   return point;
 }
 
-export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number) {
+export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number, revealSprite = false) {
   const canvas = boardCanvas();
   canvas.className = "dragon-wounds";
   canvas.hidden = true;
@@ -95,6 +95,14 @@ export function createDragonWounds(sprite: HTMLImageElement, pose: DragonPose, c
     // Keep injury pixels on this dragon's actual silhouette, including bent and mirrored poses.
     wounds.globalCompositeOperation = "destination-in";
     wounds.drawImage(maskCanvas, 0, 0);
+    if (revealSprite) {
+      wounds.globalCompositeOperation = "destination-over";
+      wounds.beginPath();
+      for (const { row, column } of cells) wounds.rect(column * CELL_PIXELS, row * CELL_PIXELS, CELL_PIXELS, CELL_PIXELS);
+      wounds.clip();
+      wounds.drawImage(maskCanvas, 0, 0);
+      canvas.hidden = false;
+    }
   }
 
   if (sprite.complete && sprite.naturalWidth && atlas.complete && atlas.naturalWidth) paint();

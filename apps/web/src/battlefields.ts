@@ -1,3 +1,5 @@
+import type { Cell } from "@wyverwager/game-core";
+
 type Field = {
   left: number;
   top: number;
@@ -7,13 +9,16 @@ type Field = {
 };
 
 type Canopy = { x: number; y: number; radiusX: number; radiusY: number };
-type Treetop = { x: number; y: number; width: number; frame: "left top" | "right top" | "left bottom" | "right bottom" };
+
+type TreeArt = { width: number; frame: "left top" | "right top" | "left bottom" | "right bottom" };
+type Treetop = TreeArt & { x: number; y: number };
 
 export type BattlefieldLocation = {
   artwork: URL;
   width: number;
   height: number;
   fields: Record<"own" | "rival", Field>;
+  fieldTrees?: Record<"own" | "rival", (TreeArt & { cell: Cell })[]>;
   mist: {
     artwork: URL;
     left: number;
@@ -33,6 +38,16 @@ export const verdantValley: BattlefieldLocation = {
   fields: {
     own: { left: 170, top: 435, width: 425, height: 292, farEdgeShift: 22 },
     rival: { left: 892, top: 435, width: 425, height: 292, farEdgeShift: 0 },
+  },
+  fieldTrees: {
+    own: [
+      { cell: { row: 3, column: 2 }, width: 52, frame: "right bottom" },
+      { cell: { row: 9, column: 11 }, width: 47, frame: "left top" },
+    ],
+    rival: [
+      { cell: { row: 2, column: 8 }, width: 57, frame: "right top" },
+      { cell: { row: 8, column: 3 }, width: 51, frame: "left top" },
+    ],
   },
   mist: {
     artwork: new URL("./assets/valley-mist.webp", import.meta.url),
