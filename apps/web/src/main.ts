@@ -377,13 +377,14 @@ const spellDetails: Record<SpellChoice, { rune: string; description: string }> =
 const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   const details = spellDetails[spell];
   const { name, cost } = spell === "meditate" ? { name: "Meditate", cost: 0 } : ATTACK_SPELLS[spell];
+  const manaCost = cost + " mana";
   const slot = document.createElement("div");
   slot.className = "spell-slot";
   const button = document.createElement("button");
   button.type = "button";
   button.id = spell;
   button.className = "spell";
-  button.setAttribute("aria-label", name + ", " + cost + " mana");
+  button.setAttribute("aria-label", name + ", " + manaCost);
 
   const mana = document.createElement("span");
   mana.className = "spell-mana";
@@ -411,7 +412,9 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   tooltip.className = "spell-tooltip";
   tooltip.id = spell + "-tooltip";
   tooltip.setAttribute("role", "tooltip");
-  tooltip.textContent = details.description;
+  const tooltipCost = document.createElement("strong");
+  tooltipCost.textContent = manaCost;
+  tooltip.append(tooltipCost, document.createElement("br"), details.description);
   button.setAttribute("aria-describedby", tooltip.id);
   slot.append(button, tooltip);
   spellDeck.append(slot);
