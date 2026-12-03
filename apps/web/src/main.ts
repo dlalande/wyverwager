@@ -28,7 +28,6 @@ const keepViewport = element("keep-viewport");
 const keepStage = element("keep-stage");
 const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
-const meditate = element<HTMLButtonElement>("meditate");
 const rotate = element<HTMLButtonElement>("rotate");
 const shapePicker = element<HTMLSelectElement>("dragon-shape");
 const reset = element<HTMLButtonElement>("reset");
@@ -366,33 +365,66 @@ function renderDragonArt() {
   dragonArtLayer.replaceChildren(...artwork);
 }
 
-const spellDetails: Record<AttackSpell, { rune: string; effect: string }> = {
-  firebolt: { rune: "ᛋ", effect: "One cell" },
-  explode: { rune: "ᚲ", effect: "2 × 2 area" },
-  verticalBlast: { rune: "ᚺ", effect: "Whole column" },
-  horizontalBlast: { rune: "ᛁ", effect: "Whole row" },
-  dragonFury: { rune: "ᛞ", effect: "Random blast per living dragon" },
+type SpellChoice = AttackSpell | "meditate";
+const spellDetails: Record<SpellChoice, { rune: string; description: string }> = {
+  meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain the usual mana after the rival acts." },
+  firebolt: { rune: "ᛋ", description: "Strike one unrevealed cell of your choice in rival territory." },
+  explode: { rune: "ᚲ", description: "Blast a 2 × 2 area around the chosen cell. If you target the bottom or right edge, the blast extends inward to stay on the board." },
+  verticalBlast: { rune: "ᚺ", description: "Strike every cell in the chosen column of rival territory." },
+  horizontalBlast: { rune: "ᛁ", description: "Strike every cell in the chosen row of rival territory." },
+  dragonFury: { rune: "ᛞ", description: "Cast immediately. Each of your surviving dragons blasts a random 2 × 2 area in rival territory." },
 };
-const spellButtons = Object.keys(ATTACK_SPELLS).map(key => {
-  const spell = key as AttackSpell;
+const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
+  const details = spellDetails[spell];
+  const { name, cost } = spell === "meditate" ? { name: "Meditate", cost: 0 } : ATTACK_SPELLS[spell];
+  const slot = document.createElement("div");
+  slot.className = "spell-slot";
   const button = document.createElement("button");
   button.type = "button";
   button.id = spell;
-  button.className = "spell " + spell;
+  button.className = "spell";
+  button.setAttribute("aria-label", name + ", " + cost + " mana");
+
+  const mana = document.createElement("span");
+  mana.className = "spell-mana";
+  mana.textContent = String(cost);
+  mana.setAttribute("aria-hidden", "true");
   const icon = document.createElement("span");
   icon.className = "spell-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.dataset.rune = spellDetails[spell].rune;
-  const text = document.createElement("span");
-  const name = document.createElement("strong");
-  name.textContent = ATTACK_SPELLS[spell].name;
-  const detail = document.createElement("small");
-  detail.textContent = ATTACK_SPELLS[spell].cost + " mana · " + spellDetails[spell].effect;
-  text.append(name, detail);
-  button.append(icon, text);
-  button.addEventListener("click", () => selectSpell(spell));
-  spellDeck.append(button);
-  return { spell, button };
+  const rune = document.createElement("span");
+  rune.className = "spell-rune";
+  rune.textContent = details.rune;
+  rune.setAttribute("aria-hidden", "true");
+  const label = document.createElement("strong");
+  label.className = "spell-name";
+  label.textContent = name;
+  button.append(mana, icon, rune, label);
+  button.addEventListener("click", () => {
+    if (spell === "meditate") playMove({ type: spell });
+    else selectSpell(spell);
+  });
+
+  const tooltip = document.createElement("span");
+  tooltip.className = "spell-tooltip";
+  tooltip.id = spell + "-tooltip";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.textContent = details.description;
+  button.setAttribute("aria-describedby", tooltip.id);
+  slot.append(button, tooltip);
+  spellDeck.append(slot);
+
+  const resetTooltip = () => { delete slot.dataset.tooltipDismissed; };
+  slot.addEventListener("pointerenter", resetTooltip);
+  slot.addEventListener("focusin", resetTooltip);
+  return { spell, button, cost };
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || spellDeck.hidden) return;
+  for (const slot of spellDeck.querySelectorAll<HTMLElement>(".spell-slot:hover, .spell-slot:has(:focus-visible)")) {
+    slot.dataset.tooltipDismissed = "true";
+  }
 });
 
 function selectSpell(spell: AttackSpell) {
@@ -506,11 +538,10 @@ function render() {
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
-  for (const { spell, button } of spellButtons) {
-    button.disabled = !yourTurn || view.mana < ATTACK_SPELLS[spell].cost;
-    if (spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
+  for (const { spell, button, cost } of spellButtons) {
+    button.disabled = !yourTurn || view.mana < cost;
+    if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
-  meditate.disabled = !yourTurn;
   element("mana-value").textContent = String(view.mana);
   renderPlayerTerrain();
   renderDragonArt();
@@ -553,7 +584,7 @@ begin.addEventListener("click", () => {
   showTerritory("both");
   setMessage("All dragons are in place. You cast first.");
   render();
-  spellButtons[0].button.focus({ preventScroll: true });
+  element("firebolt").focus({ preventScroll: true });
 });
 element("show-both").addEventListener("click", () => {
   showTerritory("both");
@@ -567,7 +598,6 @@ element("show-rival").addEventListener("click", () => {
   showTerritory("rival");
   render();
 });
-meditate.addEventListener("click", () => playMove({ type: "meditate" }));
 reset.addEventListener("click", () => {
   if ((view.phase === "battle" || (view.phase === "placement" && view.placements.length > 0)) &&
       !window.confirm("Start a new duel? Your current progress will be replaced.")) return;

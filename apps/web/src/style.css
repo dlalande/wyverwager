@@ -608,16 +608,18 @@ p, h1, h2, h3 { margin: 0; }
 .mana-status strong { color: #bcefff; }
 .mana-regen { color: var(--muted); font-size: .68rem; line-height: 1.25; margin-top: 3px; }
 
+.spell-slot { position: relative; min-width: 0; }
 .spell {
   position: relative;
   isolation: isolate;
-  min-height: 0;
-  padding: 11px 13% 20px;
+  width: 100%;
+  height: 100%;
+  padding: 23px 8% 18px;
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
+  gap: 2px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -627,12 +629,15 @@ p, h1, h2, h3 { margin: 0; }
   transform: perspective(650px) translateY(var(--lip-height, 0px)) rotateY(var(--scroll-yaw, 0deg))
     rotateX(var(--scroll-lean, 14deg)) rotateZ(var(--scroll-roll, 0deg));
 }
-.spell:nth-child(1) { --lip-height: -12px; --scroll-yaw: -18deg; --scroll-lean: 22deg; --scroll-roll: 5deg; }
-.spell:nth-child(2) { --lip-height: -6px; --scroll-yaw: -11deg; --scroll-lean: 18deg; --scroll-roll: 3deg; }
-.spell:nth-child(3) { --scroll-yaw: -4deg; --scroll-roll: 1deg; }
-.spell:nth-child(4) { --scroll-yaw: 4deg; --scroll-roll: -1deg; }
-.spell:nth-child(5) { --lip-height: -6px; --scroll-yaw: 11deg; --scroll-lean: 18deg; --scroll-roll: -3deg; }
-.spell:nth-child(6) { --lip-height: -12px; --scroll-yaw: 18deg; --scroll-lean: 22deg; --scroll-roll: -5deg; }
+.spell-slot:nth-child(1) { --lip-height: -12px; --scroll-yaw: -18deg; --scroll-lean: 22deg; --scroll-roll: 5deg; }
+.spell-slot:nth-child(2) { --lip-height: -6px; --scroll-yaw: -11deg; --scroll-lean: 18deg; --scroll-roll: 3deg; }
+.spell-slot:nth-child(3) { --scroll-yaw: -4deg; --scroll-roll: 1deg; }
+.spell-slot:nth-child(4) { --scroll-yaw: 4deg; --scroll-roll: -1deg; }
+.spell-slot:nth-child(5) { --lip-height: -6px; --scroll-yaw: 11deg; --scroll-lean: 18deg; --scroll-roll: -3deg; }
+.spell-slot:nth-child(6) { --lip-height: -12px; --scroll-yaw: 18deg; --scroll-lean: 22deg; --scroll-roll: -5deg; }
+/* Keep the emblems level while the scrolls follow the curved cradle. */
+.spell-slot:is(:first-child, :last-child) { --spell-icon-offset: 3px; }
+.spell-slot:is(:nth-child(3), :nth-child(4)) { --spell-icon-offset: -3px; }
 .spell::before {
   position: absolute;
   content: "";
@@ -648,31 +653,68 @@ p, h1, h2, h3 { margin: 0; }
 .spell[aria-pressed="true"]::before {
   filter: brightness(1.11) drop-shadow(0 0 2px #fff1ae) drop-shadow(0 0 9px #ffaf4b);
 }
+.spell:disabled { pointer-events: none; }
 .spell:disabled::before { filter: brightness(.84) saturate(.62) drop-shadow(0 3px 4px #150c06af); }
 .spell:disabled .spell-icon { filter: saturate(.52); }
 .spell-icon {
   position: relative;
-  width: 51px;
+  top: var(--spell-icon-offset, 0px);
+  width: 56px;
   aspect-ratio: 1;
   background: url("./assets/spell-emblems.webp") var(--emblem-position) / 300% 200% no-repeat;
 }
-.spell-icon::after {
+.spell-mana {
   position: absolute;
-  content: attr(data-rune);
-  top: 12%;
-  right: -10%;
-  color: #5d3913b5;
-  font: 700 .78rem/1 serif;
+  top: 23px;
+  right: 13%;
+  color: #224662;
+  font: 700 13px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-#firebolt { --emblem-position: 0 0; }
+.spell-rune { color: #623d1f; font: 700 13px/1 serif; }
+.spell-name {
+  width: 100%;
+  font: 700 var(--spell-name-size, 17px)/1 var(--display-font);
+  overflow-wrap: anywhere;
+}
+#firebolt { --emblem-position: 0 0; --spell-name-size: 15px; }
 #explode { --emblem-position: 50% 0; }
 #verticalBlast { --emblem-position: 100% 0; }
-#horizontalBlast { --emblem-position: 0 100%; }
+#horizontalBlast { --emblem-position: 0 100%; --spell-name-size: 16px; }
 #dragonFury { --emblem-position: 50% 100%; }
 #meditate { --emblem-position: 100% 100%; }
-.spell > span:last-child { width: 100%; }
-.spell strong { display: block; font: 700 17px/1 var(--display-font); }
-.spell small { display: block; margin-top: 2px; color: #422713; font-size: .69rem; line-height: 1.08; }
+.spell-tooltip {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  visibility: hidden;
+  width: 228px;
+  padding: 10px 12px;
+  border: 1px solid #bc8f52;
+  border-radius: 8px;
+  background: #251a10;
+  color: #fff0d2;
+  box-shadow: 0 3px 10px #140a04b3;
+  font: 500 15px/1.35 system-ui, sans-serif;
+}
+.spell-tooltip::after {
+  position: absolute;
+  content: "";
+  inset: 100% 0 auto;
+  height: 14px;
+}
+.spell-slot:not([data-tooltip-dismissed]):has(:focus-visible) .spell-tooltip {
+  visibility: visible;
+  transition: visibility 0s 2s;
+}
+@media (hover: hover) {
+  .spell-slot:not([data-tooltip-dismissed]):hover .spell-tooltip {
+    visibility: visible;
+    transition: visibility 0s 2s;
+  }
+}
 
 @media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 600px) {
   .keep-viewport { display: none; }
