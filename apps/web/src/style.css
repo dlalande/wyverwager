@@ -288,6 +288,49 @@ p, h1, h2, h3 { margin: 0; }
 }
 .orb[data-camera="own"] .terrain::after,
 .orb[data-camera="own"] .rival-mist { opacity: 0; }
+.crystal-reflections, .crystal-flares {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crystal-reflections {
+  z-index: 1;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 67%, #0009 83%, #000 95%);
+}
+.crystal-reflections::before, .crystal-reflections::after, .lantern-reflection {
+  position: absolute;
+  content: "";
+  width: 142px;
+  height: 270px;
+  background: url("./assets/tower-keep-wide.webp") var(--reflection-crop) / 1080px 450px no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, #000 35%, transparent 100%);
+  filter: blur(1.4px) saturate(.78) contrast(1.1);
+}
+/* Reproject the keep's two windows and its table lantern along the curved edge. */
+.crystal-reflections::before {
+  --reflection-crop: -153px -3px;
+  left: 3.5%;
+  top: 22%;
+  transform: rotate(17deg) skewY(-20deg);
+  opacity: .51;
+}
+.crystal-reflections::after {
+  --reflection-crop: -790px -2px;
+  right: 3.8%;
+  top: 23%;
+  transform: rotate(-16deg) skewY(18deg);
+  opacity: .45;
+}
+.lantern-reflection {
+  --reflection-crop: -851px -206px;
+  right: -.3%;
+  top: 67%;
+  width: 108px;
+  height: 152px;
+  transform: rotate(12deg) scaleX(-1);
+  opacity: .52;
+}
 .crystal-glass {
   z-index: 2;
   /* Hide the edge effects behind a clear center so the grid and dragons stay crisp. */
@@ -311,6 +354,33 @@ p, h1, h2, h3 { margin: 0; }
     #fff6df 119deg, #e9a97055 125deg, #eda57a00 135deg, #cabafa40 244deg, #fff5da 297deg,
     #f3ad8080 302deg, #f3ad8000 316deg);
 }
+.crystal-flares {
+  z-index: 3;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 2.2% 1.2% at 22% 28%, #ffc37137, transparent),
+    radial-gradient(ellipse 1.8% 1% at 75% 34%, #b8ddff44, transparent),
+    radial-gradient(ellipse 1.9% 1.2% at 69% 39%, #dba9fd31, transparent);
+}
+.crystal-flare {
+  position: absolute;
+  left: var(--flare-x);
+  top: var(--flare-y);
+  width: 156px;
+  height: 82px;
+  translate: -50% -50%;
+  rotate: var(--flare-angle);
+  scale: var(--flare-scale, 1);
+  background:
+    radial-gradient(ellipse 12px 6px, #fffef5 24%, #fff4ce 58%, transparent),
+    radial-gradient(ellipse 74px 3px, #fffdf4 12%, var(--flare-light) 43%, transparent),
+    radial-gradient(ellipse 2px 31px, #fffcf2, var(--flare-light) 38%, transparent),
+    radial-gradient(ellipse 46px 16px, var(--flare-light), transparent 95%);
+}
+.flare--upper-left { --flare-x: 15.5%; --flare-y: 21.5%; --flare-angle: -46deg; --flare-light: #ffc582e5; }
+.flare--upper-right { --flare-x: 84.7%; --flare-y: 22.2%; --flare-angle: 48deg; --flare-light: #b9ccfff0; }
+.flare--lower-left { --flare-x: 1.7%; --flare-y: 79%; --flare-angle: 81deg; --flare-light: #ffe1a5a2; --flare-scale: .62; }
+.flare--lower-right { --flare-x: 98.5%; --flare-y: 80%; --flare-angle: 98deg; --flare-light: #ffb95df5; --flare-scale: .88; }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
