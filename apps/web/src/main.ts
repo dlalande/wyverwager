@@ -513,7 +513,7 @@ function render() {
   const rivalTurn = view.phase === "battle" && view.turn === "rival";
   const placement = placing && !overview ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
-  element("overview-controls").hidden = !overview;
+  startPlacement.hidden = !overview;
   element("placement-controls").hidden = !placing || overview;
   spellDeck.hidden = placing;
   element("mana-status").hidden = placing;

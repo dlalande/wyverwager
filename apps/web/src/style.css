@@ -104,6 +104,14 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 .quiet-button:hover { background: #52391e; }
+.masthead-actions .primary-button {
+  width: auto;
+  min-height: 0;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: .72rem;
+  white-space: nowrap;
+}
 .dueler {
   --portrait-glow: #fbb54f80;
   --portrait-rim: #ffe5a0;
@@ -517,14 +525,15 @@ p, h1, h2, h3 { margin: 0; }
 }
 .battle-note::before { left: 6px; }
 .battle-note::after { right: 6px; }
-.controls { grid-area: 1 / 3; justify-self: end; min-width: 0; }
-.layout[data-phase="battle"] .controls {
-  display: none;
+.controls {
+  grid-area: 1 / 3;
+  justify-self: end;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
 }
-#placement-controls { display: grid; align-items: center; gap: 8px; }
-#overview-controls { display: flex; justify-content: flex-end; }
-#start-placement { width: auto; }
-#placement-controls { grid-template-columns: minmax(0, 1fr) auto; }
 .spells {
   position: absolute;
   z-index: 3;
