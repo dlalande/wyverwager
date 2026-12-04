@@ -193,7 +193,7 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 0 auto;
   z-index: 1;
   height: var(--hud-frame-height);
-  background: url("./assets/player-joined-hud.webp") center / 100% 100% no-repeat;
+  background: url("./assets/player-joined-hud-swept.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 3px #100803ab);
   pointer-events: none;
 }
@@ -690,7 +690,7 @@ p, h1, h2, h3 { margin: 0; }
   border-radius: 5px;
 }
 .dial-switch {
-  width: 100%;
+  width: fit-content;
   background: transparent;
   color: #f5dfb6;
   font-size: .72rem;
