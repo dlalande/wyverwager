@@ -33,6 +33,7 @@ const reset = element<HTMLButtonElement>("reset");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const PLAYER_ATTACK_HOLD_MS = 1500;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -99,7 +100,7 @@ function commit(player: Player, move: Move) {
   return true;
 }
 
-function scheduleOpponent() {
+function scheduleOpponent(minimumWait = 0) {
   window.clearTimeout(opponentTimer);
   if (view.phase !== "battle" || view.turn !== "rival") return;
   const pendingTurn = view;
@@ -111,16 +112,16 @@ function scheduleOpponent() {
       animateLastEvent();
       render();
     }
-  }, reducedMotion.matches ? 160 : 900);
+  }, Math.max(minimumWait, reducedMotion.matches ? 160 : 900));
 }
 
-function animateLastEvent() {
+function animateLastEvent(minimumHold = 0) {
   window.clearTimeout(animationTimer);
   animatedEvent = view.lastEvent;
   animationTimer = window.setTimeout(() => {
     animatedEvent = null;
     render();
-  }, reducedMotion.matches ? 160 : 680);
+  }, Math.max(minimumHold, reducedMotion.matches ? 160 : 680));
 }
 
 function rivalFacingDirection(shape: DragonShape): Direction {
@@ -153,9 +154,10 @@ function playMove(move: Move) {
   armed = null;
   hoverCell = null;
   setMessage(describe(view.lastEvent));
-  animateLastEvent();
+  const hold = zoomEnabled && view.lastEvent?.type === "attack" ? PLAYER_ATTACK_HOLD_MS : 0;
+  animateLastEvent(hold);
   render();
-  scheduleOpponent();
+  scheduleOpponent(hold);
 }
 
 function chooseCell(side: Player, cell: Cell) {
