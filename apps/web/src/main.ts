@@ -584,6 +584,12 @@ function render() {
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   element("mana-value").textContent = String(view.mana);
+  const potion = element("mana-potion");
+  const fill = Math.min(1, Math.max(0, view.mana / 80));
+  potion.style.setProperty("--mana-fill", String(fill));
+  potion.style.setProperty("--mana-surface-width", String(Math.sin(Math.PI * (.12 + fill * .74))));
+  potion.toggleAttribute("data-empty", fill === 0);
+  potion.toggleAttribute("data-full", fill === 1);
   renderBattlefieldArt(ownMist);
   renderBoards();
 }

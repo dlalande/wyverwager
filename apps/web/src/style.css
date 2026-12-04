@@ -162,9 +162,53 @@ p, h1, h2, h3 { margin: 0; }
   border-color: var(--portrait-rim);
   box-shadow: 0 0 0 2px #936135, 0 0 11px 4px var(--portrait-glow), 0 3px 9px #100803;
 }
+#player-dueler {
+  --hud-icon-size: 27px;
+  --hud-row-gap: 7px;
+  align-items: flex-start;
+  gap: 0;
+}
+.dueler-medallion {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 156px;
+  aspect-ratio: 1;
+}
+.dueler-medallion .dueler-avatar {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  border: 0;
+  box-shadow: none;
+}
+.dueler-medallion::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/player-bronze-frame.webp") center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px #100803ab);
+  pointer-events: none;
+}
+.dueler--active .dueler-medallion::after {
+  filter: drop-shadow(0 0 7px #fbc17e8a) drop-shadow(0 3px 3px #100803ab);
+}
+#player-dueler .dueler-stats {
+  min-width: 164px;
+  margin: 3px 0 0 -11px;
+  padding: 5px 6px 5px 10px;
+  border: 10px solid transparent;
+  border-image: url("./assets/player-stat-cartouche.webp") 42 39 44 64 fill / 15px 13px 14px 20px stretch;
+  filter: drop-shadow(0 3px 4px #1008039e);
+}
 .dueler-name { color: #ffdc9a; font: 700 19px/1 var(--display-font); margin-bottom: 3px; }
+#player-dueler .dueler-name {
+  margin-bottom: 3px;
+  padding: 0 2px 4px;
+  background: linear-gradient(90deg, #d3a45abf, #a6753859 62%, transparent) bottom / 100% 1px no-repeat;
+}
 .dueler--rival .dueler-name { color: #f4c9b1; }
-.dueler-meters { display: grid; justify-items: start; gap: 2px; white-space: nowrap; }
+.dueler-meters { display: grid; gap: 1px; white-space: nowrap; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
 .orientation-notice { display: none; }
@@ -622,31 +666,44 @@ p, h1, h2, h3 { margin: 0; }
 .primary-button:disabled { color: #d3ccba; border-color: #666452; background: #393a2f; }
 .duel-view-controls {
   display: grid;
-  justify-items: start;
-  gap: 2px;
+  gap: 1px;
+}
+.hud-stat, .dial-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--hud-row-gap);
+  min-height: var(--hud-icon-size);
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
 }
 .dial-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 22px;
-  padding: 0 3px 0 0;
-  border: 0;
-  border-radius: 3px;
+  width: 100%;
   background: transparent;
   color: #f5dfb6;
   font-size: .72rem;
   text-shadow: 0 2px 4px #130a05;
 }
-.dial-switch:hover, .dial-switch[aria-checked="true"] {
+.dial-switch[aria-checked="true"] {
   color: #ffe7ae;
+}
+.dial-switch:is(:hover, :focus-visible) {
+  border-color: #74a9b284;
+  background: linear-gradient(90deg, #1e4853ba, #152d35a6);
+  color: #e5fbff;
+  box-shadow: inset 0 0 7px #8bd6ff27;
+}
+.dial-switch:is(:hover, :focus-visible) .stone-dial {
+  filter: drop-shadow(0 0 3px #71caff9e);
 }
 #reveal-territory { --dial-art: url("./assets/reveal-stone-dial.webp"); }
 #battle-zoom { --dial-art: url("./assets/zoom-stone-dial.webp"); }
-.stone-dial {
+.hud-icon, .stone-dial {
   position: relative;
-  flex: 0 0 27px;
+  flex: 0 0 var(--hud-icon-size);
   aspect-ratio: 1;
+}
+.stone-dial {
   background: var(--dial-art) left center / 200% 100% no-repeat;
 }
 .stone-dial::after,
@@ -668,18 +725,57 @@ p, h1, h2, h3 { margin: 0; }
 }
 #reveal-territory[aria-checked="true"] .stone-dial::before { transform: rotate(90deg); }
 #reveal-territory[aria-checked="true"] .stone-dial::after { transition-delay: 160ms; }
-.mana-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+.dragon-emblem { background: url("./assets/dragon-tally-emblem.webp") center / contain no-repeat; }
+.mana-potion {
+  --liquid-level: calc(89% - 44% * var(--mana-fill, 0));
+  background: url("./assets/mana-potion.webp") left center / 200% 100% no-repeat;
+  filter: drop-shadow(0 0 2px #e895dd45);
 }
-.mana-gem {
-  flex: 0 0 13px;
-  height: 16px;
-  clip-path: polygon(50% 0, 82% 20%, 100% 59%, 66% 91%, 44% 100%, 7% 76%, 0 39%, 22% 14%);
-  background: conic-gradient(from 35deg at 52% 46%, #0860a0, #74f2ff 17%, #288dc4 25%, #0d3f91 44%, #62e8ff 55%,
-    #e5fbff 66%, #1888db 79%, #9ff0f8 88%, #0860a0);
-  box-shadow: inset 0 0 7px #d3faff;
+.mana-potion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-position-x: right;
+  clip-path: inset(var(--liquid-level) 0 0);
+  transition: clip-path 300ms ease, opacity 200ms ease;
+}
+.mana-surface {
+  position: absolute;
+  top: var(--liquid-level);
+  left: 50%;
+  width: calc(35% + 43% * var(--mana-surface-width, 0));
+  height: 1px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #b7f3ffb8 32%, #f2b5f2d9 66%, transparent);
+  transition: top 300ms ease, width 300ms ease, opacity 200ms ease;
+}
+.mana-vapor {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.mana-vapor::before, .mana-vapor::after {
+  position: absolute;
+  content: "";
+  inset: 1px 2px;
+  background: radial-gradient(ellipse at 47% 74%, #efb8ea9c, #a3d3fa5e 38%, transparent 72%);
+  animation: potion-vapor 5s ease-in-out infinite;
+}
+.mana-vapor::after { animation-delay: -2.5s; }
+.mana-potion[data-empty]::before,
+.mana-potion[data-empty] :is(.mana-surface, .mana-vapor),
+.mana-potion[data-full] .mana-surface { opacity: 0; }
+@keyframes potion-vapor {
+  0% { transform: translate(0, 3px) scale(.45); opacity: 0; }
+  30% { opacity: .75; }
+  70% { transform: translate(2px, -4px) scale(.82); opacity: .36; }
+  100% { transform: translate(-2px, -8px) scale(1.2); opacity: 0; }
 }
 .mana-status strong { color: #bcefff; }
 
@@ -815,8 +911,10 @@ p, h1, h2, h3 { margin: 0; }
   .orb.camera-motion .territory-shadow,
   .orb.camera-motion .territory,
   .stone-dial::after,
+  .mana-potion::before,
+  .mana-surface,
   #reveal-territory .stone-dial::before,
   #reveal-territory[aria-checked="true"] .stone-dial::after { transition: none; }
-  .mist-drift { animation: none; }
+  .mist-drift, .mana-vapor::before, .mana-vapor::after { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }

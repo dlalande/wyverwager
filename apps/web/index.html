@@ -20,14 +20,22 @@
     <div class="keep-stage" id="keep-stage">
       <header class="masthead">
         <div class="dueler" id="player-dueler" role="group" aria-label="Your duel stats">
-          <img class="dueler-avatar" src="./apps/web/src/assets/player-wizard.webp" alt="">
+          <div class="dueler-medallion">
+            <img class="dueler-avatar" src="./apps/web/src/assets/player-wizard.webp" alt="">
+          </div>
           <div class="dueler-stats">
             <p class="dueler-name">You</p>
             <div class="dueler-meters">
-              <span class="dragon-tally"><strong id="own-count"></strong> <span id="own-count-label">Placed</span></span>
+              <span class="dragon-tally hud-stat">
+                <span class="hud-icon dragon-emblem" aria-hidden="true"></span>
+                <span><strong id="own-count"></strong> <span id="own-count-label">Placed</span></span>
+              </span>
               <div class="duel-view-controls" id="duel-view-controls" hidden>
-                <span class="mana-status">
-                  <span class="mana-gem" aria-hidden="true"></span><strong id="mana-value"></strong> Mana
+                <span class="mana-status hud-stat">
+                  <span class="mana-potion hud-icon" id="mana-potion" aria-hidden="true">
+                    <span class="mana-surface"></span><span class="mana-vapor"></span>
+                  </span>
+                  <span><strong id="mana-value"></strong> Mana</span>
                 </span>
                 <button class="dial-switch" id="reveal-territory" type="button" role="switch" aria-checked="false">
                   <span class="stone-dial" aria-hidden="true"></span>Reveal territory
