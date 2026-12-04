@@ -700,13 +700,14 @@ p, h1, h2, h3 { margin: 0; }
   color: #ffe7ae;
 }
 .dial-switch:is(:hover, :focus-visible) {
-  border-color: #74a9b284;
-  background: linear-gradient(90deg, #1e4853ba, #152d35a6);
   color: #e5fbff;
-  box-shadow: inset 0 0 7px #8bd6ff27;
+  text-shadow: 0 1px 2px #130a05, 0 0 3px #8bd6ffbd, 0 0 8px #71caff85;
 }
 .dial-switch:is(:hover, :focus-visible) .stone-dial {
-  filter: drop-shadow(0 0 3px #71caff9e);
+  filter: drop-shadow(0 0 2px #a4e1ffe0) drop-shadow(0 0 4px #71caff9e);
+}
+@media (forced-colors: none) {
+  .dial-switch:focus-visible { outline: none; }
 }
 #reveal-territory { --dial-art: url("./assets/reveal-stone-dial.webp"); }
 #battle-zoom { --dial-art: url("./assets/zoom-stone-dial.webp"); }
