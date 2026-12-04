@@ -8,7 +8,7 @@ type Field = {
   farEdgeLean: number;
 };
 
-type Canopy = { x: number; y: number; radiusX: number; radiusY: number };
+type MistRegion = { x: number; y: number; radiusX: number; radiusY: number };
 
 type TreeArt = { width: number; frame: "left top" | "right top" | "left bottom" | "right bottom" };
 type Treetop = TreeArt & { x: number; y: number };
@@ -25,7 +25,8 @@ export type BattlefieldLocation = {
     top: number;
     width: number;
     height: number;
-    canopies: Canopy[];
+    canopies: MistRegion[];
+    densePatch?: MistRegion;
     treetops?: { atlas: URL; crowns: Treetop[] };
   };
 };
@@ -55,6 +56,7 @@ export const verdantValley: BattlefieldLocation = {
     top: 240,
     width: 832,
     height: 784,
+    densePatch: { x: 903, y: 524, radiusX: 120, radiusY: 113 },
     canopies: [
       { x: 1305, y: 302, radiusX: 49, radiusY: 48 },
       { x: 1420, y: 365, radiusX: 86, radiusY: 64 },

@@ -46,10 +46,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     rival: scene.querySelector<HTMLElement>(".rival-shadow")!,
   };
   scene.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
-  const mistEdges = [
-    "linear-gradient(101deg, transparent 4%, #000 31%)",
-    "linear-gradient(transparent, #000 29% 83%, #000c)",
-  ];
+  const riverFade = "linear-gradient(101deg, transparent 4%, #000 31%)";
+  const valleyFade = "linear-gradient(transparent, #000 29% 83%, #000c)";
   const playerMist = shadows.own.querySelector<HTMLElement>(".valley-mist")!;
   const opponentMist = shadows.rival.querySelector<HTMLElement>(".valley-mist")!;
   for (const veil of [playerMist, opponentMist]) {
@@ -58,13 +56,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     veil.style.height = px(mist.height);
   }
   playerMist.style.left = px(artWidth - mist.left - mist.width);
-  playerMist.style.maskImage = mistEdges.join(", ");
+  playerMist.style.maskImage = [riverFade, valleyFade].join(", ");
   opponentMist.style.left = px(mist.left);
-  opponentMist.style.maskImage = [
-    ...mistEdges,
+  const opponentMasks = [
+    valleyFade,
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
       `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #0003, #000 100%)`),
-  ].join(", ");
+  ];
+  if (mist.densePatch) {
+    const { x, y, radiusX, radiusY } = mist.densePatch;
+    // Add density back to the river fade before applying the valley and canopy masks.
+    opponentMist.style.maskComposite = [...opponentMasks.map(() => "intersect"), "add", "intersect"].join(", ");
+    opponentMasks.push(`radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #000 24%, transparent 100%)`);
+  }
+  opponentMist.style.maskImage = [...opponentMasks, riverFade].join(", ");
   if (mist.treetops) {
     scene.style.setProperty("--mist-treetops", `url("${mist.treetops.atlas.href}")`);
     for (const { x, y, width, frame } of mist.treetops.crowns) {
