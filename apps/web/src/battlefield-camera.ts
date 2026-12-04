@@ -11,6 +11,8 @@ const LIGHTNING_MARKS = [
   { artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96 },
   { artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48 },
   { artwork: new URL("./assets/lightning-glass-red.webp", import.meta.url), height: .72 },
+  { artwork: new URL("./assets/lightning-glass-blue-root.webp", import.meta.url), height: .48 },
+  { artwork: new URL("./assets/lightning-glass-purple-root.webp", import.meta.url), height: .96 },
 ];
 
 // The curved lens leaves less room across the top than across the middle.
