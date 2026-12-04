@@ -36,7 +36,7 @@ export type Move =
 
 export type Impact = "miss" | "hit" | "kill";
 export type BattleEvent =
-  | { type: "attack"; player: Player; spell: AttackSpell; cells: Cell[]; revealed: RevealedCell[]; kills: number }
+  | { type: "attack"; player: Player; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; revealed: RevealedCell[]; kills: number }
   | { type: "meditate"; player: Player };
 
 type Side = {
@@ -115,17 +115,16 @@ export function spellFootprint(spell: TargetedSpell, target: Cell): Cell[] {
   }
 }
 
-function furyFootprint(seed: number, dragons: number): Cell[] {
+function furyBlasts(seed: number, dragons: number): Cell[][] {
   // Save the seed with the move so replays resolve the same blasts.
   let random = seed;
   const nextCoordinate = () => {
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
     return Math.floor(random / 2 ** 32 * BOARD_SIZE);
   };
-  const cells = Array.from({ length: dragons }, () => spellFootprint("explode", {
+  return Array.from({ length: dragons }, () => spellFootprint("explode", {
     row: nextCoordinate(), column: nextCoordinate(),
-  })).flat();
-  return [...new Map(cells.map(cell => [cell.row * BOARD_SIZE + cell.column, cell])).values()];
+  }));
 }
 
 export function footprint(placement: Placement): Cell[] {
@@ -203,6 +202,7 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
     lastEvent: event?.type === "attack" ? {
       ...event,
       cells: event.cells.map(cell => ({ ...cell })),
+      ...(event.blasts && { blasts: event.blasts.map(blast => blast.map(cell => ({ ...cell }))) }),
       revealed: event.revealed.map(({ cell, impact }) => ({ cell: { ...cell }, impact })),
     } : event && { ...event },
   };
@@ -257,12 +257,14 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     const { name, cost } = ATTACK_SPELLS[move.type];
     if (side.mana < cost) return reject("You need more mana to cast " + name + ".");
     let cells: Cell[];
+    let blasts: Cell[][] | undefined;
     if (move.type === "dragonFury") {
       if (!Number.isInteger(move.seed) || move.seed < 0 || move.seed > 0xffffffff) {
         return reject("Dragon Fury needs a valid cast seed.");
       }
       const dragons = Object.values(side.placements).filter(placement => !dragonKilled(placement, rival.shots));
-      cells = furyFootprint(move.seed, dragons.length);
+      blasts = furyBlasts(move.seed, dragons.length);
+      cells = [...new Map(blasts.flat().map(cell => [cell.row * BOARD_SIZE + cell.column, cell])).values()];
     } else {
       cells = spellFootprint(move.type, move.target);
       if (!cells.length) return reject("Choose a cell in enemy territory.");
@@ -275,6 +277,7 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     updatedSide = { ...side, shots, mana: side.mana - cost };
     lastEvent = {
       type: "attack", player, spell: move.type, cells,
+      ...(blasts && { blasts }),
       revealed: fresh.map(cell => ({ cell, impact: impactAt(cell, rivalPlacements, shots) })),
       kills: defeated.filter(placement => !dragonKilled(placement, side.shots)).length,
     };

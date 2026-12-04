@@ -419,18 +419,10 @@ p, h1, h2, h3 { margin: 0; }
 .scorch-layer {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--board-size), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--board-size), minmax(0, 1fr));
-  place-items: center;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
-.scorch-mark {
-  width: 124%;
-  aspect-ratio: 1;
-  background: url("./assets/ground-scorches.webp") var(--scorch-position) / 500% 200% no-repeat;
-}
-.kill-scorch { filter: brightness(.82) drop-shadow(0 0 2px #c6581f9c); }
 .cell.occupied:where(:not(.dragon-art-cell)) {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
   border-color: var(--dragon-color);

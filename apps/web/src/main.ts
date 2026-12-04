@@ -11,7 +11,7 @@ import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
-import { visualNoise } from "./visual-noise.js";
+import { createScorchLayer } from "./scorch-marks.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -235,28 +235,14 @@ function addBoardArt(board: HTMLElement, className: string) {
   return layer;
 }
 
-const ownScorches = addBoardArt(ownBoard, "scorch-layer");
-const rivalScorches = addBoardArt(rivalBoard, "scorch-layer");
+const paintOwnScorches = createScorchLayer(ownBoard);
+const paintRivalScorches = createScorchLayer(rivalBoard);
 
 function battleArtSeed() {
   return view.placements.reduce((seed, placement) => {
     const key = cellKey(placement.origin) + 1 + BOARD_SIZE ** 2 * DIRECTIONS.indexOf(placement.direction);
     return Math.imul(seed ^ key, 16777619);
   }, 2166136261);
-}
-
-function renderScorches(layer: HTMLElement, reveals: PlayerView["incoming"], casts: ReadonlyMap<number, number>, seed: number) {
-  layer.replaceChildren(...reveals.filter(({ impact }) => impact === "miss" || impact === "kill").map(({ cell, impact }) => {
-    const key = seed + (casts.get(cellKey(cell)) ?? 0) * 101;
-    const variant = Math.floor(visualNoise(key) * 10);
-    const scorch = document.createElement("span");
-    scorch.className = impact === "kill" ? "scorch-mark kill-scorch" : "scorch-mark";
-    scorch.style.gridColumn = String(cell.column + 1);
-    scorch.style.gridRow = String(cell.row + 1);
-    scorch.style.setProperty("--scorch-position", (variant % 5) * 25 + "% " + Math.floor(variant / 5) * 100 + "%");
-    scorch.style.rotate = Math.floor(visualNoise(key + 1) * 360) + "deg";
-    return scorch;
-  }));
 }
 
 function positionRotateButton() {
@@ -385,8 +371,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
   battlefieldCamera.revealCells("own", view.incoming.map(({ cell }) => cell));
   battlefieldCamera.revealCells("rival", view.outgoing.map(({ cell }) => cell));
-  renderScorches(ownScorches, view.incoming, session.scorchCasts.rival, seed);
-  renderScorches(rivalScorches, view.outgoing, session.scorchCasts.challenger, seed ^ 0x3729);
+  paintOwnScorches(session.scorchCasts.rival, seed);
+  paintRivalScorches(session.scorchCasts.challenger, seed ^ 0x3729);
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);
 }
 
