@@ -6,7 +6,7 @@ import type {
   AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
-import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
+import { loadSession, recordScorchCast, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
@@ -94,6 +94,7 @@ function commit(player: Player, move: Move) {
     setMessage(result.reason);
     return false;
   }
+  recordScorchCast(session.scorchCasts, result.state, session.turns.length);
   session = { ...session, state: result.state, turns: [...session.turns, { player, move }] };
   view = getPlayerView(session.state, "challenger");
   save();
@@ -244,9 +245,9 @@ function battleArtSeed() {
   }, 2166136261);
 }
 
-function renderScorches(layer: HTMLElement, reveals: PlayerView["incoming"], seed: number) {
+function renderScorches(layer: HTMLElement, reveals: PlayerView["incoming"], casts: ReadonlyMap<number, number>, seed: number) {
   layer.replaceChildren(...reveals.filter(({ impact }) => impact === "miss" || impact === "kill").map(({ cell, impact }) => {
-    const key = seed + cellKey(cell) * 101;
+    const key = seed + (casts.get(cellKey(cell)) ?? 0) * 101;
     const variant = Math.floor(visualNoise(key) * 10);
     const scorch = document.createElement("span");
     scorch.className = impact === "kill" ? "scorch-mark kill-scorch" : "scorch-mark";
@@ -384,8 +385,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
   battlefieldCamera.revealCells("own", view.incoming.map(({ cell }) => cell));
   battlefieldCamera.revealCells("rival", view.outgoing.map(({ cell }) => cell));
-  renderScorches(ownScorches, view.incoming, seed);
-  renderScorches(rivalScorches, view.outgoing, seed ^ 0x3729);
+  renderScorches(ownScorches, view.incoming, session.scorchCasts.rival, seed);
+  renderScorches(rivalScorches, view.outgoing, session.scorchCasts.challenger, seed ^ 0x3729);
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);
 }
 

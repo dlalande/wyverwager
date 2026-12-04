@@ -1,10 +1,35 @@
-import { applyMove, createDuel, DRAGON_ROSTER, isBoardCell, placementIssue, RULES_VERSION } from "@wyverwager/game-core";
+import { applyMove, createDuel, DRAGON_ROSTER, footprint, isBoardCell, placementIssue, RULES_VERSION } from "@wyverwager/game-core";
 import type { Cell, Duel, Move, Placement, Player } from "@wyverwager/game-core";
-import { computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
+import { cellKey, computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
 
 const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
 type Turn = { player: Player; move: Move };
-export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean };
+type ScorchCasts = Record<Player, Map<number, number>>;
+export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean; scorchCasts: ScorchCasts };
+
+function createScorchCasts(): ScorchCasts {
+  return { challenger: new Map(), rival: new Map() };
+}
+
+export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: number) {
+  const event = state.lastEvent;
+  if (event?.type !== "attack") return;
+  const marks = scorchCasts[event.player];
+  const kills = new Set<number>();
+  for (const { cell, impact } of event.revealed) {
+    if (impact !== "hit") marks.set(cellKey(cell), cast);
+    if (impact === "kill") kills.add(cellKey(cell));
+  }
+  if (!kills.size) return;
+  // The finishing cast burns the whole dragon's footprint, including earlier wounds.
+  const defender = event.player === "challenger" ? "rival" : "challenger";
+  for (const placement of Object.values(state.sides[defender].placements)) {
+    const cells = footprint(placement).map(cellKey);
+    if (cells.some(cell => kills.has(cell))) {
+      for (const cell of cells) marks.set(cell, cast);
+    }
+  }
+}
 
 export function startSession(): Session {
   let state = createDuel();
@@ -15,7 +40,7 @@ export function startSession(): Session {
     state = result.state;
     turns.push({ player: "rival", move });
   }
-  return { state, turns, placementStarted: false };
+  return { state, turns, placementStarted: false, scorchCasts: createScorchCasts() };
 }
 
 export function startPlacementSession(session: Session): Session {
@@ -31,7 +56,7 @@ export function startPlacementSession(session: Session): Session {
     state = result.state;
     turns.push({ player: "challenger", move });
   }
-  return { state, turns, placementStarted: true };
+  return { ...session, state, turns, placementStarted: true };
 }
 
 export function saveSession(session: Session): boolean {
@@ -83,12 +108,14 @@ function readMove(value: unknown): Move | null {
 
 function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"]) {
   let state = createDuel(rulesVersion);
-  for (const { player, move } of turns) {
+  const scorchCasts = createScorchCasts();
+  for (const [cast, { player, move }] of turns.entries()) {
     const result = applyMove(state, player, move);
     if (!result.ok) throw new Error(result.reason);
     state = result.state;
+    recordScorchCast(scorchCasts, state, cast);
   }
-  return state;
+  return { state, scorchCasts };
 }
 
 function upgradePlacement({ state, placementStarted }: Session): Session {
@@ -111,7 +138,7 @@ function upgradePlacement({ state, placementStarted }: Session): Session {
     if (player === "rival") moves.push({ player, move: { type: "ready" } });
     return moves;
   });
-  return { state: replay(turns, RULES_VERSION), turns, placementStarted };
+  return { ...replay(turns, RULES_VERSION), turns, placementStarted };
 }
 
 export function loadSession(): Session | null {
@@ -129,10 +156,10 @@ export function loadSession(): Session | null {
       if ((player !== "challenger" && player !== "rival") || !move) return null;
       turns.push({ player, move });
     }
-    const state = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5);
+    const { state, scorchCasts } = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5);
     if (!state.sides.rival.ready) return null;
     const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
-    const session = { state, turns, placementStarted };
+    const session = { state, turns, placementStarted, scorchCasts };
     if (state.rulesVersion !== RULES_VERSION && state.phase === "placement") return upgradePlacement(session);
     return placementStarted ? startPlacementSession(session) : session;
   } catch {
