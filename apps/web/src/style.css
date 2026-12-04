@@ -642,23 +642,26 @@ p, h1, h2, h3 { margin: 0; }
   color: #ffe7ae;
 }
 .lever {
+  --lever-wood: url("./assets/crystal-plinth.webp");
   position: relative;
-  width: 18px;
+  width: 14px;
   height: 21px;
   border: 1px solid #91673a;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #4a2a16, #754826 50%, #382013);
-  box-shadow: inset 0 0 0 1px #29190e, 0 1px 3px #100803;
+  border-radius: 3px;
+  background:
+    linear-gradient(105deg, #2d15096b, #ffd18c36 44%, #220e0869),
+    var(--lever-wood) 34% 54% / auto 53px no-repeat;
+  box-shadow: inset 0 0 0 1px #29190e85, 0 1px 3px #100803;
 }
 .lever::before, .lever::after {
   content: "";
   position: absolute;
-  left: 3px;
-  right: 3px;
+  inset-inline: 2px;
   border-radius: 2px;
 }
 .lever::before {
   inset-block: 2px;
+  inset-inline: 4px;
   background: #24160c;
   box-shadow: inset 0 1px 2px #100803;
 }
@@ -666,8 +669,10 @@ p, h1, h2, h3 { margin: 0; }
   top: 50%;
   height: 7px;
   transform-origin: top center;
-  background: linear-gradient(90deg, #81502a, #da9b58 40%, #a56735 63%, #754221);
-  border: 1px solid #694020;
+  background:
+    linear-gradient(110deg, #f8c37b2e, #ffd79c67 42%, #2d140a4f),
+    var(--lever-wood) 49% 48% / auto 32px no-repeat;
+  border: 1px solid #9c663d;
   box-shadow: 0 1px #f0b87763, 0 2px 2px #110803;
   transition: transform 140ms ease;
 }
