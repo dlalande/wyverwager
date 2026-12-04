@@ -669,17 +669,17 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 4px;
+  width: 5px;
   height: 9px;
   translate: -50% 0;
   transform-origin: center top;
   transform: scaleY(1);
   border-radius: 0 0 1px 1px;
   background:
-    linear-gradient(180deg, #25130bf2, transparent 64%, #ffcf9094),
-    linear-gradient(90deg, #1b0c0670, #ffd79c45 50%, #1b0c0670),
+    linear-gradient(180deg, #170c07ed, transparent 50%, #2d170d4a),
+    linear-gradient(90deg, #1c0e07ed, #7850378f 27%, #ac7c587d 43%, #59341dad 70%, #1b0c06f2),
     var(--lever-wood) 49% 48% / auto 32px no-repeat;
-  box-shadow: 0 1px 2px #110803, inset 0 -1px #e0b480;
+  box-shadow: 0 1px 2px #110803, inset 0 -1px #43281b;
   transition: transform 140ms ease;
 }
 .lever-switch[aria-checked="true"] .lever-handle {
