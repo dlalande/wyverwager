@@ -45,6 +45,7 @@ let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
 let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
+let pendingFury = false;
 let territoryRevealed = false;
 let zoomEnabled = false;
 let hoverCell: Cell | null = null;
@@ -453,8 +454,18 @@ document.addEventListener("keydown", event => {
   }
 });
 
-function selectSpell(spell: AttackSpell) {
+async function selectSpell(spell: AttackSpell) {
   if (spell === "dragonFury") {
+    if (zoomEnabled) {
+      const castingTurn = view;
+      armed = null;
+      hoverCell = null;
+      pendingFury = true;
+      render();
+      await battlefieldCamera.waitForPan();
+      if (view !== castingTurn) return;
+      pendingFury = false;
+    }
     playMove({ type: spell, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
     return;
   }
@@ -548,8 +559,8 @@ function render() {
   let camera: "both" | "own" | "rival" = "both";
   if (placing && !overview) camera = "own";
   else if (zoomEnabled && (animatedEvent || view.phase === "battle")) {
-    const showOwn = animatedEvent ? animatedEvent.player === "rival" : rivalTurn;
-    camera = showOwn ? "own" : "rival";
+    const playerAttack = animatedEvent?.type === "attack" && animatedEvent.player === "challenger";
+    camera = armed || pendingFury || playerAttack ? "rival" : "own";
   }
   battlefieldCamera.show(camera);
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
@@ -568,7 +579,7 @@ function render() {
   positionRotateButton();
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
   for (const { spell, button, cost } of spellButtons) {
-    button.disabled = !yourTurn || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
+    button.disabled = !yourTurn || pendingFury || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   element("mana-value").textContent = String(view.mana);
@@ -623,6 +634,7 @@ reset.addEventListener("click", () => {
   selected = null;
   hoverCell = null;
   armed = null;
+  pendingFury = false;
   territoryRevealed = false;
   zoomEnabled = false;
   animatedEvent = null;
