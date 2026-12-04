@@ -146,13 +146,20 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   content: "";
   z-index: -1;
-  inset: -8px -15px;
-  border-radius: 42px;
-  background: radial-gradient(ellipse at 29% 50%, var(--portrait-glow), transparent 71%);
+  left: calc(var(--portrait-column) / 2);
+  top: calc(var(--hud-frame-height) / 2);
+  width: 224px;
+  height: 220px;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse closest-side, var(--portrait-glow), transparent 94%);
   opacity: 0;
   pointer-events: none;
 }
-.dueler--rival::before { background: radial-gradient(ellipse at 71% 50%, var(--portrait-glow), transparent 71%); }
+.dueler--rival::before {
+  left: auto;
+  right: calc(var(--portrait-column) / 2);
+  translate: 50% -50%;
+}
 .dueler--active::before { opacity: 1; }
 .dueler-medallion { grid-area: portrait; }
 .dueler-avatar {
