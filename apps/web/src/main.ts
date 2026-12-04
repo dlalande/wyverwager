@@ -425,7 +425,9 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   label.textContent = firstWord;
   if (remainingWords.length) label.append(document.createElement("br"), remainingWords.join(" "));
   button.append(mana, icon, label, rune);
-  button.addEventListener("click", () => {
+  button.addEventListener("click", event => {
+    if (event.detail > 0) slot.dataset.tooltipClicked = "true";
+    else slot.dataset.tooltipDismissed = "true";
     if (spell === "meditate") playMove({ type: spell });
     else selectSpell(spell);
   });
@@ -442,7 +444,10 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
   spellDeck.append(slot);
 
   const resetTooltip = () => { delete slot.dataset.tooltipDismissed; };
-  slot.addEventListener("pointerenter", resetTooltip);
+  slot.addEventListener("pointerenter", () => {
+    delete slot.dataset.tooltipClicked;
+    resetTooltip();
+  });
   slot.addEventListener("focusin", resetTooltip);
   return { spell, button, cost };
 });

@@ -783,12 +783,12 @@ p, h1, h2, h3 { margin: 0; }
   inset: 100% 0 auto;
   height: 14px;
 }
-.spell-slot:not([data-tooltip-dismissed]):has(:focus-visible) .spell-tooltip {
+.spell-slot:not([data-tooltip-dismissed], [data-tooltip-clicked]):has(:focus-visible) .spell-tooltip {
   visibility: visible;
   transition: visibility 0s 2s;
 }
 @media (hover: hover) {
-  .spell-slot:not([data-tooltip-dismissed]):hover .spell-tooltip {
+  .spell-slot:not([data-tooltip-dismissed], [data-tooltip-clicked]):hover .spell-tooltip {
     visibility: visible;
     transition: visibility 0s 2s;
   }
