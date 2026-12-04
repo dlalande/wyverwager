@@ -25,14 +25,18 @@
             <p class="dueler-name">You</p>
             <div class="dueler-meters">
               <span class="dragon-tally"><strong id="own-count"></strong> <span id="own-count-label">Placed</span></span>
-              <div class="mana-row" id="mana-status" hidden>
+              <div class="duel-view-controls" id="duel-view-controls" hidden>
                 <span class="mana-status">
                   <span class="mana-gem" aria-hidden="true"></span><strong id="mana-value"></strong> Mana
                 </span>
-                <button class="quiet-button" id="reveal-territory" type="button" aria-pressed="false">Reveal territory</button>
+                <button class="lever-switch" id="reveal-territory" type="button" role="switch" aria-checked="false">
+                  <span class="lever" aria-hidden="true"></span>Reveal territory
+                </button>
+                <button class="lever-switch" id="battle-zoom" type="button" role="switch" aria-checked="false">
+                  <span class="lever" aria-hidden="true"></span>Zoom
+                </button>
               </div>
             </div>
-            <p class="mana-regen" id="mana-regen" hidden></p>
           </div>
         </div>
         <div class="masthead-center">
@@ -53,11 +57,6 @@
       <p class="visually-hidden" id="turn-status" role="status"></p>
       <main class="layout" id="game-layout" data-phase="overview">
         <section class="duel" aria-label="Battlefield">
-          <div class="board-switch" role="group" aria-label="Battlefield view" id="board-switch" hidden>
-            <button type="button" id="show-both" aria-pressed="true">Both territories</button>
-            <button type="button" id="show-own" aria-pressed="false">Your territory</button>
-            <button type="button" id="show-rival" aria-pressed="false">Opponent’s territory</button>
-          </div>
           <div class="scrying-orb">
             <div class="orb" id="orb" data-camera="both">
               <div class="orb-lens">

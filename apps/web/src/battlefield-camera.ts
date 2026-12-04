@@ -206,5 +206,15 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       orb.dataset.camera = view;
       frame();
     },
+    async waitForPan() {
+      // A resize or a zoom toggle can replace the transition while it is running.
+      while (true) {
+        const pan = scene.getAnimations().find(animation =>
+          animation instanceof CSSTransition && animation.transitionProperty === "transform");
+        if (!pan) return;
+        await pan.finished.catch(() => {});
+        if (pan.playState === "finished") return;
+      }
+    },
   };
 }

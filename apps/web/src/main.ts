@@ -1,6 +1,6 @@
 import {
   applyMove, ATTACK_SPELLS, BOARD_SIZE, DRAGON_ROSTER, footprint, getPlayerView, isBoardCell,
-  MANA_PER_OPPONENT_MOVE, placementIssue, spellFootprint,
+  placementIssue, spellFootprint,
 } from "@wyverwager/game-core";
 import type {
   AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
@@ -31,6 +31,8 @@ const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
 const reset = element<HTMLButtonElement>("reset");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
+const battleZoom = element<HTMLButtonElement>("battle-zoom");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -43,8 +45,8 @@ let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
 let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
-let shownBoard: "both" | "own" | "rival" = "both";
 let territoryRevealed = false;
+let zoomEnabled = false;
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
@@ -99,22 +101,25 @@ function commit(player: Player, move: Move) {
 function scheduleOpponent() {
   window.clearTimeout(opponentTimer);
   if (view.phase !== "battle" || view.turn !== "rival") return;
-  opponentTimer = window.setTimeout(() => {
+  const pendingTurn = view;
+  opponentTimer = window.setTimeout(async () => {
+    await battlefieldCamera.waitForPan();
+    if (view !== pendingTurn) return;
     if (commit("rival", computerMove(getPlayerView(session.state, "rival")))) {
       setMessage(describe(view.lastEvent));
       animateLastEvent();
       render();
     }
-  }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 160 : 900);
+  }, reducedMotion.matches ? 160 : 900);
 }
 
 function animateLastEvent() {
   window.clearTimeout(animationTimer);
-  animatedEvent = view.lastEvent?.type === "attack" ? view.lastEvent : null;
+  animatedEvent = view.lastEvent;
   animationTimer = window.setTimeout(() => {
     animatedEvent = null;
-    renderBoards();
-  }, 680);
+    render();
+  }, reducedMotion.matches ? 160 : 680);
 }
 
 function rivalFacingDirection(shape: DragonShape): Direction {
@@ -455,17 +460,12 @@ function selectSpell(spell: AttackSpell) {
   }
   armed = armed === spell ? null : spell;
   hoverCell = null;
-  if (armed && shownBoard === "own") showTerritory("rival");
   setMessage(armed === "firebolt" ? "Select an unrevealed cell in your opponent’s territory."
     : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : describe(view.lastEvent));
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus({ preventScroll: true });
 }
 
-function showTerritory(side: typeof shownBoard) {
-  orb.classList.add("camera-motion");
-  shownBoard = side;
-}
 function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
@@ -540,16 +540,18 @@ function render() {
   startPlacement.hidden = !overview;
   element("placement-controls").hidden = !placing || overview;
   spellDeck.hidden = placing;
-  element("mana-status").hidden = placing;
-  element("mana-regen").hidden = placing;
-  revealTerritory.setAttribute("aria-pressed", String(territoryRevealed));
+  element("duel-view-controls").hidden = placing;
+  revealTerritory.setAttribute("aria-checked", String(territoryRevealed));
+  battleZoom.setAttribute("aria-checked", String(zoomEnabled));
   const ownMist = !placing && !territoryRevealed;
   battlefieldCamera.showOwnMist(ownMist);
-  element("board-switch").hidden = placing;
-  battlefieldCamera.show(placing && !overview ? "own" : shownBoard);
-  element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
-  element("show-own").setAttribute("aria-pressed", String(shownBoard === "own"));
-  element("show-rival").setAttribute("aria-pressed", String(shownBoard === "rival"));
+  let camera: "both" | "own" | "rival" = "both";
+  if (placing && !overview) camera = "own";
+  else if (zoomEnabled && (animatedEvent || view.phase === "battle")) {
+    const showOwn = animatedEvent ? animatedEvent.player === "rival" : rivalTurn;
+    camera = showOwn ? "own" : "rival";
+  }
+  battlefieldCamera.show(camera);
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
   element("rival-dueler").classList.toggle("dueler--active", rivalTurn);
   const turnStatus = element("turn-status");
@@ -566,7 +568,7 @@ function render() {
   positionRotateButton();
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
   for (const { spell, button, cost } of spellButtons) {
-    button.disabled = !yourTurn || view.mana < cost;
+    button.disabled = !yourTurn || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   element("mana-value").textContent = String(view.mana);
@@ -574,12 +576,9 @@ function render() {
   renderBoards();
 }
 
-element("mana-regen").textContent = "+" + MANA_PER_OPPONENT_MOVE + " after your opponent acts";
-
 startPlacement.addEventListener("click", () => {
   session = startPlacementSession(session);
   view = getPlayerView(session.state, "challenger");
-  showTerritory("both");
   save();
   setMessage(placementPrompt);
   render();
@@ -602,25 +601,16 @@ begin.addEventListener("click", () => {
   if (!commit("challenger", { type: "ready" })) return;
   selected = null;
   hoverCell = null;
-  showTerritory("both");
   setMessage("All dragons are in place. You cast first.");
   render();
   element("firebolt").focus({ preventScroll: true });
 });
-element("show-both").addEventListener("click", () => {
-  showTerritory("both");
-  render();
-});
-element("show-own").addEventListener("click", () => {
-  showTerritory("own");
-  render();
-});
-element("show-rival").addEventListener("click", () => {
-  showTerritory("rival");
-  render();
-});
 revealTerritory.addEventListener("click", () => {
   territoryRevealed = !territoryRevealed;
+  render();
+});
+battleZoom.addEventListener("click", () => {
+  zoomEnabled = !zoomEnabled;
   render();
 });
 reset.addEventListener("click", () => {
@@ -634,7 +624,7 @@ reset.addEventListener("click", () => {
   hoverCell = null;
   armed = null;
   territoryRevealed = false;
-  showTerritory("both");
+  zoomEnabled = false;
   animatedEvent = null;
   save();
   setMessage(describe(null));
@@ -645,6 +635,7 @@ reset.addEventListener("click", () => {
 save();
 setMessage(view.phase === "placement" && session.placementStarted ? placementPrompt : describe(view.lastEvent));
 render();
+orb.classList.add("camera-motion");
 scheduleOpponent();
 
 if (document.querySelector('meta[name="offline-build"]') && "serviceWorker" in navigator) {
