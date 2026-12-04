@@ -8,10 +8,9 @@ type CameraView = "both" | "own" | "rival";
 const FAR_EDGE_WIDTH = 0.8;
 const NEAR_EDGE_WIDTH = 0.93;
 const LIGHTNING_MARKS = [
-  { artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96, tilt: 0 },
-  { artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48, tilt: 0 },
-  // The longer tilted sprite rises half as high as the upright amber one.
-  { artwork: new URL("./assets/lightning-glass-oxblood.webp", import.meta.url), height: .56, tilt: 30 },
+  { artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96 },
+  { artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48 },
+  { artwork: new URL("./assets/lightning-glass-red.webp", import.meta.url), height: .72 },
 ];
 
 // The curved lens leaves less room across the top than across the middle.
@@ -182,7 +181,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       const field = fields[side];
       lightningLayers[side].replaceChildren(...strikes.map(({ cell: { row, column }, cast }) => {
         const variant = Math.floor(visualNoise(seed + cast * 101) * LIGHTNING_MARKS.length);
-        const { artwork, height, tilt } = LIGHTNING_MARKS[variant];
+        const { artwork, height } = LIGHTNING_MARKS[variant];
         const base = groundPoint(side, row + .5, column + .5);
         const cellDepth = groundPoint(side, row + 1, column + .5).y - groundPoint(side, row, column + .5).y;
         const sprite = document.createElement("img");
@@ -191,7 +190,6 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         sprite.style.left = px(base.x - field.left);
         sprite.style.top = px(base.y - field.top);
         sprite.style.height = px(cellDepth * height);
-        if (tilt) sprite.style.rotate = tilt + "deg";
         return sprite;
       }));
     },

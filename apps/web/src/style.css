@@ -431,7 +431,6 @@ p, h1, h2, h3 { margin: 0; }
 .lightning-art-layer img {
   position: absolute;
   translate: -50% -92%;
-  transform-origin: 50% 92%;
   filter: drop-shadow(1px 1px 1px #160d0990);
 }
 .cell.occupied:where(:not(.dragon-art-cell)) {
