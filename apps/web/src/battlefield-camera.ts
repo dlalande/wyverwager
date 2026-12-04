@@ -107,7 +107,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     territory.style.height = px(height);
     lightningLayers[side].className = "lightning-art-layer";
     lightningLayers[side].setAttribute("aria-hidden", "true");
-    territory.append(lightningLayers[side]);
+    territory.prepend(lightningLayers[side]);
   }
 
   function groundPoint(side: typeof sides[number], row: number, column: number) {

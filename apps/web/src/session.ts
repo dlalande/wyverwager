@@ -4,7 +4,7 @@ import { cellKey, computerSetup, DIRECTIONS, randomPlacements } from "./computer
 
 const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
 type Turn = { player: Player; move: Move };
-export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; fallenCells: Cell[] };
+export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; misses: Cell[] };
 type ScorchCasts = Record<Player, ScorchCast[]>;
 export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean; scorchCasts: ScorchCasts };
 
@@ -15,20 +15,13 @@ function createScorchCasts(): ScorchCasts {
 export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: number) {
   const event = state.lastEvent;
   if (event?.type !== "attack") return;
-  const kills = new Set(event.revealed.filter(({ impact }) => impact === "kill").map(({ cell }) => cellKey(cell)));
-  const fallenCells: Cell[] = [];
-  // The finishing cast burns the whole dragon's footprint, including earlier wounds.
-  if (kills.size) {
-    const blastCells = new Set(event.cells.map(cellKey));
-    const defender = event.player === "challenger" ? "rival" : "challenger";
-    for (const placement of Object.values(state.sides[defender].placements)) {
-      const cells = footprint(placement);
-      if (cells.some(cell => kills.has(cellKey(cell)))) {
-        fallenCells.push(...cells.filter(cell => !blastCells.has(cellKey(cell))));
-      }
-    }
+  // A later cast can cross previously revealed ground. Clip its art to the empty cells in its footprint.
+  const defender = event.player === "challenger" ? "rival" : "challenger";
+  const occupied = new Set(Object.values(state.sides[defender].placements).flatMap(footprint).map(cellKey));
+  const misses = event.cells.filter(cell => !occupied.has(cellKey(cell)));
+  if (misses.length) {
+    scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, misses });
   }
-  scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, fallenCells });
 }
 
 export function startSession(): Session {

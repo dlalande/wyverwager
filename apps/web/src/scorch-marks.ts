@@ -75,7 +75,7 @@ function iceShards(context: CanvasRenderingContext2D, columns: number, random: R
     for (let shard = 0; shard < count; shard++) {
       const x = column + (shard + .22 + random() * .56) / count;
       const y = .46 + random() * .32;
-      const height = .46 + random() * .38;
+      const height = Math.min(.46 + random() * .38, y + .04);
       const width = .25 + random() * .15;
       context.save();
       context.translate(x, y);
@@ -101,15 +101,13 @@ export function createScorchLayer(board: HTMLElement) {
   function paint() {
     if (!context || !atlas.naturalWidth) return;
     context.setTransform(CELL_PIXELS, 0, 0, CELL_PIXELS, 0, 0);
-    for (const { index, spell, cells, blasts, fallenCells } of history.slice(painted)) {
+    for (const { index, spell, cells, blasts, misses } of history.slice(painted)) {
       let variation = artSeed + index * 101;
       const random = () => visualNoise(variation++);
-      for (const cell of fallenCells) {
-        context.save();
-        context.translate(cell.column + .5, cell.row + .5);
-        charGround(context, 1.13, random);
-        context.restore();
-      }
+      context.save();
+      context.beginPath();
+      for (const { row, column } of misses) context.rect(column, row, 1, 1);
+      context.clip();
       for (const area of blasts ?? [cells]) {
         const top = Math.min(...area.map(cell => cell.row));
         const left = Math.min(...area.map(cell => cell.column));
@@ -137,6 +135,7 @@ export function createScorchLayer(board: HTMLElement) {
         }
         context.restore();
       }
+      context.restore();
     }
     painted = history.length;
     context.resetTransform();
