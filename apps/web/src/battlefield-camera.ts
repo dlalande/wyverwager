@@ -48,6 +48,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   scene.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
   const riverFade = "linear-gradient(101deg, transparent 4%, #000 31%)";
   const valleyFade = "linear-gradient(transparent, #000 29% 83%, #000c)";
+  const opponentMistLeft = mist.opponentLeft ?? mist.left;
   const opponentMistTop = mist.opponentTop ?? mist.top;
   const playerMist = shadows.own.querySelector<HTMLElement>(".valley-mist")!;
   const opponentMist = shadows.rival.querySelector<HTMLElement>(".valley-mist")!;
@@ -58,12 +59,12 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   playerMist.style.left = px(artWidth - mist.left - mist.width);
   playerMist.style.top = px(mist.top);
   playerMist.style.maskImage = [riverFade, valleyFade].join(", ");
-  opponentMist.style.left = px(mist.left);
+  opponentMist.style.left = px(opponentMistLeft);
   opponentMist.style.top = px(opponentMistTop);
   const opponentMasks = [
     valleyFade,
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
-      `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - opponentMistTop}px, #0003, #000 100%)`),
+      `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - opponentMistLeft}px ${y - opponentMistTop}px, #0003, #000 100%)`),
   ];
   if (mist.densePatch) {
     const { x, y, radiusX, radiusY } = mist.densePatch;
@@ -77,7 +78,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     for (const { x, y, width, frame } of mist.treetops.crowns) {
       const crown = document.createElement("span");
       crown.className = "mist-treetop";
-      crown.style.left = px(x - mist.left);
+      crown.style.left = px(x - opponentMistLeft);
       crown.style.top = px(y - opponentMistTop);
       crown.style.width = px(width);
       crown.style.backgroundPosition = frame;
