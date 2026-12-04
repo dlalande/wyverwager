@@ -3,6 +3,11 @@ import type { AttackSpell, Cell, Duel, Move, Placement, Player } from "@wyverwag
 import { cellKey, computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
 
 const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
+const OPPONENT_NAMES = [
+  "Aelric Thorn", "Maelis Ashwind", "Thessara Voss", "Orwyn Hollowmere",
+  "Ilyra Moonveil", "Brennan Frostmere", "Serath Emberfall", "Veyra Duskmantle",
+  "Rovan Blackbriar", "Calistra Wren", "Theron Mistwood", "Ysara Flint",
+];
 type Turn = { player: Player; move: Move };
 export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; misses: Cell[] };
 type ScorchCasts = Record<Player, ScorchCast[]>;
@@ -13,7 +18,12 @@ export type Session = {
   placementStarted: boolean;
   scorchCasts: ScorchCasts;
   viewOptions: ViewOptions;
+  opponentName: string;
 };
+
+function chooseOpponentName() {
+  return OPPONENT_NAMES[Math.floor(Math.random() * OPPONENT_NAMES.length)];
+}
 
 function createScorchCasts(): ScorchCasts {
   return { challenger: [], rival: [] };
@@ -43,6 +53,7 @@ export function startSession(): Session {
   return {
     state, turns, placementStarted: false, scorchCasts: createScorchCasts(),
     viewOptions: { territoryRevealed: false, zoomEnabled: false },
+    opponentName: chooseOpponentName(),
   };
 }
 
@@ -67,7 +78,7 @@ export function saveSession(session: Session): boolean {
   try {
     localStorage.setItem(SAVE_KEY_PREFIX + version, JSON.stringify({
       version, turns: session.turns, placementStarted: session.placementStarted,
-      viewOptions: session.viewOptions,
+      viewOptions: session.viewOptions, opponentName: session.opponentName,
     }));
     return true;
   } catch {
@@ -122,7 +133,7 @@ function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"]) {
   return { state, scorchCasts };
 }
 
-function upgradePlacement({ state, placementStarted, viewOptions }: Session): Session {
+function upgradePlacement({ state, placementStarted, viewOptions, opponentName }: Session): Session {
   const turns = (["rival", "challenger"] as const).flatMap(player => {
     const existing = state.sides[player].placements;
     const keep: Placement[] = [];
@@ -142,7 +153,7 @@ function upgradePlacement({ state, placementStarted, viewOptions }: Session): Se
     if (player === "rival") moves.push({ player, move: { type: "ready" } });
     return moves;
   });
-  return { ...replay(turns, RULES_VERSION), turns, placementStarted, viewOptions };
+  return { ...replay(turns, RULES_VERSION), turns, placementStarted, viewOptions, opponentName };
 }
 
 export function loadSession(): Session | null {
@@ -168,7 +179,9 @@ export function loadSession(): Session | null {
       territoryRevealed: savedView?.territoryRevealed === true,
       zoomEnabled: savedView?.zoomEnabled === true,
     };
-    const session = { state, turns, placementStarted, scorchCasts, viewOptions };
+    const opponentName = typeof data.opponentName === "string" && OPPONENT_NAMES.includes(data.opponentName)
+      ? data.opponentName : chooseOpponentName();
+    const session = { state, turns, placementStarted, scorchCasts, viewOptions, opponentName };
     if (state.rulesVersion !== RULES_VERSION && state.phase === "placement") return upgradePlacement(session);
     return placementStarted ? startPlacementSession(session) : session;
   } catch {

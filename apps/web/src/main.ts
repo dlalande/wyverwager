@@ -573,6 +573,7 @@ function render() {
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.ownLosses);
   element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
+  element("rival-name").textContent = session.opponentName;
   element("rival-count").textContent = String(DRAGON_ROSTER.length - view.rivalLosses);
 
   rotate.hidden = !placement;

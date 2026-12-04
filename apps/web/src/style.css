@@ -165,49 +165,61 @@ p, h1, h2, h3 { margin: 0; }
 #player-dueler {
   --hud-icon-size: 27px;
   --hud-row-gap: 7px;
-  align-items: flex-start;
+  --hud-frame-width: 320px;
+  --hud-frame-height: 151px;
+  --portrait-column: 148px;
+  display: grid;
+  width: var(--hud-frame-width);
+  grid-template-columns: var(--portrait-column) auto;
+  grid-template-rows: var(--hud-frame-height) auto;
+  align-items: start;
   gap: 0;
 }
 .dueler-medallion {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 156px;
-  aspect-ratio: 1;
+  grid-area: 1 / 1;
 }
 .dueler-medallion .dueler-avatar {
   position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
+  left: 10px;
+  top: 12px;
+  width: 128px;
+  height: 128px;
   border: 0;
   box-shadow: none;
 }
-.dueler-medallion::after {
+#player-dueler::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url("./assets/player-bronze-frame.webp") center / contain no-repeat;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--hud-frame-height);
+  background: url("./assets/player-joined-hud.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 3px #100803ab);
   pointer-events: none;
 }
-.dueler--active .dueler-medallion::after {
+#player-dueler.dueler--active::after {
   filter: drop-shadow(0 0 7px #fbc17e8a) drop-shadow(0 3px 3px #100803ab);
 }
 #player-dueler .dueler-stats {
-  min-width: 164px;
-  margin: 3px 0 0 -11px;
-  padding: 5px 6px 5px 10px;
-  border: 10px solid transparent;
-  border-image: url("./assets/player-stat-cartouche.webp") 42 39 44 64 fill / 15px 13px 14px 20px stretch;
-  filter: drop-shadow(0 3px 4px #1008039e);
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 2;
+  width: 129px;
+  margin-top: 18px;
 }
 .dueler-name { color: #ffdc9a; font: 700 19px/1 var(--display-font); margin-bottom: 3px; }
 #player-dueler .dueler-name {
-  margin-bottom: 3px;
-  padding: 0 2px 4px;
-  background: linear-gradient(90deg, #d3a45abf, #a6753859 62%, transparent) bottom / 100% 1px no-repeat;
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  padding: 3px 0 4px;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff0cb;
+  text-shadow: 0 2px 1px #150c07, 0 2px 5px #150c07, 0 0 9px #100602;
+  background: radial-gradient(ellipse, #150c07af 5%, #150c074a 53%, transparent 73%);
 }
-.dueler--rival .dueler-name { color: #f4c9b1; }
+.dueler--rival .dueler-name { color: #f4c9b1; white-space: nowrap; }
 .dueler-meters { display: grid; gap: 1px; white-space: nowrap; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
