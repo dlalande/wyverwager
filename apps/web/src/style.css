@@ -728,8 +728,10 @@ p, h1, h2, h3 { margin: 0; }
 .spell:hover:enabled::before, .spell:focus-visible::before {
   filter: brightness(1.08) drop-shadow(0 0 6px #ffdc7e9e);
 }
-.spell[aria-pressed="true"]::before {
-  filter: brightness(1.11) drop-shadow(0 0 2px #fff1ae) drop-shadow(0 0 9px #ffaf4b);
+.spell:enabled[aria-pressed="true"]::before {
+  filter: brightness(1.2) saturate(1.14)
+    drop-shadow(0 0 1px #fff3b0) drop-shadow(0 0 2px #ffe28b)
+    drop-shadow(0 0 7px #ffcb63) drop-shadow(0 0 14px #ff912dc4);
 }
 .spell:disabled { pointer-events: none; }
 .spell:disabled::before { filter: brightness(.84) saturate(.62) drop-shadow(0 3px 4px #150c06af); }
