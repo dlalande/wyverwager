@@ -21,6 +21,8 @@ const FOCUS_INSET_X = 0.20;
 const FOCUS_TOP = 0.22;
 const FOCUS_BOTTOM = 0.87;
 const sides = ["own", "rival"] as const;
+const revealCorners = [[0, 0, -1, -1], [0, 1, -1, 1], [1, 1, 1, 1], [1, 0, 1, -1]] as const;
+const revealCellKey = ({ row, column }: Cell) => row + ":" + column;
 const px = (value: number) => value + "px";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -212,7 +214,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       shadows.own.hidden = !visible;
     },
     revealCells(side: typeof sides[number], cells: Cell[]) {
-      const key = cells.map(({ row, column }) => row * BOARD_SIZE + column).join(",");
+      const ids = cells.map(revealCellKey);
+      const key = ids.join(",");
       if (!mask || key === revealedKeys[side]) return;
       revealedKeys[side] = key;
       const shadow = shadows[side];
@@ -241,12 +244,23 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       }
       mask.shadowColor = "#000";
       mask.shadowBlur = 9;
+      const revealed = new Set(ids);
       mask.beginPath();
       for (const { row, column } of cells) {
-        const points = [groundPoint(side, row, column), groundPoint(side, row, column + 1),
-          groundPoint(side, row + 1, column + 1), groundPoint(side, row + 1, column)];
-        mask.moveTo(points[0].x, points[0].y);
-        for (const point of points.slice(1)) mask.lineTo(point.x, point.y);
+        const seed = ((side === "own" ? 0 : BOARD_SIZE) + row) * BOARD_SIZE + column;
+        for (const [index, [dy, dx, neighborY, neighborX]] of revealCorners.entries()) {
+          const corner = groundPoint(side, row + dy, column + dx);
+          // Shared edges meet cleanly even when the outside corners are rounded.
+          const joined = revealed.has(revealCellKey({ row: row + neighborY, column })) ||
+            revealed.has(revealCellKey({ row, column: column + neighborX }));
+          const radius = joined ? 0 : .12 + visualNoise(seed * 4 + index) * .24;
+          const onVertical = groundPoint(side, row + dy - radius * neighborY, column + dx);
+          const onHorizontal = groundPoint(side, row + dy, column + dx - radius * neighborX);
+          const [start, end] = index % 2 ? [onHorizontal, onVertical] : [onVertical, onHorizontal];
+          if (index === 0) mask.moveTo(start.x, start.y);
+          else mask.lineTo(start.x, start.y);
+          mask.quadraticCurveTo(corner.x, corner.y, end.x, end.y);
+        }
         mask.closePath();
       }
       mask.fill();
