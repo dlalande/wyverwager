@@ -246,8 +246,9 @@ function battleArtSeed() {
   }, 2166136261);
 }
 
-function lightningCells(casts: readonly ScorchCast[]) {
-  return casts.filter(({ spell }) => spell === "firebolt").flatMap(({ cells }) => cells);
+function lightningStrikes(casts: readonly ScorchCast[]) {
+  return casts.filter(({ spell }) => spell === "firebolt")
+    .flatMap(({ cells, index }) => cells.map(cell => ({ cell, cast: index })));
 }
 
 function positionRotateButton() {
@@ -376,8 +377,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
   battlefieldCamera.revealCells("own", view.incoming.map(({ cell }) => cell));
   battlefieldCamera.revealCells("rival", view.outgoing.map(({ cell }) => cell));
-  battlefieldCamera.placeLightning("own", lightningCells(session.scorchCasts.rival));
-  battlefieldCamera.placeLightning("rival", lightningCells(session.scorchCasts.challenger));
+  battlefieldCamera.placeLightning("own", lightningStrikes(session.scorchCasts.rival), seed);
+  battlefieldCamera.placeLightning("rival", lightningStrikes(session.scorchCasts.challenger), seed ^ 0x3729);
   paintOwnScorches(session.scorchCasts.rival, seed);
   paintRivalScorches(session.scorchCasts.challenger, seed ^ 0x3729);
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);

@@ -1,11 +1,18 @@
 import { BOARD_SIZE } from "@wyverwager/game-core";
 import type { Cell } from "@wyverwager/game-core";
 import type { BattlefieldLocation } from "./battlefields.js";
+import { visualNoise } from "./visual-noise.js";
 
 type CameraView = "both" | "own" | "rival";
 
 const FAR_EDGE_WIDTH = 0.8;
 const NEAR_EDGE_WIDTH = 0.93;
+const LIGHTNING_MARKS = [
+  { artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96, tilt: 0 },
+  { artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48, tilt: 0 },
+  // The longer tilted sprite rises half as high as the upright amber one.
+  { artwork: new URL("./assets/lightning-glass-oxblood.webp", import.meta.url), height: .56, tilt: 30 },
+];
 
 // The curved lens leaves less room across the top than across the middle.
 // Keep the whole focused field inside this rectangle, including all four corners.
@@ -88,7 +95,6 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
   const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
   const lightningLayers = { own: document.createElement("div"), rival: document.createElement("div") };
-  const lightningSprite = new URL("./assets/lightning-glass.webp", import.meta.url).href;
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
     const { left, top, width, height, farEdgeLean } = fields[side];
@@ -172,17 +178,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   new ResizeObserver(frame).observe(orb);
 
   return {
-    placeLightning(side: typeof sides[number], cells: readonly Cell[]) {
+    placeLightning(side: typeof sides[number], strikes: readonly { cell: Cell; cast: number }[], seed: number) {
       const field = fields[side];
-      lightningLayers[side].replaceChildren(...cells.map(({ row, column }) => {
+      lightningLayers[side].replaceChildren(...strikes.map(({ cell: { row, column }, cast }) => {
+        const variant = Math.floor(visualNoise(seed + cast * 101) * LIGHTNING_MARKS.length);
+        const { artwork, height, tilt } = LIGHTNING_MARKS[variant];
         const base = groundPoint(side, row + .5, column + .5);
         const cellDepth = groundPoint(side, row + 1, column + .5).y - groundPoint(side, row, column + .5).y;
         const sprite = document.createElement("img");
-        sprite.src = lightningSprite;
+        sprite.src = artwork.href;
         sprite.alt = "";
         sprite.style.left = px(base.x - field.left);
         sprite.style.top = px(base.y - field.top);
-        sprite.style.height = px(cellDepth * .96);
+        sprite.style.height = px(cellDepth * height);
+        if (tilt) sprite.style.rotate = tilt + "deg";
         return sprite;
       }));
     },
