@@ -101,7 +101,7 @@ function setMessage(message: string) {
     written += line.width;
     return [start, frame(x(line.right) + 5)];
   });
-  statusMessage.animate(keyframes, { duration: Math.min(1450, Math.max(450, message.length * 17)) });
+  statusMessage.animate(keyframes, { duration: Math.min(2900, Math.max(900, message.length * 34)) });
 }
 
 function describe(event: BattleEvent | null) {
