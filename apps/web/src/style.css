@@ -653,31 +653,51 @@ p, h1, h2, h3 { margin: 0; }
     var(--lever-wood) 34% 54% / auto 53px no-repeat;
   box-shadow: inset 0 0 0 1px #29190e85, 0 1px 3px #100803;
 }
-.lever::before, .lever::after {
+.lever::before {
   content: "";
   position: absolute;
-  inset-inline: 2px;
-  border-radius: 2px;
-}
-.lever::before {
-  inset-block: 2px;
-  inset-inline: 4px;
-  background: #24160c;
-  box-shadow: inset 0 1px 2px #100803;
-}
-.lever::after {
   top: 50%;
-  height: 7px;
-  transform-origin: top center;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #1a0d07;
+  box-shadow: inset 1px 2px 2px #080402, 0 0 0 1px #694222, 0 1px #d5a069;
+}
+.lever-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 4px;
+  translate: -1px -50%;
+  transform-origin: 1px center;
+  transform: rotate(43deg);
+  border-radius: 2px;
   background:
-    linear-gradient(110deg, #f8c37b2e, #ffd79c67 42%, #2d140a4f),
+    linear-gradient(90deg, #25130bd9, transparent 51%),
+    linear-gradient(180deg, #f8c37b7a, #ffd79c38 42%, #2d140ac9),
     var(--lever-wood) 49% 48% / auto 32px no-repeat;
-  border: 1px solid #9c663d;
-  box-shadow: 0 1px #f0b87763, 0 2px 2px #110803;
+  box-shadow: 0 1px 2px #110803;
   transition: transform 140ms ease;
 }
-.lever-switch[aria-checked="true"] .lever::after {
-  transform: scaleY(-1);
+.lever-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  translate: 0 -50%;
+  border-radius: 45%;
+  background:
+    radial-gradient(ellipse at 35% 28%, #ffe0a788, transparent 67%),
+    var(--lever-wood) 48% 54% / auto 22px no-repeat;
+  box-shadow: inset -1px -1px #4a2818, 0 1px 2px #110803;
+}
+.lever-switch[aria-checked="true"] .lever-handle {
+  transform: rotate(-43deg);
 }
 .mana-status {
   display: inline-flex;
@@ -825,7 +845,7 @@ p, h1, h2, h3 { margin: 0; }
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .territory-shadow,
   .orb.camera-motion .territory,
-  .lever::after { transition: none; }
+  .lever-handle { transition: none; }
   .mist-drift { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }
