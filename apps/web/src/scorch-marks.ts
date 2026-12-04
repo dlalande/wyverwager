@@ -62,6 +62,37 @@ function charGround(context: CanvasRenderingContext2D, size: number, random: Ran
   context.restore();
 }
 
+function lightningScar(context: CanvasRenderingContext2D) {
+  context.translate(.5, .5);
+  context.rotate(Math.PI / 4);
+  stamp(context, "crack", -.57, -.44, 1.14, .88);
+
+  const forks = [
+    [[0, -.02], [-.055, -.145], [-.16, -.185], [-.195, -.26], [-.27, -.31]],
+    [[.18, -.16], [.225, -.022], [.313, .008], [.354, .085], [.43, .123]],
+  ];
+  context.lineCap = "round";
+  for (const fork of forks) {
+    for (let i = 1; i < fork.length; i++) {
+      const [startX, startY] = fork[i - 1];
+      const [endX, endY] = fork[i];
+      const width = .053 - i * .009;
+      context.beginPath();
+      context.moveTo(startX - .009, startY);
+      context.lineTo(endX - .009, endY);
+      context.lineWidth = width * 1.28;
+      context.strokeStyle = "#9976508c";
+      context.stroke();
+      context.beginPath();
+      context.moveTo(startX, startY);
+      context.lineTo(endX, endY);
+      context.lineWidth = width;
+      context.strokeStyle = "#25170de3";
+      context.stroke();
+    }
+  }
+}
+
 function iceShards(context: CanvasRenderingContext2D, columns: number, random: Random) {
   for (let column = 0; column < columns; column++) {
     const count = 3 + Math.floor(random() * 3);
@@ -110,9 +141,7 @@ export function createScorchLayer(board: HTMLElement) {
         context.translate(left, top);
         switch (spell) {
           case "firebolt":
-            context.translate(.5, .5);
-            context.rotate(random() * Math.PI * 2);
-            stamp(context, "crack", -.57, -.44, 1.14, .88);
+            lightningScar(context);
             break;
           case "explode":
           case "dragonFury":
