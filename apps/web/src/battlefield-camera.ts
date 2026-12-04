@@ -123,7 +123,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   revealMask.width = artWidth;
   revealMask.height = artHeight;
   const mask = revealMask.getContext("2d");
-  const revealedKeys = { own: "", rival: "" };
+  const revealedKeys: Partial<Record<typeof sides[number], string>> = {};
 
   let current: CameraView | undefined;
 
@@ -188,7 +188,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       if (!mask || key === revealedKeys[side]) return;
       revealedKeys[side] = key;
       const shadow = shadows[side];
-      if (!cells.length) {
+      if (!cells.length && !mist.riverPath?.length) {
         shadow.style.maskImage = "";
         return;
       }
@@ -196,6 +196,21 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       mask.shadowBlur = 0;
       mask.fillRect(0, 0, artWidth, artHeight);
       mask.globalCompositeOperation = "destination-out";
+      if (mist.riverPath?.length) {
+        mask.save();
+        mask.lineJoin = "round";
+        mask.lineCap = "round";
+        mask.lineWidth = 44;
+        mask.strokeStyle = "#0008";
+        mask.shadowColor = "#000";
+        mask.shadowBlur = 26;
+        mask.beginPath();
+        const [start, ...bends] = mist.riverPath;
+        mask.moveTo(...start);
+        for (const bend of bends) mask.lineTo(...bend);
+        mask.stroke();
+        mask.restore();
+      }
       mask.shadowColor = "#000";
       mask.shadowBlur = 9;
       mask.beginPath();

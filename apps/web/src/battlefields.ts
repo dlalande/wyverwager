@@ -29,6 +29,7 @@ export type BattlefieldLocation = {
     height: number;
     canopies: MistRegion[];
     densePatch?: MistRegion;
+    riverPath?: [x: number, y: number][];
     treetops?: { atlas: URL; crowns: Treetop[] };
   };
 };
@@ -61,6 +62,11 @@ export const verdantValley: BattlefieldLocation = {
     width: 832,
     height: 784,
     densePatch: { x: 903, y: 524, radiusX: 120, radiusY: 113 },
+    riverPath: [
+      [838, 350], [832, 390], [764, 420], [744, 450], [780, 505],
+      [744, 533], [650, 581], [620, 612], [648, 636], [730, 676],
+      [772, 728], [740, 776], [674, 827], [632, 898], [718, 955], [870, 1040],
+    ],
     canopies: [
       { x: 1305, y: 302, radiusX: 49, radiusY: 48 },
       { x: 1420, y: 365, radiusX: 86, radiusY: 64 },
