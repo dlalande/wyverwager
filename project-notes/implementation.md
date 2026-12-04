@@ -1,0 +1,27 @@
+# Implementation and playtest notes
+
+## Architecture
+
+TypeScript was chosen for the fast browser feedback loop. Revisit porting when there is a concrete native target. The current stack uses plain TypeScript, DOM, CSS, Canvas, and WebP. The build uses Node's TypeScript stripping and requires no package install. Start with [the project run commands](../README.md).
+
+| Location | Responsibility |
+| --- | --- |
+| [Game core](../packages/game-core/src/index.ts) | Board geometry, placement, spells, mana, immutable move resolution, battle events, and player views |
+| [Web entry point](../apps/web/src/main.ts) | Duel flow, placement interactions, spell targeting, and HUD |
+| [Session](../apps/web/src/session.ts) | Browser-local save, version-aware move replay, saved view options, and reconstructed scorch history |
+| [Computer player](../apps/web/src/computer.ts) | Random setup, dragon placement helpers, and opponent decisions |
+| [Battlefields](../apps/web/src/battlefields.ts) and [camera](../apps/web/src/battlefield-camera.ts) | Location art, ground projection, camera framing, fog masks, anchored props, and upright spell remnant placement |
+| [Scorch marks](../apps/web/src/scorch-marks.ts) and [dragon wounds](../apps/web/src/dragon-wounds.ts) | Renderer for missed ground and localized dragon damage |
+| [Build script](../scripts/web.mjs) and [service worker](../apps/web/sw.js) | Versioned static and offline build |
+
+The save stores the ordered moves, rules version, placement flag, and view options. Replay rebuilds rules state and visual history. Keep seeds deterministic for effects that must look the same upon refresh. New save fields should default safely for existing saves. Legacy saves can have flexible three-cell footprints, so retain the supported legacy sprites and replay behavior when changing assets or placement.
+
+Offline single-player is a project requirement. Optional cross-device saves and authoritative online multiplayer are future directions. Keep game rules independent of browser APIs and transport. A future server should apply the same rules and send player-specific views that protect hidden opponent placements. The current local renderer has access to both sides to build art, so it is a local implementation rather than an online trust boundary. Multiplayer waiting rooms, reconnect behavior, server stack, and persistence choices remain open.
+
+## Layout and visual verification
+
+- The gameplay and HUD share a fixed 1200 × 900 logical stage. Wider aspect ratios reveal more of the keep backdrop. Keep the table, orb, and HUD aligned as a unit. Check 4:3 and 16:9 in landscape. Phones and tablets can require landscape. A 4K display scales the logical scene, and Apple TV is a possible future target.
+- Verdant Valley uses a 1536 × 1024 logical landscape frame with a 3072 × 2048 runtime image. Terrain, grids, effects, tree props, and fog use the same camera. Ground overlays use the board projection, while upright Lightning Bolt sprites anchor at projected cell centers.
+- For camera or board changes, check all 196 cells per grid at focused zoom. Check that selecting a spell preserves the crystal rim, target-cell reachability, focus without page scrolling, and the status plate. Check the opponent waits for the camera to settle.
+- For rendering changes, inspect a mixed cast with misses, wounds, and a kill on both sides. Check overlapping area footprints, fog cutouts, art at default and focused scale, and reload of an older duel. Verify the reduced motion path if changing animation.
+- Build before calling an iteration complete. Use the existing local preview when possible and avoid overwriting David's active test save.

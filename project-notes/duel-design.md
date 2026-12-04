@@ -1,0 +1,47 @@
+# Duel and presentation decisions
+
+## Core duel
+
+Two wizards use crystal balls and spell scrolls to duel remotely. Hidden placement and area spells make the duel about reading the board and managing mana. Use **opponent**, **your opponent**, **dragon**, **wounded**, and **killed** in the UI. A collective term for the dragons is still open. Use plain dragon terminology where a group name adds little. The code can retain internal identifiers such as `rival` and `firebolt`.
+
+Each side has a 14 × 14 grid and five dragons. A dragon is killed when every cell in its footprint has been hit. The challenger casts first and starts with 10 mana. In the current local duel the opponent starts at 0 and gains 10 after the challenger's first action, so it has 10 for its first turn. Each side gains 10 mana after the other wizard acts, including when that wizard meditates. Meditate costs 0, passes the turn, and grants no immediate mana to its caster. The UI presents the player's mana and both remaining-dragon counts.
+
+| Dragon | Cells | Footprint |
+| --- | --- | --- |
+| Thornwing | 2 | Straight |
+| Embercrest | 3 | Bent |
+| Frostscale | 3 | Straight |
+| Elderwyrm | 4 | 2 × 2 square |
+| Duskfang | 5 | U shape |
+
+The roster has fixed shapes. The placement controls allow movement and rotation in 90° steps. The default artwork orientation should look toward the opponent. The C# layouts supplied footprint references. The new game generates its own randomized placements.
+
+## Spells and battlefield feedback
+
+| Spell | Mana | Footprint and lasting mark on missed ground |
+| --- | ---: | --- |
+| Lightning Bolt | 5 | One unrevealed cell. A fine ground gouge with an upright fused-glass remnant selected from five variants. |
+| Fireball | 20 | One 2 × 2 blast. At the bottom or right edge it extends inward. One blackened center at the meeting point of the four squares, fading through brown into grass. |
+| Blood Storm | 35 | One full column. A continuous, narrow dark red-brown trench. |
+| Ice Strike | 35 | One full row. A dense volley of separate, thin ice javelins in the ground, with varied height, tilt, and spacing. |
+| Dragon Fury | 60 | Casts immediately when ready. Every surviving caster dragon contributes a random 2 × 2 Fireball-style blast. Overlapping cells take one hit. |
+| Meditate | 0 | Passes the turn. |
+
+Ground marks show only in missed cells, including within area spells. Dragon hits show localized physical wounds in the struck cell. A killed dragon reveals its whole fallen pose. Keep the battle damage readable as char, torn wings, and occasional dry bone detail. Spell geometry remains clear through the separate ground effects, wound art, fallen poses, and brief impact animation.
+
+## Placement, fog, and camera
+
+- The initial overview shows the full valley with equal-sized territories. **Start placement** is beside **New duel**. Starting placement zooms to the player's side with the whole grid accessible and all dragons randomized in position and rotation.
+- Hovering an unselected dragon highlights its full footprint. Clicking a dragon selects it, reveals a floating **Rotate** control below it, and previews its full shape when moving. Placed dragons show their artwork.
+- Beginning a duel returns to the overview. Both territories have full drifting charcoal-gray fog with sparse purple highlights. **Reveal territory** clears the player's mist and shows their dragons. Previously attacked cells reveal the terrain with feathered, unevenly rounded corners. Adjacent revealed cells join cleanly.
+- The opponent grid appears only while a targeted spell is armed. The river corridor stays clearer. Fog moves over a few anchored, varied treetops. Nearby terrain props can move to a free cell during placement when a dragon would overlap them.
+- **Zoom** off shows the whole battlefield. With Zoom on, the camera stays on the player's territory after the opponent acts. A targeted spell pans to the opponent. Deselecting it brings the camera back. Meditate keeps the view on the player's side. Dragon Fury waits for the pan to reach the opponent before casting.
+- With Zoom on, the camera holds on the opponent's grid for 1.5 seconds after the player's attack, then pans back. The opponent waits for the pan to finish. A battle pan lasts 1.4 seconds. Both toggle settings save with the duel and default to off for a new duel.
+
+## HUD and art direction
+
+- The current visual direction is **Verdant Enchantment**. Make it look like a wizard peers into a spherical, clear crystal seated in a bronze cradle in a stone keep. Keep reflections and lens flares tied to the room, preserve transparency near the glass rim, and keep the scene anchored to the table.
+- The corner avatars are free-floating. The active wizard gets a glow. The title uses a W-like rune. The brass plate on the wooden pedestal presents short gameplay messages in warm, glowing handwritten script.
+- The spell scrolls sit against the glass on the cradle lip. Their emblems line up across the row, and the spell names and centered runes stay clear of the lower parchment roll. Mana cost sits near the upper right, clear of the emblem. Detailed effects and costs belong in the delayed tooltip. Clicking a spell dismisses its tooltip until the pointer leaves and returns. The selected scroll keeps a bright gold outline when aiming.
+- The two stone dials sit under the player's mana, with their labels on the right. **Reveal territory** uses a crescent-and-stars disc that turns a quarter-turn. **Zoom** uses an angular carving that grows while staying upright. The stone matches the keep. Blue light marks the enabled states.
+- Use continuous, organic terrain sized so two square grids fit across mostly open ground. The projected grids tilt back equally and mirror their sideways lean. Aim for dragons that feel roughly 10–30 feet long against comparable vegetation, ruins, and paths.

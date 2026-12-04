@@ -1,0 +1,54 @@
+# Spell effect ImageGen prompts
+
+Spell art is applied to missed ground. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
+
+## Earlier randomized scorch decals
+
+Historical `ground-scorch.webp` from `d578850` and [ground-scorches.webp](../../apps/web/src/assets/ground-scorches.webp) from `7fdcec2`. The latter packed the earlier decal with nine new ones. The game now uses spell-specific marks.
+
+> Generate one isolated transparent RGBA terrain decal for Wyverwager. Top-down realistic fantasy battlefield game texture, ground-level scorch from one compact magical strike. The small irregular starburst is dark black-brown char, singed straw, granular ash and a few tiny rusty ember flecks scattered inside the dark center. Main opaque charcoal patch covers about two thirds of a square sprite, with uneven branching streaks and gritty broken edges fading naturally to full transparency. It should read instantly as burned earth at thumbnail size over mossy green grass. Flat on ground with no cast shadow, no raised chunks, no original soil or grass base, no opaque square tile, no glowing orb, no circle drawn with a brush, no big flames, no smoke, no text. Genuine clean transparent alpha outside the irregular burn, so the existing grass shows through around and between soot fragments. Square centered composition with generous transparent edges.
+
+> One game texture atlas of EXACTLY NINE distinctly different transparent RGBA ground scorch decals. Strict evenly spaced 3×3 grid of nine square slots, square overall canvas. Place each separate charcoal soot decal fully centered and contained inside the middle 78% of its slot with absolutely empty transparent gutters. Painterly realistic top-down burned earth and singed straw for a medieval fantasy battlefield. Every mark unique in size and shape. Row 1: compact ragged round char patch, long thin lightning gouge branching into forks, irregular crescent burn with scattered ash. Row 2: broad feathered burnt moss starburst, angled teardrop strike with small soot fragments, two clustered black char patches in one slot. Row 3: ring with patchy broken sides and dark center, narrow jagged three-prong mark, asymmetrical splattered oval burn with a few dark ember flecks. Charcoal brown black and gray, a few restrained rusty embers; dark enough to be legible over a green landscape at tiny scale. True transparent background over all empty regions including around each mark. No terrain base, square background, smoke, large flames, grid lines, lettering, labels, frames, cast shadows, or additional marks.
+
+## Spell-specific ground decals
+
+Current [spell-ground-decals.webp](../../apps/web/src/assets/spell-ground-decals.webp) from `b47fa3c`. Built-in ImageGen, generated as an alpha cutout without an input image. Packed as a 768 × 768 WebP with four 384 px frames. The renderer controls scale, variation, scorch transparency, and cell clipping.
+
+> Photorealistic game VFX texture atlas for a top-down / oblique fantasy terrain board. Square sheet, strictly 2x2 equal quadrants with generous transparent gutters, four separate alpha-isolated decals centred in their own quadrants. TOP LEFT: irregular circular scorched earth, true charcoal-black singed grass and loamy brown parched soil, finer ash particles and subtle streaks pointing outward from the centre, feathered broken-up transparent edge. TOP RIGHT: long very narrow VERTICAL continuous burnt-earth fissure with dark oxblood brown dirt and deep rust brown soil, tapered tips and eroded irregular edges, narrow wound in the ground, earthy, no lava or glow. BOTTOM LEFT: fine diagonal hairline crack scratched into compacted dirt, with sparse shorter branching fractures, tiny loose dirt and subtle sunlit earth lips, no glow, tightly limited crumbly terrain surrounding the crack. BOTTOM RIGHT: one isolated upright translucent thin blue-gray ice javelin sunk into a tiny bit of disturbed earth, extremely slender split crystalline shard, slight natural tilt, fine frosted texture and tiny grounded occlusion shadow; its base about 80% down the asset, substantial empty alpha on either side. Neutral diffuse daylight, realistic microscopic texture, earth-toned low saturation, strong material cues readable at small scale. Fade all terrain decals naturally to real transparency. No backdrop, colored plate, cast shadow outside each quadrant, text, border, graphic line art or cartoon styling.
+
+
+## Original upright Lightning Bolt glass
+
+Current [lightning-glass.webp](../../apps/web/src/assets/lightning-glass.webp) from `5000b5e`. Built-in ImageGen used David's attached beach image as a material and shape reference. The runtime sprite crops the alpha image to a 222 × 512 WebP. `b361dab` reduced the projected sprite size to just above the tallest Ice Strike shards.
+
+> Generate one photorealistic fantasy game sprite using the attached beach image only as a visual reference for the fused glass. A small upright lightning strike remnant made of translucent, rough, bubbled amber glass and vitrified earth. It rises from one central point and forks into three or four irregular tapering branches. Amber light trapped in the low roots, softly lit glass tips, granular volcanic-ash flecks on the glass, a very small dark scuffed soil base with naturally fading edges. Warm amber and smoky brown, neutral natural light, true transparent alpha around the subject. This will stand upright in a tiny oblique battlefield cell, so keep the silhouette and forks legible at thumbnail size. Center it vertically and horizontally with generous transparent padding. Remove the beach, ocean, sky and distant scenery completely. No electric bolt in midair, type, frame, outer glow or background.
+
+
+## Short brown Lightning Bolt glass
+
+Current [lightning-glass-brown.webp](../../apps/web/src/assets/lightning-glass-brown.webp) from `5123f8f`. Built-in ImageGen used the original upright amber sprite as a material and shape reference. Transparent WebP, about half the original mark's height when displayed.
+
+> Using the attached sprite as material and art-direction reference, create a distinct photoreal fantasy game sprite of fused earth after a lightning strike. Compact, low and branching, with roughly half the original formation's height in the imagined scene, a squat trunk and several short asymmetrical forks spreading out close to the ground. Make the translucent vitrified soil and smoky glass slightly browner than the amber reference, with earthy caramel-brown and dark umber inclusions and a restrained warm reflection at the root. One tiny soil base fading into transparent alpha. Center the formation. Fully transparent cutout with no environment, text or outer glow. Readable as a real material at tiny game scale.
+
+
+## Upright red Lightning Bolt glass
+
+Current [lightning-glass-red.webp](../../apps/web/src/assets/lightning-glass-red.webp) from `dcef2ed`. Built-in ImageGen referenced the original amber sprite. Two branches, upright, at 75% of the original displayed height. Replaced the leaning oxblood variant.
+
+> Create a photoreal transparent game sprite based on the attached original amber lightning-glass sprite. Preserve the upright main trunk, glass fused with soil, tiny grounded charcoal dirt foot, lighting direction and realistic bubbled translucent material. The new silhouette has exactly TWO branches emerging from the vertical trunk, one on each side at different heights, each ending in a single curved tip. The trunk continues up to one main tip and stands vertically from the soil, with a centered base. Make the remnant visually shorter and more compact than the reference, to be displayed at 75% of the original in game. Rich translucent garnet reds and muted ruby highlights should dominate, including the small internal glow near the root. Center the full sprite on an actual transparent background. Tiny dirt base feathers into alpha. No cast scenery, letters, halo, extra forks or glowing aura.
+
+
+## Blue-center and purple-root Lightning Bolt glass
+
+Current [lightning-glass-blue-root.webp](../../apps/web/src/assets/lightning-glass-blue-root.webp) and [lightning-glass-purple-root.webp](../../apps/web/src/assets/lightning-glass-purple-root.webp) from `3bff522`. Built-in ImageGen edited the short brown and tall amber production sprites, respectively. Both were exported as transparent WebPs. They bring the set to five equally eligible marks with a deterministic choice for each cast.
+
+> Edit the supplied compact brown lightning-glass game sprite into a distinct close variant. Keep the same short, broad branching silhouette, irregular vitrified-glass texture, centered tiny soil foot and low altitude above ground. Remove the short upper-right side branch immediately below the highest tip, leaving the other major branches and their shapes intact. Make the glass and fused earth a deeper espresso brown and change the small amber glow in its center into a small clear sapphire-blue internal glow that bleeds a little into the adjacent glass. Preserve the transparent background, feathered ground edge and photoreal natural material. Keep the blue light localized inside the glass.
+
+> Edit the supplied tall upright amber lightning-glass game sprite into a charcoal variant. Keep the height, forked upright silhouette, branch layout, glass texture, centered soil foot and full transparency. Make the fused glass smoky charcoal and dark graphite, with cool realistic specular highlights so its forks remain legible. Change the amber glow at the root to a localized violet-purple glow inside the root, subtly reflecting on the immediate base. The upper forks stay charcoal. Preserve the natural frayed transparent alpha around the dirt foot and use photoreal vitrified earth. Transparent sprite with no scenery or halo.
+
+
+## Retired leaning oxblood Lightning Bolt glass
+
+Historical `lightning-glass-oxblood.webp` from `5123f8f`. Built-in ImageGen referenced the upright amber glass. The renderer tilted the sprite 30° away from vertical. Replaced by the upright red sprite in `dcef2ed`.
+
+> Using the attached sprite as material and art-direction reference, create a distinct compact fulgurite game sprite with translucent dark rust and muted oxblood-red glass, subtle reddish light inside, and a rough vitrified earth texture. Aim for a short single tapering trunk with one small pointed fork, irregular and believable. Keep the central trunk essentially upright within the illustration so the game can rotate it 30 degrees at its rooted base, giving a 60 degree angle to the ground. The in-game formation will be half the height of the reference. Include a tiny charcoal dirt foot with feathered alpha, centered below the trunk. Photoreal materials, actual transparent background, no text or outer glow.

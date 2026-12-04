@@ -2,6 +2,8 @@
 
 A browser-first wizard duel. Place your dragons, cast spells into enemy fog, and use Meditate to pass your turn for free. Mana replenishes after the rival acts. The first playable version pits you against a local computer opponent.
 
+[Project notes](project-notes/README.md) preserve design decisions, implementation context, artwork prompts, and worldbuilding. Track actionable work in [GitHub Issues](https://github.com/dlalande/wyverwager/issues).
+
 ## Run locally
 
 Use Node.js 24 or newer. The build requires no dependency installation.
