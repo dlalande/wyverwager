@@ -31,6 +31,7 @@ const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
 const reset = element<HTMLButtonElement>("reset");
+const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -70,8 +71,37 @@ function dragonName(id: DragonId) {
 }
 
 function setMessage(message: string) {
-  const display = element("message");
-  if (display.textContent !== message) display.textContent = message;
+  if (statusMessage.textContent === message) return;
+  for (const animation of statusMessage.getAnimations()) animation.cancel();
+  statusMessage.textContent = message;
+  if (reducedMotion.matches) return;
+
+  const range = document.createRange();
+  range.selectNodeContents(statusMessage);
+  const lines = Array.from(range.getClientRects());
+  const bounds = statusMessage.getBoundingClientRect();
+  if (!lines.length || !bounds.width || !bounds.height) return;
+
+  // Follow the actual wrapped lines without reflowing or re-announcing the text as it is written.
+  const x = (position: number) => 100 * (position - bounds.left) / bounds.width;
+  const y = (position: number) => 100 * (position - bounds.top) / bounds.height;
+  const splits = [-25, ...lines.slice(1).map((line, index) => y((lines[index].bottom + line.top) / 2)), 125];
+  const totalWidth = lines.reduce((width, line) => width + line.width, 0);
+  if (!totalWidth) return;
+
+  let written = 0;
+  const keyframes = lines.flatMap((line, index) => {
+    const top = splits[index];
+    const bottom = splits[index + 1];
+    const frame = (edge: number) => ({
+      offset: written / totalWidth,
+      clipPath: `polygon(-8% -25%, 108% -25%, 108% ${top}%, ${edge}% ${top}%, ${edge}% ${bottom}%, -8% ${bottom}%)`,
+    });
+    const start = frame(x(line.left) - 5);
+    written += line.width;
+    return [start, frame(x(line.right) + 5)];
+  });
+  statusMessage.animate(keyframes, { duration: Math.min(1450, Math.max(450, message.length * 17)) });
 }
 
 function describe(event: BattleEvent | null) {

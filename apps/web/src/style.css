@@ -578,7 +578,7 @@ p, h1, h2, h3 { margin: 0; }
   background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
     linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
   box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
-  font: 400 1.05rem/1.04 "Apple Chancery", "Segoe Print", "Bradley Hand", "URW Chancery L", cursive;
+  font: 400 .9rem/1.12 "Apple Chancery", "Segoe Print", "Bradley Hand", "URW Chancery L", cursive;
   text-align: center;
   text-shadow: 0 1px #fffce8, 0 0 2px #fff9da, 0 0 5px #ffedab, 0 0 9px #ffba4de0;
 }
@@ -918,6 +918,7 @@ p, h1, h2, h3 { margin: 0; }
   .orientation-notice p { color: var(--muted); font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .battle-note p { clip-path: none !important; }
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .territory-shadow,
   .orb.camera-motion .territory,
