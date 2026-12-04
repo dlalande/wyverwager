@@ -87,6 +87,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   }
 
   const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
+  const lightningLayers = { own: document.createElement("div"), rival: document.createElement("div") };
+  const lightningSprite = new URL("./assets/lightning-glass.webp", import.meta.url).href;
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
     const { left, top, width, height, farEdgeLean } = fields[side];
@@ -96,6 +98,9 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     territory.style.top = px(top);
     territory.style.width = px(width);
     territory.style.height = px(height);
+    lightningLayers[side].className = "lightning-art-layer";
+    lightningLayers[side].setAttribute("aria-hidden", "true");
+    territory.append(lightningLayers[side]);
   }
 
   function groundPoint(side: typeof sides[number], row: number, column: number) {
@@ -167,6 +172,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   new ResizeObserver(frame).observe(orb);
 
   return {
+    placeLightning(side: typeof sides[number], cells: readonly Cell[]) {
+      const field = fields[side];
+      lightningLayers[side].replaceChildren(...cells.map(({ row, column }) => {
+        const base = groundPoint(side, row + .5, column + .5);
+        const cellWidth = groundPoint(side, row + .5, column + 1).x - groundPoint(side, row + .5, column).x;
+        const sprite = document.createElement("img");
+        sprite.src = lightningSprite;
+        sprite.alt = "";
+        sprite.style.left = px(base.x - field.left);
+        sprite.style.top = px(base.y - field.top);
+        sprite.style.height = px(cellWidth * 1.35);
+        return sprite;
+      }));
+    },
     placeTrees(occupied: Record<typeof sides[number], Cell[]>) {
       const cellId = ({ row, column }: Cell) => row * BOARD_SIZE + column;
       const blocked = { own: new Set(occupied.own.map(cellId)), rival: new Set(occupied.rival.map(cellId)) };

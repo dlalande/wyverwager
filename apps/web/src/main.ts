@@ -7,6 +7,7 @@ import type {
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, recordScorchCast, saveSession, startPlacementSession, startSession } from "./session.js";
+import type { ScorchCast } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
@@ -245,6 +246,10 @@ function battleArtSeed() {
   }, 2166136261);
 }
 
+function lightningCells(casts: readonly ScorchCast[]) {
+  return casts.filter(({ spell }) => spell === "firebolt").flatMap(({ cells }) => cells);
+}
+
 function positionRotateButton() {
   const placement = selectedPlacement();
   if (rotate.hidden || !placement) return;
@@ -371,6 +376,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
   battlefieldCamera.revealCells("own", view.incoming.map(({ cell }) => cell));
   battlefieldCamera.revealCells("rival", view.outgoing.map(({ cell }) => cell));
+  battlefieldCamera.placeLightning("own", lightningCells(session.scorchCasts.rival));
+  battlefieldCamera.placeLightning("rival", lightningCells(session.scorchCasts.challenger));
   paintOwnScorches(session.scorchCasts.rival, seed);
   paintRivalScorches(session.scorchCasts.challenger, seed ^ 0x3729);
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);

@@ -423,6 +423,16 @@ p, h1, h2, h3 { margin: 0; }
   height: 100%;
   pointer-events: none;
 }
+.lightning-art-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lightning-art-layer img {
+  position: absolute;
+  translate: -50% -92%;
+  filter: drop-shadow(1px 1px 1px #160d0990);
+}
 .cell.occupied:where(:not(.dragon-art-cell)) {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
   border-color: var(--dragon-color);
