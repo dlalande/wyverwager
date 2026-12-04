@@ -649,7 +649,7 @@ p, h1, h2, h3 { margin: 0; }
   border: 1px solid #91673a;
   border-radius: 3px;
   background:
-    linear-gradient(105deg, #2d15096b, #ffd18c36 44%, #220e0869),
+    linear-gradient(90deg, #2d15096b, #ffd18c36 50%, #2d15096b),
     var(--lever-wood) 34% 54% / auto 53px no-repeat;
   box-shadow: inset 0 0 0 1px #29190e85, 0 1px 3px #100803;
 }
@@ -658,46 +658,32 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 16px;
   translate: -50% -50%;
-  border-radius: 50%;
+  border-radius: 2px;
   background: #1a0d07;
-  box-shadow: inset 1px 2px 2px #080402, 0 0 0 1px #694222, 0 1px #d5a069;
+  box-shadow: inset 0 1px 2px #080402, 0 0 0 1px #694222, 0 1px #d5a069;
 }
 .lever-handle {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 11px;
-  height: 4px;
-  translate: -1px -50%;
-  transform-origin: 1px center;
-  transform: rotate(43deg);
-  border-radius: 2px;
+  width: 4px;
+  height: 9px;
+  translate: -50% 0;
+  transform-origin: center top;
+  transform: scaleY(1);
+  border-radius: 0 0 1px 1px;
   background:
-    linear-gradient(90deg, #25130bd9, transparent 51%),
-    linear-gradient(180deg, #f8c37b7a, #ffd79c38 42%, #2d140ac9),
+    linear-gradient(180deg, #25130bf2, transparent 64%, #ffcf9094),
+    linear-gradient(90deg, #1b0c0670, #ffd79c45 50%, #1b0c0670),
     var(--lever-wood) 49% 48% / auto 32px no-repeat;
-  box-shadow: 0 1px 2px #110803;
+  box-shadow: 0 1px 2px #110803, inset 0 -1px #e0b480;
   transition: transform 140ms ease;
 }
-.lever-handle::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -1px;
-  width: 6px;
-  height: 6px;
-  translate: 0 -50%;
-  border-radius: 45%;
-  background:
-    radial-gradient(ellipse at 35% 28%, #ffe0a788, transparent 67%),
-    var(--lever-wood) 48% 54% / auto 22px no-repeat;
-  box-shadow: inset -1px -1px #4a2818, 0 1px 2px #110803;
-}
 .lever-switch[aria-checked="true"] .lever-handle {
-  transform: rotate(-43deg);
+  transform: scaleY(-1);
 }
 .mana-status {
   display: inline-flex;
