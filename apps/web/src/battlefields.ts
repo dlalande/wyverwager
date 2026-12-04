@@ -36,7 +36,7 @@ export const verdantValley: BattlefieldLocation = {
   width: 1536,
   height: 1024,
   fields: {
-    own: { left: 170, top: 435, width: 425, height: 292, farEdgeShift: 22 },
+    own: { left: 150, top: 447, width: 425, height: 280, farEdgeShift: 32 },
     rival: { left: 892, top: 435, width: 425, height: 292, farEdgeShift: 0 },
   },
   fieldTrees: {
