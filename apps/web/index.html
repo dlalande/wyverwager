@@ -25,9 +25,12 @@
             <p class="dueler-name">You</p>
             <div class="dueler-meters">
               <span class="dragon-tally"><strong id="own-count"></strong> <span id="own-count-label">Placed</span></span>
-              <span class="mana-status" id="mana-status" hidden>
-                <span class="mana-gem" aria-hidden="true"></span><strong id="mana-value"></strong> Mana
-              </span>
+              <div class="mana-row" id="mana-status" hidden>
+                <span class="mana-status">
+                  <span class="mana-gem" aria-hidden="true"></span><strong id="mana-value"></strong> Mana
+                </span>
+                <button class="quiet-button" id="reveal-territory" type="button" aria-pressed="false">Reveal territory</button>
+              </div>
             </div>
             <p class="mana-regen" id="mana-regen" hidden></p>
           </div>
@@ -60,8 +63,11 @@
               <div class="orb-lens">
                 <div class="battlefield-scene">
                   <div class="terrain" aria-hidden="true"></div>
-                  <div class="rival-shadow" aria-hidden="true">
-                    <div class="rival-mist"><div class="mist-drift"></div></div>
+                  <div class="territory-shadow own-shadow" aria-hidden="true" hidden>
+                    <div class="valley-mist"><div class="mist-drift"></div></div>
+                  </div>
+                  <div class="territory-shadow rival-shadow" aria-hidden="true">
+                    <div class="valley-mist"><div class="mist-drift"></div></div>
                   </div>
                   <section class="territory own" aria-label="Your territory">
                     <div class="board" id="own-board" role="group" aria-label="Your grid"></div>

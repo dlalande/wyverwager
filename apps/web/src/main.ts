@@ -9,7 +9,6 @@ import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
 import { loadSession, saveSession, startPlacementSession, startSession } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
-import { createTerritoryMist } from "./territory-mist.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
 import { visualNoise } from "./visual-noise.js";
@@ -31,6 +30,7 @@ const startPlacement = element<HTMLButtonElement>("start-placement");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
 const reset = element<HTMLButtonElement>("reset");
+const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -44,6 +44,7 @@ let view = getPlayerView(session.state, "challenger");
 let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
 let shownBoard: "both" | "own" | "rival" = "both";
+let territoryRevealed = false;
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
@@ -225,10 +226,8 @@ function addBoardArt(board: HTMLElement, className: string) {
   return layer;
 }
 
-const territoryMist = createTerritoryMist();
 const ownScorches = addBoardArt(ownBoard, "scorch-layer");
 const rivalScorches = addBoardArt(rivalBoard, "scorch-layer");
-ownBoard.append(territoryMist.canvas);
 
 function battleArtSeed() {
   return view.placements.reduce((seed, placement) => {
@@ -304,6 +303,7 @@ const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = 
 const ownDragonArt = addBoardArt(ownBoard, "dragon-art-layer");
 const rivalDragonArt = addBoardArt(rivalBoard, "dragon-art-layer");
 let paintedBattlefield: PlayerView | undefined;
+let paintedOwnMist = false;
 
 function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
   const cellPercent = 100 / BOARD_SIZE;
@@ -363,19 +363,21 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
   layer.replaceChildren(...artwork);
 }
 
-function renderBattlefieldArt() {
-  if (paintedBattlefield === view) return;
-  paintedBattlefield = view;
+function renderBattlefieldArt(ownMist: boolean) {
+  const battlefieldChanged = paintedBattlefield !== view;
+  if (!battlefieldChanged && paintedOwnMist === ownMist) return;
   const seed = battleArtSeed();
+  renderDragonArt(ownDragonArt, view.placements, view.incoming, seed, ownMist);
+  paintedOwnMist = ownMist;
+  if (!battlefieldChanged) return;
+  paintedBattlefield = view;
   // The local renderer has both boards. Its opponent art is clipped to public attack results.
   const opponentPlacements = Object.values(session.state.sides.rival.placements);
   battlefieldCamera.placeTrees({ own: view.placements.flatMap(footprint), rival: opponentPlacements.flatMap(footprint) });
-  territoryMist.canvas.hidden = view.phase === "placement";
-  territoryMist.reveal(view.incoming.map(({ cell }) => cell), seed);
-  battlefieldCamera.revealOpponent(view.outgoing.map(({ cell }) => cell));
+  battlefieldCamera.revealCells("own", view.incoming.map(({ cell }) => cell));
+  battlefieldCamera.revealCells("rival", view.outgoing.map(({ cell }) => cell));
   renderScorches(ownScorches, view.incoming, seed);
   renderScorches(rivalScorches, view.outgoing, seed ^ 0x3729);
-  renderDragonArt(ownDragonArt, view.placements, view.incoming, seed);
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);
 }
 
@@ -540,6 +542,9 @@ function render() {
   spellDeck.hidden = placing;
   element("mana-status").hidden = placing;
   element("mana-regen").hidden = placing;
+  revealTerritory.setAttribute("aria-pressed", String(territoryRevealed));
+  const ownMist = !placing && !territoryRevealed;
+  battlefieldCamera.showOwnMist(ownMist);
   element("board-switch").hidden = placing;
   battlefieldCamera.show(placing && !overview ? "own" : shownBoard);
   element("show-both").setAttribute("aria-pressed", String(shownBoard === "both"));
@@ -565,7 +570,7 @@ function render() {
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   element("mana-value").textContent = String(view.mana);
-  renderBattlefieldArt();
+  renderBattlefieldArt(ownMist);
   renderBoards();
 }
 
@@ -614,6 +619,10 @@ element("show-rival").addEventListener("click", () => {
   showTerritory("rival");
   render();
 });
+revealTerritory.addEventListener("click", () => {
+  territoryRevealed = !territoryRevealed;
+  render();
+});
 reset.addEventListener("click", () => {
   if ((view.phase === "battle" || (view.phase === "placement" && view.placements.length > 0)) &&
       !window.confirm("Start a new duel? Your current progress will be replaced.")) return;
@@ -624,6 +633,7 @@ reset.addEventListener("click", () => {
   selected = null;
   hoverCell = null;
   armed = null;
+  territoryRevealed = false;
   showTerritory("both");
   animatedEvent = null;
   save();

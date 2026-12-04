@@ -227,7 +227,7 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
-.terrain, .rival-shadow, .mist-drift, .mist-drift::before, .mist-drift::after,
+.terrain, .territory-shadow, .mist-drift, .mist-drift::before, .mist-drift::after,
 .crystal-glass, .crystal-glass::before, .crystal-glass::after {
   position: absolute;
   inset: 0;
@@ -236,13 +236,14 @@ p, h1, h2, h3 { margin: 0; }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
 .mist-drift::before, .mist-drift::after,
 .crystal-glass::before, .crystal-glass::after { content: ""; }
-.rival-mist {
+.valley-mist {
   position: absolute;
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(ellipse at 62% 58%, #0d0d10eb 10%, #19191cc9 53%, #24242880);
   mask-composite: intersect;
 }
+.own-shadow .valley-mist { scale: -1 1; }
 .mist-drift { animation: mist-drift 22s ease-in-out infinite alternate; }
 .mist-drift::before {
   inset: -8%;
@@ -281,7 +282,8 @@ p, h1, h2, h3 { margin: 0; }
   mask-image: linear-gradient(#000 65%, transparent 100%);
   filter: drop-shadow(2px 4px 3px #141a0ba3);
 }
-.orb[data-camera="own"] .rival-shadow { opacity: 0; }
+.orb[data-camera="own"] .rival-shadow,
+.orb[data-camera="rival"] .own-shadow { opacity: 0; }
 .crystal-reflections, .crystal-flares {
   position: absolute;
   inset: 0;
@@ -376,7 +378,7 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
 .orb.camera-motion .battlefield-scene { transition: transform var(--camera-ease); }
-.orb.camera-motion .rival-shadow,
+.orb.camera-motion .territory-shadow,
 .orb.camera-motion .territory { transition: opacity var(--camera-ease); }
 .board {
   position: relative;
@@ -410,14 +412,6 @@ p, h1, h2, h3 { margin: 0; }
 .show-grid .cell:hover:where(:not(.hovered-dragon)) { background: #e8d58742; box-shadow: inset 0 0 0 1px #f5d99a; }
 .rival .show-grid .cell.target-preview { background: #b7824a91; box-shadow: inset 0 0 0 1px #f5d99a; }
 .rival .show-grid .cell[aria-disabled="true"] { cursor: default; }
-.territory-mist {
-  position: absolute;
-  z-index: 1;
-  inset: calc(-100% / var(--board-size));
-  width: calc(100% + 200% / var(--board-size));
-  height: calc(100% + 200% / var(--board-size));
-  pointer-events: none;
-}
 .scorch-layer {
   position: absolute;
   inset: 0;
@@ -639,6 +633,21 @@ p, h1, h2, h3 { margin: 0; }
 }
 .primary-button:hover:enabled { background: #efd098; }
 .primary-button:disabled { color: #d3ccba; border-color: #666452; background: #393a2f; }
+.mana-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#reveal-territory {
+  min-height: 30px;
+  padding-inline: 7px;
+  font-size: .68rem;
+}
+#reveal-territory[aria-pressed="true"] {
+  color: #ffe7ae;
+  border-color: #d9a963;
+  background: #52391e;
+}
 .mana-status {
   display: inline-flex;
   align-items: center;

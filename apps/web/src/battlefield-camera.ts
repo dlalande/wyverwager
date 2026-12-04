@@ -41,16 +41,27 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   scene.style.height = px(artHeight);
   scene.style.setProperty("--battlefield-art", `url("${artwork.href}")`);
 
-  const opponentMist = scene.querySelector<HTMLElement>(".rival-mist")!;
-  const opponentShadow = scene.querySelector<HTMLElement>(".rival-shadow")!;
-  opponentMist.style.left = px(mist.left);
-  opponentMist.style.top = px(mist.top);
-  opponentMist.style.width = px(mist.width);
-  opponentMist.style.height = px(mist.height);
-  opponentMist.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
-  opponentMist.style.maskImage = [
+  const shadows = {
+    own: scene.querySelector<HTMLElement>(".own-shadow")!,
+    rival: scene.querySelector<HTMLElement>(".rival-shadow")!,
+  };
+  scene.style.setProperty("--battlefield-mist", `url("${mist.artwork.href}")`);
+  const mistEdges = [
     "linear-gradient(101deg, transparent 4%, #000 31%)",
     "linear-gradient(transparent, #000 29% 83%, #000c)",
+  ];
+  const playerMist = shadows.own.querySelector<HTMLElement>(".valley-mist")!;
+  const opponentMist = shadows.rival.querySelector<HTMLElement>(".valley-mist")!;
+  for (const veil of [playerMist, opponentMist]) {
+    veil.style.top = px(mist.top);
+    veil.style.width = px(mist.width);
+    veil.style.height = px(mist.height);
+  }
+  playerMist.style.left = px(artWidth - mist.left - mist.width);
+  playerMist.style.maskImage = mistEdges.join(", ");
+  opponentMist.style.left = px(mist.left);
+  opponentMist.style.maskImage = [
+    ...mistEdges,
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
       `radial-gradient(ellipse ${radiusX}px ${radiusY}px at ${x - mist.left}px ${y - mist.top}px, #0003, #000 100%)`),
   ].join(", ");
@@ -91,7 +102,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     crown.setAttribute("aria-hidden", "true");
     crown.style.width = px(tree.width);
     crown.style.backgroundPosition = tree.frame;
-    scene.insertBefore(crown, opponentShadow);
+    scene.insertBefore(crown, shadows.own);
     const candidates = Array.from({ length: BOARD_SIZE ** 2 }, (_, index) => ({
       row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE,
     }));
@@ -104,7 +115,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   revealMask.width = artWidth;
   revealMask.height = artHeight;
   const mask = revealMask.getContext("2d");
-  let revealedKey = "";
+  const revealedKeys = { own: "", rival: "" };
 
   let current: CameraView | undefined;
 
@@ -161,12 +172,16 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         crown.style.top = px(point.y);
       }
     },
-    revealOpponent(cells: Cell[]) {
+    showOwnMist(visible: boolean) {
+      shadows.own.hidden = !visible;
+    },
+    revealCells(side: typeof sides[number], cells: Cell[]) {
       const key = cells.map(({ row, column }) => row * BOARD_SIZE + column).join(",");
-      if (!mask || key === revealedKey) return;
-      revealedKey = key;
+      if (!mask || key === revealedKeys[side]) return;
+      revealedKeys[side] = key;
+      const shadow = shadows[side];
       if (!cells.length) {
-        opponentShadow.style.maskImage = "";
+        shadow.style.maskImage = "";
         return;
       }
       mask.globalCompositeOperation = "source-over";
@@ -177,14 +192,14 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       mask.shadowBlur = 9;
       mask.beginPath();
       for (const { row, column } of cells) {
-        const points = [groundPoint("rival", row, column), groundPoint("rival", row, column + 1),
-          groundPoint("rival", row + 1, column + 1), groundPoint("rival", row + 1, column)];
+        const points = [groundPoint(side, row, column), groundPoint(side, row, column + 1),
+          groundPoint(side, row + 1, column + 1), groundPoint(side, row + 1, column)];
         mask.moveTo(points[0].x, points[0].y);
         for (const point of points.slice(1)) mask.lineTo(point.x, point.y);
         mask.closePath();
       }
       mask.fill();
-      opponentShadow.style.maskImage = `url("${revealMask.toDataURL()}")`;
+      shadow.style.maskImage = `url("${revealMask.toDataURL()}")`;
     },
     show(view: CameraView) {
       current = view;
