@@ -5,7 +5,6 @@
   color: #fbecd0;
   --display-font: Copperplate, "Palatino Linotype", Palatino, Georgia, serif;
   --muted: #ddc9a3;
-  --gold: #e4ba76;
   --line: #a0784970;
 }
 
@@ -68,35 +67,9 @@ p, h1, h2, h3 { margin: 0; }
   align-items: center;
   gap: 12px;
 }
-.masthead-center { display: grid; justify-items: center; gap: 3px; }
-.wordmark, .masthead-actions { display: flex; align-items: center; gap: 10px; }
-.wordmark h1 {
-  color: #ffe0a0;
-  font: 700 34px/1 var(--display-font);
-  letter-spacing: .025em;
-  white-space: nowrap;
-  text-shadow: 0 2px #694019, 0 3px 9px #120904;
-}
-.wordmark-subtitle { color: #f1cd8e; font-size: .72em; }
-.wordmark::before, .wordmark::after {
-  content: "";
-  width: 26px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #d8a659);
-}
-.wordmark::after { rotate: 180deg; }
-.sigil {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  color: var(--gold);
-  border: 1px solid #a48757;
-  border-radius: 50%;
-  font-size: 21px;
-  box-shadow: inset 0 0 6px #d08f3347;
-}
-.sigil > span { rotate: 180deg; }
+.masthead-center { display: grid; align-self: start; justify-items: center; gap: 4px; }
+.wordmark { display: block; width: 460px; height: auto; }
+.masthead-actions { display: flex; align-items: center; gap: 10px; }
 .quiet-button {
   background: linear-gradient(#3f2b16, #21180f);
   border: 1px solid var(--line);
