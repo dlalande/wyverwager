@@ -48,8 +48,6 @@ let view = getPlayerView(session.state, "challenger");
 let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
 let pendingFury = false;
-let territoryRevealed = false;
-let zoomEnabled = false;
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
@@ -156,7 +154,7 @@ function playMove(move: Move) {
   armed = null;
   hoverCell = null;
   setMessage(describe(view.lastEvent));
-  const hold = zoomEnabled && view.lastEvent?.type === "attack" ? PLAYER_ATTACK_HOLD_MS : 0;
+  const hold = session.viewOptions.zoomEnabled && view.lastEvent?.type === "attack" ? PLAYER_ATTACK_HOLD_MS : 0;
   animateLastEvent(hold);
   render();
   scheduleOpponent(hold);
@@ -458,7 +456,7 @@ document.addEventListener("keydown", event => {
 
 async function selectSpell(spell: AttackSpell) {
   if (spell === "dragonFury") {
-    if (zoomEnabled) {
+    if (session.viewOptions.zoomEnabled) {
       const castingTurn = view;
       armed = null;
       hoverCell = null;
@@ -543,6 +541,7 @@ function renderBoards() {
 }
 
 function render() {
+  const { territoryRevealed, zoomEnabled } = session.viewOptions;
   const placing = view.phase === "placement";
   const overview = placing && !session.placementStarted;
   const finished = view.phase === "finished";
@@ -619,11 +618,13 @@ begin.addEventListener("click", () => {
   element("firebolt").focus({ preventScroll: true });
 });
 revealTerritory.addEventListener("click", () => {
-  territoryRevealed = !territoryRevealed;
+  session.viewOptions.territoryRevealed = !session.viewOptions.territoryRevealed;
+  save();
   render();
 });
 battleZoom.addEventListener("click", () => {
-  zoomEnabled = !zoomEnabled;
+  session.viewOptions.zoomEnabled = !session.viewOptions.zoomEnabled;
+  save();
   render();
 });
 reset.addEventListener("click", () => {
@@ -637,8 +638,6 @@ reset.addEventListener("click", () => {
   hoverCell = null;
   armed = null;
   pendingFury = false;
-  territoryRevealed = false;
-  zoomEnabled = false;
   animatedEvent = null;
   save();
   setMessage(describe(null));

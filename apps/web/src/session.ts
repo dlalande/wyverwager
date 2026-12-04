@@ -6,7 +6,14 @@ const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
 type Turn = { player: Player; move: Move };
 export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; misses: Cell[] };
 type ScorchCasts = Record<Player, ScorchCast[]>;
-export type Session = { state: Duel; turns: Turn[]; placementStarted: boolean; scorchCasts: ScorchCasts };
+type ViewOptions = { territoryRevealed: boolean; zoomEnabled: boolean };
+export type Session = {
+  state: Duel;
+  turns: Turn[];
+  placementStarted: boolean;
+  scorchCasts: ScorchCasts;
+  viewOptions: ViewOptions;
+};
 
 function createScorchCasts(): ScorchCasts {
   return { challenger: [], rival: [] };
@@ -33,7 +40,10 @@ export function startSession(): Session {
     state = result.state;
     turns.push({ player: "rival", move });
   }
-  return { state, turns, placementStarted: false, scorchCasts: createScorchCasts() };
+  return {
+    state, turns, placementStarted: false, scorchCasts: createScorchCasts(),
+    viewOptions: { territoryRevealed: false, zoomEnabled: false },
+  };
 }
 
 export function startPlacementSession(session: Session): Session {
@@ -57,6 +67,7 @@ export function saveSession(session: Session): boolean {
   try {
     localStorage.setItem(SAVE_KEY_PREFIX + version, JSON.stringify({
       version, turns: session.turns, placementStarted: session.placementStarted,
+      viewOptions: session.viewOptions,
     }));
     return true;
   } catch {
@@ -111,7 +122,7 @@ function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"]) {
   return { state, scorchCasts };
 }
 
-function upgradePlacement({ state, placementStarted }: Session): Session {
+function upgradePlacement({ state, placementStarted, viewOptions }: Session): Session {
   const turns = (["rival", "challenger"] as const).flatMap(player => {
     const existing = state.sides[player].placements;
     const keep: Placement[] = [];
@@ -131,7 +142,7 @@ function upgradePlacement({ state, placementStarted }: Session): Session {
     if (player === "rival") moves.push({ player, move: { type: "ready" } });
     return moves;
   });
-  return { ...replay(turns, RULES_VERSION), turns, placementStarted };
+  return { ...replay(turns, RULES_VERSION), turns, placementStarted, viewOptions };
 }
 
 export function loadSession(): Session | null {
@@ -152,7 +163,12 @@ export function loadSession(): Session | null {
     const { state, scorchCasts } = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5);
     if (!state.sides.rival.ready) return null;
     const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
-    const session = { state, turns, placementStarted, scorchCasts };
+    const savedView = record(data.viewOptions);
+    const viewOptions = {
+      territoryRevealed: savedView?.territoryRevealed === true,
+      zoomEnabled: savedView?.zoomEnabled === true,
+    };
+    const session = { state, turns, placementStarted, scorchCasts, viewOptions };
     if (state.rulesVersion !== RULES_VERSION && state.phase === "placement") return upgradePlacement(session);
     return placementStarted ? startPlacementSession(session) : session;
   } catch {
