@@ -136,8 +136,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dueler--rival {
   --portrait-glow: #df9afa87;
-  --frame-slice: calc(var(--hud-frame-width) / 2);
-  width: 252px;
   grid-template-columns: 1fr var(--portrait-column);
   grid-template-areas: "stats portrait" ". name";
   justify-self: end;
@@ -186,35 +184,16 @@ p, h1, h2, h3 { margin: 0; }
 .dueler--active .dueler-frame {
   filter: drop-shadow(0 0 7px var(--portrait-glow)) drop-shadow(0 3px 3px #100803ab);
 }
-.dueler--rival .dueler-frame { background: none; transform: scaleX(-1); }
-/* Scale only the wing so the mirrored portrait opening stays round. */
-.dueler--rival .dueler-frame::before, .dueler--rival .dueler-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--hud-frame-art);
-  background-repeat: no-repeat;
-}
-.dueler--rival .dueler-frame::before {
-  right: auto;
-  width: var(--frame-slice);
-  background-size: var(--hud-frame-width) 100%;
-}
-.dueler--rival .dueler-frame::after {
-  left: var(--frame-slice);
-  background-position: right center;
-  background-size: 200% 100%;
-}
+.dueler--rival .dueler-frame { scale: -1 1; }
 .dueler-stats {
   position: relative;
   z-index: 2;
   grid-area: stats;
-}
-#player-dueler .dueler-stats {
   width: 129px;
   margin-top: 24px;
+  white-space: nowrap;
 }
-.dueler--rival .dueler-stats { justify-self: end; margin: 40px 8px 0 0; }
+.dueler--rival .dueler-stats { justify-self: end; }
 .dueler--rival .dragon-tally { flex-direction: row-reverse; }
 .dueler--rival .dragon-emblem { scale: -1 1; }
 .dueler-name {
@@ -231,7 +210,7 @@ p, h1, h2, h3 { margin: 0; }
   background: radial-gradient(ellipse, #150c07af 5%, #150c074a 53%, transparent 73%);
 }
 .dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
-.dueler-meters { display: grid; gap: 1px; white-space: nowrap; }
+.dueler-meters { display: grid; gap: 1px; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
 .orientation-notice { display: none; }
