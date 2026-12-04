@@ -739,6 +739,35 @@ p, h1, h2, h3 { margin: 0; }
 #reveal-territory[aria-checked="true"] .stone-dial::before { transform: rotate(90deg); }
 #reveal-territory[aria-checked="true"] .stone-dial::after { transition-delay: 160ms; }
 .dragon-emblem { background: url("./assets/dragon-tally-emblem.webp") center / contain no-repeat; }
+.dragon-breath {
+  position: absolute;
+  left: 88%;
+  top: 31%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffcf7ddd, #ff7a346e 32%, transparent 70%);
+  pointer-events: none;
+}
+.dragon-breath::before, .dragon-breath::after {
+  position: absolute;
+  content: "";
+  left: 50%;
+  bottom: 50%;
+  width: 6px;
+  height: 9px;
+  background:
+    radial-gradient(ellipse 45% 36% at 38% 76%, #b9a69aab, transparent),
+    radial-gradient(ellipse 49% 65% at 62% 42%, #c4b7b38c, transparent);
+  transform-origin: left bottom;
+  animation: dragon-smoke 4.8s ease-out infinite;
+}
+.dragon-breath::after { animation-delay: -2.4s; }
+@keyframes dragon-smoke {
+  0% { transform: translate(0, 1px) rotate(35deg) scale(.3); opacity: 0; }
+  24% { opacity: .8; }
+  65%, 100% { transform: translate(3px, -6px) rotate(-24deg) scale(1.15); opacity: 0; }
+}
 .mana-potion {
   --liquid-level: calc(89% - 44% * var(--mana-fill, 0));
   background: url("./assets/mana-potion.webp") left center / 200% 100% no-repeat;
@@ -930,5 +959,6 @@ p, h1, h2, h3 { margin: 0; }
   #reveal-territory .stone-dial::before,
   #reveal-territory[aria-checked="true"] .stone-dial::after { transition: none; }
   .mist-drift, .mana-vapor::before, .mana-vapor::after { animation: none; }
+  .dragon-breath::before, .dragon-breath::after { display: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }

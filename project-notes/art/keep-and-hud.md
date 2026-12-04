@@ -76,7 +76,7 @@ Current [mana-potion.webp](../../apps/web/src/assets/mana-potion.webp). Built-in
 
 ## Player dragon tally emblem
 
-Current [dragon-tally-emblem.webp](../../apps/web/src/assets/dragon-tally-emblem.webp). Built-in ImageGen with the original mockup as a visual reference. The embossed dragon on the mockup's book supplied the bronze material and silhouette reference. The alpha-trimmed 175 × 192 transparent WebP is displayed beside the live dragon tally.
+Current [dragon-tally-emblem.webp](../../apps/web/src/assets/dragon-tally-emblem.webp). Built-in ImageGen with the original mockup as a visual reference. The embossed dragon on the mockup's book supplied the bronze material and silhouette reference. The alpha-trimmed 175 × 192 transparent WebP is displayed beside the live dragon tally. A CSS ember glow and two staggered smoke wisps are anchored to the nostril. Reduced-motion mode keeps the static ember glow.
 
 > Create one small photoreal fantasy UI dragon emblem for the dragons remaining count. The aged gold dragon embossed on the book at the lower left of the attached original game mockup is a material and shape reference. Isolate a single sculpted antique bronze dragon, profile with pointed horns, one curved wing and a curling neck and tail, a bold compact circular silhouette, centered. It should feel rendered as a real three-dimensional relief metal piece with warm highlights and dark copper recesses, with legible shapes at 24 pixels. Clean true transparent alpha, no plate behind, text, exterior glow, additional objects, sparks or shadows outside the logo. The warm bronze material will match an ornate wizard UI.
 
