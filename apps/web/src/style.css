@@ -94,6 +94,7 @@ p, h1, h2, h3 { margin: 0; }
   font-size: 21px;
   box-shadow: inset 0 0 6px #d08f3347;
 }
+.sigil > span { rotate: 180deg; }
 .quiet-button {
   background: linear-gradient(#3f2b16, #21180f);
   border: 1px solid var(--line);
