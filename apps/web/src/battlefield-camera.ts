@@ -176,13 +176,13 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       const field = fields[side];
       lightningLayers[side].replaceChildren(...cells.map(({ row, column }) => {
         const base = groundPoint(side, row + .5, column + .5);
-        const cellWidth = groundPoint(side, row + .5, column + 1).x - groundPoint(side, row + .5, column).x;
+        const cellDepth = groundPoint(side, row + 1, column + .5).y - groundPoint(side, row, column + .5).y;
         const sprite = document.createElement("img");
         sprite.src = lightningSprite;
         sprite.alt = "";
         sprite.style.left = px(base.x - field.left);
         sprite.style.top = px(base.y - field.top);
-        sprite.style.height = px(cellWidth * 1.35);
+        sprite.style.height = px(cellDepth * .96);
         return sprite;
       }));
     },
