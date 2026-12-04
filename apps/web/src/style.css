@@ -642,49 +642,11 @@ p, h1, h2, h3 { margin: 0; }
   color: #ffe7ae;
 }
 .lever {
-  --lever-wood: url("./assets/crystal-plinth.webp");
-  position: relative;
-  width: 14px;
-  height: 21px;
-  border: 1px solid #91673a;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg, #2d15096b, #ffd18c36 50%, #2d15096b),
-    var(--lever-wood) 34% 54% / auto 53px no-repeat;
-  box-shadow: inset 0 0 0 1px #29190e85, 0 1px 3px #100803;
+  flex: 0 0 15px;
+  height: 27px;
+  background: url("./assets/wooden-lever-switch.webp") left center / 200% 100% no-repeat;
 }
-.lever::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 16px;
-  translate: -50% -50%;
-  border-radius: 2px;
-  background: #1a0d07;
-  box-shadow: inset 0 1px 2px #080402, 0 0 0 1px #694222, 0 1px #d5a069;
-}
-.lever-handle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 5px;
-  height: 9px;
-  translate: -50% 0;
-  transform-origin: center top;
-  transform: scaleY(1);
-  border-radius: 0 0 1px 1px;
-  background:
-    linear-gradient(180deg, #170c07ed, transparent 50%, #2d170d4a),
-    linear-gradient(90deg, #1c0e07ed, #7850378f 27%, #ac7c587d 43%, #59341dad 70%, #1b0c06f2),
-    var(--lever-wood) 49% 48% / auto 32px no-repeat;
-  box-shadow: 0 1px 2px #110803, inset 0 -1px #43281b;
-  transition: transform 140ms ease;
-}
-.lever-switch[aria-checked="true"] .lever-handle {
-  transform: scaleY(-1);
-}
+.lever-switch[aria-checked="true"] .lever { background-position-x: right; }
 .mana-status {
   display: inline-flex;
   align-items: center;
@@ -830,8 +792,7 @@ p, h1, h2, h3 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .territory-shadow,
-  .orb.camera-motion .territory,
-  .lever-handle { transition: none; }
+  .orb.camera-motion .territory { transition: none; }
   .mist-drift { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }
