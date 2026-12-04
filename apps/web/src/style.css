@@ -189,15 +189,20 @@ p, h1, h2, h3 { margin: 0; }
 .orientation-notice { display: none; }
 
 .layout {
-  padding: 18px 42px 0;
-  display: grid;
-  gap: 5px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 .duel {
   --glass-radius: 464px;
+  --pedestal-width: calc(2.24 * var(--glass-radius));
   position: relative;
-  min-width: 0;
-  padding-top: 22px;
+  width: var(--pedestal-width);
+  /* Bring the widest part of the base to the 1200px safe-area edges. */
+  scale: 1.154;
+  transform-origin: top center;
 }
 
 .scrying-orb {
@@ -549,7 +554,7 @@ p, h1, h2, h3 { margin: 0; }
 .crystal-plinth {
   position: relative;
   z-index: 1;
-  width: calc(2.24 * var(--glass-radius));
+  width: var(--pedestal-width);
   height: 111px;
   margin: 8px auto 0;
   padding: 4px 42px 0;
