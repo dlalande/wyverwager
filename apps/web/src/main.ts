@@ -469,7 +469,6 @@ function renderBoards() {
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
   ownBoard.classList.toggle("overview-grid", view.phase === "placement" && !placing);
-  rivalBoard.classList.toggle("overview-grid", view.phase !== "placement");
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
   rivalBoard.classList.toggle("active-board", targeting);
