@@ -163,7 +163,7 @@ p, h1, h2, h3 { margin: 0; }
   box-shadow: 0 0 0 2px #936135, 0 0 11px 4px var(--portrait-glow), 0 3px 9px #100803;
 }
 #player-dueler {
-  --hud-icon-size: 27px;
+  --hud-icon-size: 26px;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
   --hud-frame-height: 151px;
@@ -205,7 +205,7 @@ p, h1, h2, h3 { margin: 0; }
   z-index: 2;
   grid-area: 1 / 2;
   width: 129px;
-  margin-top: 18px;
+  margin-top: 24px;
 }
 .dueler-name { color: #ffdc9a; font: 700 19px/1 var(--display-font); margin-bottom: 3px; }
 #player-dueler .dueler-name {
