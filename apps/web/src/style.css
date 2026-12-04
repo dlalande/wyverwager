@@ -116,23 +116,31 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dueler {
   --portrait-glow: #fbb54f80;
-  --portrait-rim: #ffe5a0;
+  --hud-icon-size: 26px;
+  --hud-row-gap: 7px;
+  --hud-frame-width: 320px;
+  --hud-frame-height: 151px;
+  --portrait-column: 148px;
+  --hud-frame-art: url("./assets/player-joined-hud-swept.webp");
   position: relative;
   isolation: isolate;
-  display: flex;
-  align-items: center;
+  display: grid;
+  width: var(--hud-frame-width);
+  grid-template-columns: var(--portrait-column) 1fr;
+  grid-template-rows: var(--hud-frame-height) auto;
+  grid-template-areas: "portrait stats" "name .";
+  align-items: start;
   align-self: start;
   justify-self: start;
-  gap: 12px;
-  min-width: 0;
   text-shadow: 0 2px 4px #130a05;
 }
 .dueler--rival {
   --portrait-glow: #df9afa87;
-  --portrait-rim: #f4d1ff;
+  --frame-slice: calc(var(--hud-frame-width) / 2);
+  width: 252px;
+  grid-template-columns: 1fr var(--portrait-column);
+  grid-template-areas: "stats portrait" ". name";
   justify-self: end;
-  flex-direction: row-reverse;
-  text-align: right;
 }
 .dueler::before {
   position: absolute;
@@ -146,80 +154,76 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dueler--rival::before { background: radial-gradient(ellipse at 71% 50%, var(--portrait-glow), transparent 71%); }
 .dueler--active::before { opacity: 1; }
+.dueler-medallion { grid-area: portrait; }
 .dueler-avatar {
-  flex: none;
-  width: 128px;
-  aspect-ratio: 1;
-  display: block;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid #e9b86b;
-  background: #241611;
-  box-shadow: 0 0 0 2px #604020, 0 0 0 3px #cf9b583d, 0 3px 9px #100803;
-}
-.dueler--rival .dueler-avatar { border-color: #d3a586; scale: -1 1; }
-.dueler--active .dueler-avatar {
-  border-color: var(--portrait-rim);
-  box-shadow: 0 0 0 2px #936135, 0 0 11px 4px var(--portrait-glow), 0 3px 9px #100803;
-}
-#player-dueler {
-  --hud-icon-size: 26px;
-  --hud-row-gap: 7px;
-  --hud-frame-width: 320px;
-  --hud-frame-height: 151px;
-  --portrait-column: 148px;
-  display: grid;
-  width: var(--hud-frame-width);
-  grid-template-columns: var(--portrait-column) auto;
-  grid-template-rows: var(--hud-frame-height) auto;
-  align-items: start;
-  gap: 0;
-}
-.dueler-medallion {
-  grid-area: 1 / 1;
-}
-.dueler-medallion .dueler-avatar {
   position: absolute;
   left: 10px;
   top: 12px;
   width: 128px;
   height: 128px;
-  border: 0;
-  box-shadow: none;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #241611;
 }
-#player-dueler::after {
-  content: "";
+.dueler--rival .dueler-avatar { left: auto; right: 10px; scale: -1 1; }
+.dueler-frame {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
   height: var(--hud-frame-height);
-  background: url("./assets/player-joined-hud-swept.webp") center / 100% 100% no-repeat;
+  background: var(--hud-frame-art) center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 3px #100803ab);
   pointer-events: none;
 }
-#player-dueler.dueler--active::after {
-  filter: drop-shadow(0 0 7px #fbc17e8a) drop-shadow(0 3px 3px #100803ab);
+.dueler--active .dueler-frame {
+  filter: drop-shadow(0 0 7px var(--portrait-glow)) drop-shadow(0 3px 3px #100803ab);
 }
-#player-dueler .dueler-stats {
+.dueler--rival .dueler-frame { background: none; transform: scaleX(-1); }
+/* Scale only the wing so the mirrored portrait opening stays round. */
+.dueler--rival .dueler-frame::before, .dueler--rival .dueler-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hud-frame-art);
+  background-repeat: no-repeat;
+}
+.dueler--rival .dueler-frame::before {
+  right: auto;
+  width: var(--frame-slice);
+  background-size: var(--hud-frame-width) 100%;
+}
+.dueler--rival .dueler-frame::after {
+  left: var(--frame-slice);
+  background-position: right center;
+  background-size: 200% 100%;
+}
+.dueler-stats {
   position: relative;
   z-index: 2;
-  grid-area: 1 / 2;
+  grid-area: stats;
+}
+#player-dueler .dueler-stats {
   width: 129px;
   margin-top: 24px;
 }
-.dueler-name { color: #ffdc9a; font: 700 19px/1 var(--display-font); margin-bottom: 3px; }
-#player-dueler .dueler-name {
+.dueler--rival .dueler-stats { justify-self: end; margin: 40px 8px 0 0; }
+.dueler--rival .dragon-tally { flex-direction: row-reverse; }
+.dueler--rival .dragon-emblem { scale: -1 1; }
+.dueler-name {
   position: relative;
   z-index: 2;
-  grid-area: 2 / 1;
+  grid-area: name;
+  margin-bottom: 3px;
   padding: 3px 0 4px;
+  font: 700 19px/1 var(--display-font);
   text-align: center;
   white-space: nowrap;
   color: #fff0cb;
   text-shadow: 0 2px 1px #150c07, 0 2px 5px #150c07, 0 0 9px #100602;
   background: radial-gradient(ellipse, #150c07af 5%, #150c074a 53%, transparent 73%);
 }
-.dueler--rival .dueler-name { color: #f4c9b1; white-space: nowrap; }
+.dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
 .dueler-meters { display: grid; gap: 1px; white-space: nowrap; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }

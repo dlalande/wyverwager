@@ -20,6 +20,7 @@
     <div class="keep-stage" id="keep-stage">
       <header class="masthead">
         <div class="dueler" id="player-dueler" role="group" aria-label="Your duel stats">
+          <span class="dueler-frame" aria-hidden="true"></span>
           <div class="dueler-medallion">
             <img class="dueler-avatar" src="./apps/web/src/assets/player-wizard.webp" alt="">
           </div>
@@ -55,10 +56,16 @@
           </div>
         </div>
         <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Your opponent’s duel stats">
-          <img class="dueler-avatar" src="./apps/web/src/assets/rival-wizard.webp" alt="">
+          <span class="dueler-frame" aria-hidden="true"></span>
+          <div class="dueler-medallion">
+            <img class="dueler-avatar" src="./apps/web/src/assets/rival-wizard.webp" alt="">
+          </div>
+          <p class="dueler-name" id="rival-name"></p>
           <div class="dueler-stats">
-            <p class="dueler-name" id="rival-name"></p>
-            <span class="dragon-tally"><strong id="rival-count"></strong> Dragons left</span>
+            <span class="dragon-tally hud-stat">
+              <span class="hud-icon dragon-emblem" aria-hidden="true"><span class="dragon-breath"></span></span>
+              <span><strong id="rival-count"></strong><span class="visually-hidden"> Dragons left</span></span>
+            </span>
           </div>
         </div>
       </header>
