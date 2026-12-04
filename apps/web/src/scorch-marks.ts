@@ -9,8 +9,47 @@ const decals = { char: [0, 0], trench: [1, 0], crack: [0, 1], ice: [1, 1] } as c
 const atlas = new Image();
 atlas.src = new URL("./assets/spell-ground-decals.webp", import.meta.url).href;
 
+const adjustedDecals: Partial<Record<"char" | "crack", HTMLCanvasElement>> = {};
+
+function adjustDecal(decal: "char" | "crack") {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = DECAL_PIXELS;
+  const context = canvas.getContext("2d");
+  if (!context) return canvas;
+  const [column, row] = decals[decal];
+  context.drawImage(atlas, column * DECAL_PIXELS, row * DECAL_PIXELS, DECAL_PIXELS, DECAL_PIXELS,
+    0, 0, DECAL_PIXELS, DECAL_PIXELS);
+  const image = context.getImageData(0, 0, DECAL_PIXELS, DECAL_PIXELS);
+  const pixels = image.data;
+  const center = (DECAL_PIXELS - 1) / 2;
+  for (let i = 0; i < pixels.length; i += 4) {
+    let shade: number;
+    if (decal === "char") {
+      const x = (i / 4) % DECAL_PIXELS;
+      const y = Math.floor(i / 4 / DECAL_PIXELS);
+      const radius = Math.hypot(x - center, y - center) / center;
+      const edge = Math.min(1, Math.max(0, (radius - .34) / .64));
+      const fade = edge * edge * (3 - 2 * edge);
+      shade = .50 + fade * .50;
+      pixels[i + 3] *= 1 - fade;
+    } else {
+      // Darken the shadow inside the gouge while keeping the surrounding dirt readable.
+      const light = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+      shade = 1 - .78 * Math.max(0, 1 - light / 107);
+    }
+    for (let channel = 0; channel < 3; channel++) pixels[i + channel] *= shade;
+  }
+  context.putImageData(image, 0, 0);
+  return canvas;
+}
+
 function stamp(context: CanvasRenderingContext2D, decal: keyof typeof decals,
   x: number, y: number, width: number, height: number) {
+  if (decal === "char" || decal === "crack") {
+    const adjusted = adjustedDecals[decal] ??= adjustDecal(decal);
+    context.drawImage(adjusted, x, y, width, height);
+    return;
+  }
   const [column, row] = decals[decal];
   context.drawImage(atlas, column * DECAL_PIXELS, row * DECAL_PIXELS, DECAL_PIXELS, DECAL_PIXELS,
     x, y, width, height);
@@ -19,14 +58,13 @@ function stamp(context: CanvasRenderingContext2D, decal: keyof typeof decals,
 function charGround(context: CanvasRenderingContext2D, size: number, random: Random) {
   context.save();
   context.rotate(random() * Math.PI * 2);
-  context.globalAlpha = .89;
   stamp(context, "char", -size / 2, -size / 2, size, size);
   context.restore();
 }
 
 function iceShards(context: CanvasRenderingContext2D, columns: number, random: Random) {
   for (let column = 0; column < columns; column++) {
-    const count = 1 + Math.floor(random() * 3);
+    const count = 3 + Math.floor(random() * 3);
     for (let shard = 0; shard < count; shard++) {
       const x = column + (shard + .22 + random() * .56) / count;
       const y = .46 + random() * .32;
@@ -74,8 +112,7 @@ export function createScorchLayer(board: HTMLElement) {
           case "firebolt":
             context.translate(.5, .5);
             context.rotate(random() * Math.PI * 2);
-            context.globalAlpha = .86;
-            stamp(context, "crack", -.47, -.37, .94, .74);
+            stamp(context, "crack", -.57, -.44, 1.14, .88);
             break;
           case "explode":
           case "dragonFury":
