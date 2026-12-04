@@ -34,7 +34,7 @@ const reset = element<HTMLButtonElement>("reset");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const PLAYER_ATTACK_HOLD_MS = 1500;
+const PLAYER_ATTACK_HOLD_MS = 3000;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },

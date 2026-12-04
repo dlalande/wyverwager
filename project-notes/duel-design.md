@@ -36,7 +36,7 @@ Ground marks show only in missed cells, including within area spells. Dragon hit
 - Beginning a duel returns to the overview. Both territories have full drifting charcoal-gray fog with sparse purple highlights. **Reveal** clears the player's mist and shows their dragons. Previously attacked cells reveal the terrain with feathered, unevenly rounded corners. Adjacent revealed cells join cleanly.
 - The opponent grid appears only while a targeted spell is armed. The river corridor stays clearer. Fog moves over a few anchored, varied treetops. Nearby terrain props can move to a free cell during placement when a dragon would overlap them.
 - **Zoom** off shows the whole battlefield. With Zoom on, the camera stays on the player's territory after the opponent acts. A targeted spell pans to the opponent. Deselecting it brings the camera back. Meditate keeps the view on the player's side. Dragon Fury waits for the pan to reach the opponent before casting.
-- With Zoom on, the camera holds on the opponent's grid for 1.5 seconds after the player's attack, then pans back. The opponent waits for the pan to finish. A battle pan lasts 1.4 seconds. Both toggle settings save with the duel and default to off for a new duel.
+- With Zoom on, the camera holds on the opponent's grid for 3 seconds after the player's attack, then pans back. The opponent waits for the pan to finish. A battle pan lasts 1.4 seconds. Both toggle settings save with the duel and default to off for a new duel.
 
 ## HUD and art direction
 
