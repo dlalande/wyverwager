@@ -741,14 +741,15 @@ p, h1, h2, h3 { margin: 0; }
 .mana-potion {
   --liquid-level: calc(89% - 44% * var(--mana-fill, 0));
   background: url("./assets/mana-potion.webp") left center / 200% 100% no-repeat;
-  filter: drop-shadow(0 0 2px #e895dd45);
 }
+.mana-potion:not([data-empty]) { filter: drop-shadow(0 0 2px #58afffbd); }
 .mana-potion::before {
   content: "";
   position: absolute;
   inset: 0;
   background: inherit;
   background-position-x: right;
+  filter: hue-rotate(112deg);
   clip-path: inset(var(--liquid-level) 0 0);
   transition: clip-path 300ms ease, opacity 200ms ease;
 }
@@ -760,7 +761,7 @@ p, h1, h2, h3 { margin: 0; }
   height: 1px;
   translate: -50% 0;
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, #b7f3ffb8 32%, #f2b5f2d9 66%, transparent);
+  background: linear-gradient(90deg, transparent, #ffd1eab8 24%, #ffe3f3d9 50%, #a6d9ffbd 81%, transparent);
   transition: top 300ms ease, width 300ms ease, opacity 200ms ease;
 }
 .mana-vapor {
@@ -776,7 +777,7 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   content: "";
   inset: 1px 2px;
-  background: radial-gradient(ellipse at 47% 74%, #efb8ea9c, #a3d3fa5e 38%, transparent 72%);
+  background: radial-gradient(ellipse at 47% 74%, #b7e5ff9c, #78baff5e 38%, transparent 72%);
   animation: potion-vapor 5s ease-in-out infinite;
 }
 .mana-vapor::after { animation-delay: -2.5s; }
