@@ -5,8 +5,7 @@ import type { BattlefieldLocation } from "./battlefields.js";
 type CameraView = "both" | "own" | "rival";
 
 const FAR_EDGE_WIDTH = 0.8;
-const FAR_EDGE_INSET = 1 - FAR_EDGE_WIDTH;
-const NEAR_EDGE_INSET = 0.07;
+const NEAR_EDGE_WIDTH = 0.93;
 
 // The curved lens leaves less room across the top than across the middle.
 // Keep the whole focused field inside this rectangle, including all four corners.
@@ -22,10 +21,10 @@ function cameraOffset(viewport: number, artwork: number, center: number, fractio
   return clamp(viewport * fraction - center, viewport - artwork, 0);
 }
 
-function groundProjection(width: number, height: number, shift: number) {
-  // Project a square onto the grass. The far edge is narrower and sits to the right of the near edge.
-  const nearDepth = FAR_EDGE_WIDTH / (1 - NEAR_EDGE_INSET);
-  const farEdgeLeft = FAR_EDGE_INSET * width + shift;
+function groundProjection(width: number, height: number, farEdgeLean: number) {
+  // The far edge is narrower, with its center offset from the near edge's center.
+  const nearDepth = FAR_EDGE_WIDTH / NEAR_EDGE_WIDTH;
+  const farEdgeLeft = (NEAR_EDGE_WIDTH - FAR_EDGE_WIDTH) * width / 2 + farEdgeLean;
   const matrix = [
     FAR_EDGE_WIDTH, 0, 0, 0,
     -farEdgeLeft / width, height / width * nearDepth, 0, (nearDepth - 1) / width,
@@ -71,8 +70,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
-    const { left, top, width, height, farEdgeShift } = fields[side];
-    projections[side] = groundProjection(width, height, farEdgeShift);
+    const { left, top, width, height, farEdgeLean } = fields[side];
+    projections[side] = groundProjection(width, height, farEdgeLean);
     territory.style.setProperty("--ground-projection", projections[side].toString());
     territory.style.left = px(left);
     territory.style.top = px(top);
@@ -121,18 +120,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     let x: number;
     let y: number;
     if (focus) {
-      const { left, top: fieldTop, width: groundWidth, height: fieldHeight, farEdgeShift } = fields[focus];
-      const fieldWidth = groundWidth + farEdgeShift;
+      const { top: fieldTop, height: fieldHeight } = fields[focus];
+      const left = Math.min(groundPoint(focus, 0, 0).x, groundPoint(focus, BOARD_SIZE, 0).x);
+      const right = Math.max(groundPoint(focus, 0, BOARD_SIZE).x, groundPoint(focus, BOARD_SIZE, BOARD_SIZE).x);
+      const fieldWidth = right - left;
       const top = height * FOCUS_TOP;
       const bottom = Math.min(height * FOCUS_BOTTOM, playableHeight - 14);
       scale = Math.min(width * (1 - 2 * FOCUS_INSET_X) / fieldWidth,
         (bottom - top) / fieldHeight);
-      const centerX = left + fieldWidth / 2;
+      const centerX = (left + right) / 2;
       const centerY = fieldTop + fieldHeight / 2;
       const framedX = cameraOffset(width, artWidth * scale, centerX * scale, 0.5);
       const framedY = cameraOffset(height, artHeight * scale, centerY * scale, (top + bottom) / (2 * height));
       x = clamp(framedX, width * FOCUS_INSET_X - left * scale,
-        width * (1 - FOCUS_INSET_X) - (left + fieldWidth) * scale);
+        width * (1 - FOCUS_INSET_X) - right * scale);
       y = clamp(framedY, top - fieldTop * scale, bottom - (fieldTop + fieldHeight) * scale);
     } else {
       scale = Math.max(width / artWidth, height / artHeight);
