@@ -23,6 +23,7 @@ export type BattlefieldLocation = {
     artwork: URL;
     left: number;
     top: number;
+    opponentTop?: number;
     width: number;
     height: number;
     canopies: MistRegion[];
@@ -54,6 +55,7 @@ export const verdantValley: BattlefieldLocation = {
     artwork: new URL("./assets/valley-mist.webp", import.meta.url),
     left: 704,
     top: 240,
+    opponentTop: 209,
     width: 832,
     height: 784,
     densePatch: { x: 903, y: 524, radiusX: 120, radiusY: 113 },
