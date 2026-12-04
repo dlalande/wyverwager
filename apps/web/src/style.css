@@ -625,7 +625,7 @@ p, h1, h2, h3 { margin: 0; }
   justify-items: start;
   gap: 2px;
 }
-.lever-switch {
+.dial-switch {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -638,15 +638,36 @@ p, h1, h2, h3 { margin: 0; }
   font-size: .72rem;
   text-shadow: 0 2px 4px #130a05;
 }
-.lever-switch:hover, .lever-switch[aria-checked="true"] {
+.dial-switch:hover, .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }
-.lever {
-  flex: 0 0 15px;
-  height: 27px;
-  background: url("./assets/wooden-lever-switch.webp") left center / 200% 100% no-repeat;
+#reveal-territory { --dial-art: url("./assets/reveal-stone-dial.webp"); }
+#battle-zoom { --dial-art: url("./assets/zoom-stone-dial.webp"); }
+.stone-dial {
+  position: relative;
+  flex: 0 0 27px;
+  aspect-ratio: 1;
+  background: var(--dial-art) left center / 200% 100% no-repeat;
 }
-.lever-switch[aria-checked="true"] .lever { background-position-x: right; }
+.stone-dial::after,
+#reveal-territory .stone-dial::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: inherit;
+}
+.stone-dial::after {
+  background-position-x: right;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.dial-switch[aria-checked="true"] .stone-dial::after { opacity: 1; }
+#reveal-territory .stone-dial::before {
+  clip-path: circle(38%);
+  transition: transform 220ms ease;
+}
+#reveal-territory[aria-checked="true"] .stone-dial::before { transform: rotate(90deg); }
+#reveal-territory[aria-checked="true"] .stone-dial::after { transition-delay: 160ms; }
 .mana-status {
   display: inline-flex;
   align-items: center;
@@ -792,7 +813,10 @@ p, h1, h2, h3 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .orb.camera-motion .battlefield-scene,
   .orb.camera-motion .territory-shadow,
-  .orb.camera-motion .territory { transition: none; }
+  .orb.camera-motion .territory,
+  .stone-dial::after,
+  #reveal-territory .stone-dial::before,
+  #reveal-territory[aria-checked="true"] .stone-dial::after { transition: none; }
   .mist-drift { animation: none; }
   .cell.burst::after { animation: none; opacity: .45; transform: scale(.55); }
 }
