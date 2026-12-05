@@ -559,10 +559,10 @@ p, h1, h2, h3 { margin: 0; }
   min-height: 43px;
   padding: 4px 21px;
   translate: 0 -4px;
-  color: #06449b;
+  color: #101d2c;
   font: 700 .94rem/1.14 "Snell Roundhand", "Apple Chancery", "Segoe Script", "URW Chancery L", cursive;
   text-align: center;
-  text-shadow: 0 -.55px #071e4c9c, 0 .65px #f7d99aa8;
+  text-shadow: 0 -.55px #07101e9c, 0 .65px #f7d99aa8;
 }
 .battle-note::before {
   --plate-art: url("./assets/bronze-status-plate.webp");
@@ -830,8 +830,8 @@ p, h1, h2, h3 { margin: 0; }
     drop-shadow(0 0 7px #ffcb63) drop-shadow(0 0 14px #ff912dc4);
 }
 .spell:disabled { pointer-events: none; }
-.spell:disabled::before { filter: brightness(.84) saturate(.62) drop-shadow(0 3px 4px #150c06af); }
-.spell:disabled .spell-icon { filter: saturate(.52); }
+.spell:disabled::before { filter: brightness(.76) saturate(.62) drop-shadow(0 3px 4px #150c06af); }
+.spell:disabled .spell-icon { filter: brightness(.88) saturate(.52); }
 .spell-icon {
   position: relative;
   top: calc(4px + var(--spell-icon-offset, 0px));
