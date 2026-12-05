@@ -196,7 +196,7 @@ p, h1, h2, h3 { margin: 0; }
   align-items: flex-start;
 }
 .duel {
-  --glass-radius: 494px;
+  --glass-radius: 479px;
   --cradle-width: 928px;
   --pedestal-width: calc(1.12 * var(--cradle-width));
   position: relative;
@@ -224,15 +224,22 @@ p, h1, h2, h3 { margin: 0; }
   background: radial-gradient(ellipse, #0b0502e8 18%, #120904a3 49%, transparent 73%);
   pointer-events: none;
 }
-.scrying-orb::after {
+.cradle-back, .scrying-orb::after {
   position: absolute;
   content: "";
-  z-index: 2;
   inset: auto -6% -36px;
   height: 190px;
   background: url("./assets/orb-cradle.webp") center / 100% 100% no-repeat;
   pointer-events: none;
+}
+.cradle-back {
+  z-index: -1;
   filter: drop-shadow(0 6px 5px #100601cb);
+}
+.scrying-orb::after {
+  z-index: 2;
+  /* The upper arms wrap behind the glass, while the lower lip sits in front. */
+  mask-image: linear-gradient(transparent 38%, #000 48%);
 }
 .orb {
   --camera-duration: 700ms;
