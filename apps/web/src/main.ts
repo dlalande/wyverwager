@@ -35,7 +35,7 @@ const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const STATUS_READ_MS = 250;
+const OVERVIEW_STATUS_READ_MS = 500;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -149,7 +149,9 @@ function scheduleOpponent(messageWritten?: Promise<unknown>) {
       writingPlayerAttack = null;
       render();
     }
-    if (!reducedMotion.matches) return new Promise<void>(resolve => window.setTimeout(resolve, STATUS_READ_MS));
+    if (!session.viewOptions.zoomEnabled && !reducedMotion.matches) {
+      return new Promise<void>(resolve => window.setTimeout(resolve, OVERVIEW_STATUS_READ_MS));
+    }
   });
   opponentTimer = window.setTimeout(async () => {
     await statusReady;
