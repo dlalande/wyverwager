@@ -73,6 +73,9 @@ function dragonName(id: DragonId) {
 }
 
 function setMessage(message: string) {
+  for (const { name } of Object.values(ATTACK_SPELLS)) {
+    message = message.replaceAll(name, name.toLowerCase());
+  }
   if (statusMessage.textContent === message) return statusMessage.getAnimations()[0]?.finished.catch(() => {});
   for (const animation of statusMessage.getAnimations()) animation.cancel();
   statusMessage.textContent = message;
