@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
-import { dirname, extname, join, relative, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -69,11 +69,7 @@ function build() {
 
 function serve(mode) {
   const production = mode === "preview";
-  const assets = production
-    ? new Map(readdirSync(output, { recursive: true, withFileTypes: true })
-      .filter(entry => entry.isFile())
-      .map(entry => [relative(output, join(entry.parentPath, entry.name)).split(sep).join("/"), join(entry.parentPath, entry.name)]))
-    : collectFiles();
+  const sourcesByAsset = production ? null : collectFiles();
   const port = Number(process.env.PORT ?? (production ? 4173 : 5173));
   createServer((request, response) => {
     try {
@@ -83,19 +79,24 @@ function serve(mode) {
       }
       const pathname = new URL(request.url, "http://localhost").pathname;
       const asset = pathname === "/" ? "index.html" : pathname.slice(1);
-      const file = assets.get(asset);
-      if (!file) {
+      const file = production ? resolve(output, asset) : sourcesByAsset.get(asset);
+      const contentType = contentTypes[extname(asset)];
+      if (!file || !contentType || (production && !file.startsWith(output + sep))) {
         response.writeHead(404).end("Not found");
         return;
       }
       const data = production ? readFileSync(file) : readSource(file);
       response.writeHead(200, {
-        "Content-Type": contentTypes[extname(asset)],
+        "Content-Type": contentType,
         "Cache-Control": "no-cache",
         "X-Content-Type-Options": "nosniff",
       }).end(request.method === "HEAD" ? undefined : data);
     } catch (error) {
-      response.writeHead(error?.code === "ENOENT" ? 404 : 500).end("Unable to serve this file");
+      if (error?.code === "ENOENT" || error?.code === "ENOTDIR") {
+        response.writeHead(404).end("Not found");
+        return;
+      }
+      response.writeHead(500).end("Unable to serve this file");
       console.error(error);
     }
   }).listen(port, "127.0.0.1", () => console.log("Wyverwager is at http://127.0.0.1:" + port));
