@@ -23,6 +23,7 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
+const orbCradle = orb.parentElement!;
 const spellDeck = element("battle-controls");
 const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, verdantValley);
 const keepViewport = element("keep-viewport");
@@ -304,8 +305,8 @@ function positionRotateButton() {
   if (rotate.hidden || !placement) return;
 
   const cells = footprint(placement).map(cell => own.buttons[cellKey(cell)].getBoundingClientRect());
-  const field = orb.getBoundingClientRect();
-  const scale = field.width / orb.clientWidth;
+  const field = orbCradle.getBoundingClientRect();
+  const scale = field.width / orbCradle.clientWidth;
   if (!scale) return;
   const center = (Math.min(...cells.map(cell => cell.left)) + Math.max(...cells.map(cell => cell.right))) / 2;
   rotate.style.left = (center - field.left) / scale + "px";

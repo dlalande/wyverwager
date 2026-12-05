@@ -146,8 +146,10 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     const height = orb.clientHeight;
     if (!width || !height) return;
 
-    // The deck is positioned relative to the same cradle as the orb. Keep cells above its top edge.
-    const playableHeight = spellDeck.hidden ? height : Math.min(height, spellDeck.offsetTop - 10);
+    // Frame the focused grid in the portion of the lens inside the stage and above the deck.
+    const visibleTop = -orb.offsetTop;
+    const visibleHeight = height - visibleTop;
+    const playableHeight = spellDeck.hidden ? height : Math.min(height, spellDeck.offsetTop + visibleTop - 10);
     const focus = current && current !== "both" ? current : null;
     let scale: number;
     let x: number;
@@ -157,8 +159,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       const left = Math.min(groundPoint(focus, 0, 0).x, groundPoint(focus, BOARD_SIZE, 0).x);
       const right = Math.max(groundPoint(focus, 0, BOARD_SIZE).x, groundPoint(focus, BOARD_SIZE, BOARD_SIZE).x);
       const fieldWidth = right - left;
-      const top = height * FOCUS_TOP;
-      const bottom = Math.min(height * FOCUS_BOTTOM, playableHeight - 14);
+      const top = visibleTop + visibleHeight * FOCUS_TOP;
+      const bottom = Math.min(visibleTop + visibleHeight * FOCUS_BOTTOM, playableHeight - 14);
       scale = Math.min(width * (1 - 2 * FOCUS_INSET_X) / fieldWidth,
         (bottom - top) / fieldHeight);
       const centerX = (left + right) / 2;

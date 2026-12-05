@@ -196,8 +196,9 @@ p, h1, h2, h3 { margin: 0; }
   align-items: flex-start;
 }
 .duel {
-  --glass-radius: 464px;
-  --pedestal-width: calc(2.24 * var(--glass-radius));
+  --glass-radius: 494px;
+  --cradle-width: 928px;
+  --pedestal-width: calc(1.12 * var(--cradle-width));
   position: relative;
   width: var(--pedestal-width);
   /* Bring the widest part of the base to the 1200px safe-area edges. */
@@ -208,7 +209,8 @@ p, h1, h2, h3 { margin: 0; }
 .scrying-orb {
   position: relative;
   z-index: 2;
-  width: calc(2 * var(--glass-radius));
+  width: var(--cradle-width);
+  height: 650px;
   margin: 0 auto;
   isolation: isolate;
   filter: drop-shadow(0 3px 7px #e4b2733b);
@@ -235,8 +237,13 @@ p, h1, h2, h3 { margin: 0; }
 .orb {
   --camera-duration: 700ms;
   --camera-ease: var(--camera-duration) cubic-bezier(.22, .7, .24, 1);
-  position: relative;
-  height: 650px;
+  /* Keep the bottom of the glass seated while its larger circle rises above the stage. */
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(2 * var(--glass-radius));
+  height: calc(100% + 2 * var(--glass-radius) - var(--cradle-width));
+  translate: -50% 0;
   isolation: isolate;
 }
 .layout[data-phase="battle"] .orb { --camera-duration: 1400ms; }
