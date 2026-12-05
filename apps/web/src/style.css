@@ -278,14 +278,13 @@ p, h1, h2, h3 { margin: 0; }
   transform-origin: top left;
 }
 .terrain, .territory-shadow, .mist-drift, .mist-drift::before, .mist-drift::after,
-.crystal-glass, .crystal-glass::before {
+.crystal-glass {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
-.mist-drift::before, .mist-drift::after,
-.crystal-glass::before { content: ""; }
+.mist-drift::before, .mist-drift::after { content: ""; }
 .valley-mist {
   position: absolute;
   overflow: hidden;
@@ -338,13 +337,23 @@ p, h1, h2, h3 { margin: 0; }
   z-index: 2;
   background: linear-gradient(0deg, #16102672, transparent 16%);
 }
-.crystal-glass::before {
-  /* Register the full optical image to the circle before the cradle crops its base. */
-  bottom: auto;
+.crystal-glass::before, .crystal-contact-light::before, .crystal-contact-light::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
   aspect-ratio: 1;
   background: url("./assets/crystal-lighting.webp") center / 100% 100% no-repeat;
-  scale: 1.018;
-  opacity: .74;
+  scale: 1.018 -1.018;
+}
+.crystal-glass::before { opacity: .52; }
+/* Rotate the flipped highlights up the circle so the cradle does not hide them. */
+.crystal-contact-light::before {
+  rotate: 38deg;
+  mask-image: conic-gradient(transparent 294deg, #000 306deg 333deg, transparent 350deg);
+}
+.crystal-contact-light::after {
+  rotate: -35deg;
+  mask-image: conic-gradient(transparent 19deg, #000 31deg 50deg, transparent 70deg);
 }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
