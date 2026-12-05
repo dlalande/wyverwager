@@ -238,8 +238,8 @@ p, h1, h2, h3 { margin: 0; }
 }
 .scrying-orb::after {
   z-index: 2;
-  /* The upper arms wrap behind the glass, while the lower lip sits in front. */
-  mask-image: linear-gradient(transparent 38%, #000 48%);
+  /* Follow the raised bronze shoulders where they pass in front of the rim. */
+  clip-path: polygon(0 28%, 4% 17%, 9% 30%, 18% 39%, 82% 39%, 91% 30%, 96% 17%, 100% 28%, 100% 100%, 0 100%);
 }
 .orb {
   --camera-duration: 700ms;
@@ -334,7 +334,7 @@ p, h1, h2, h3 { margin: 0; }
 .crystal-reflections {
   z-index: 1;
   mix-blend-mode: screen;
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 78%, #0009 89%, #000 96%);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 86%, #0007 94%, #000 99%);
 }
 .crystal-reflections::before, .crystal-reflections::after, .lantern-reflection {
   position: absolute;
@@ -343,22 +343,22 @@ p, h1, h2, h3 { margin: 0; }
   height: 270px;
   background: url("./assets/tower-keep-wide.webp") var(--reflection-crop) / 1080px 450px no-repeat;
   mask-image: radial-gradient(ellipse closest-side, #000 35%, transparent 100%);
-  filter: blur(.65px) saturate(.86) contrast(1.25);
+  filter: blur(4px) saturate(.7);
 }
-/* Reproject the keep's two windows and its table lantern along the curved edge. */
+/* Keep the room's light near the rim as soft color and shape. */
 .crystal-reflections::before {
   --reflection-crop: -153px -3px;
   left: 3.5%;
   top: 22%;
   transform: rotate(17deg) skewY(-20deg);
-  opacity: .46;
+  opacity: .19;
 }
 .crystal-reflections::after {
   --reflection-crop: -790px -2px;
   right: 3.8%;
   top: 23%;
   transform: rotate(-16deg) skewY(18deg);
-  opacity: .43;
+  opacity: .15;
 }
 .lantern-reflection {
   --reflection-crop: -851px -206px;
@@ -367,27 +367,28 @@ p, h1, h2, h3 { margin: 0; }
   width: 108px;
   height: 152px;
   transform: rotate(12deg) scaleX(-1);
-  opacity: .49;
+  opacity: .12;
 }
 .crystal-glass {
   z-index: 2;
   /* Hide the edge effects behind a clear center so the grid and dragons stay crisp. */
   background:
-    radial-gradient(ellipse 12% 7% at 21% 17%, #fff2cd24, transparent 92%),
-    radial-gradient(ellipse 5% 16% at 95% 69%, #b7d9ff20, transparent 86%),
-    radial-gradient(circle var(--glass-curve), transparent 90%, #141c2c27 96%, #1a183342 98.7%, #e0e6ff3b 99.7%, #fff6da8c 100%),
-    linear-gradient(0deg, #18102e80, transparent 13%);
+    radial-gradient(ellipse 18% 12% at 10% 31%, #ffd4942b, transparent 90%),
+    radial-gradient(ellipse 9% 16% at 96% 43%, #9eadff20, transparent 90%),
+    radial-gradient(circle var(--glass-curve), transparent 78%, #2519360c 87%, #17192d32 96.8%,
+      #110e254d 98.5%, #c4dbfc29 99.35%, #fff4da70 100%),
+    linear-gradient(0deg, #16102684, transparent 16%);
 }
 .crystal-glass::before {
-  background: radial-gradient(circle var(--glass-curve), transparent 96.2%, #879bfc24 97.1%, #a7e1ff59 97.75%,
-    #ffc9a738 98.12%, transparent 98.55%, #faf1f933 99.22%, #eaf7ff8c 99.75%, transparent 100%);
+  background: radial-gradient(circle var(--glass-curve), transparent 95.8%, #826cf51e 96.7%, #88caff44 97.35%,
+    #f7aa9842 97.75%, transparent 98.35%, #b9d6fa44 99.15%, #fff9e7a1 99.7%, transparent 100%);
 }
 .crystal-glass::after {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 97.45%, #000 99.55%, #000);
-  background: conic-gradient(from 295deg at var(--glass-center), transparent 6deg, #ffd4aa76 15deg, #fff8e9 21deg,
-    #ff9d6780 25deg, transparent 36deg, #9babff68 65deg, #e6bdff8c 101deg, #ffc29b9c 113deg,
-    #fff6df 119deg, #e9a97055 125deg, transparent 136deg 240deg, #cabafa40 244deg, #fff5da 297deg,
-    #f3ad8080 302deg, transparent 316deg);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 96.1%, #000 98.3% 99.3%, transparent 100%);
+  background: conic-gradient(at var(--glass-center), #a5b9ff42, transparent 25deg, #dca7ff9c 46deg,
+    #add8ffbd 54deg, #ffbd828c 65deg, transparent 80deg, #fff4d9aa 98deg, #ffc78e41 113deg,
+    transparent 126deg 234deg, #ffc88177 251deg, transparent 268deg, #ffae725e 282deg,
+    #fff2cb 301deg, #ffb262a3 306deg, #d19bff81 319deg, #91c4ff52 333deg, #a5b9ff42);
 }
 .crystal-flares {
   z-index: 3;
@@ -407,15 +408,15 @@ p, h1, h2, h3 { margin: 0; }
   rotate: var(--flare-angle);
   scale: var(--flare-scale, 1);
   background:
-    radial-gradient(ellipse 12px 6px, #fffef5 24%, #fff4ce 58%, transparent),
-    radial-gradient(ellipse 74px 3px, #fffdf4 12%, var(--flare-light) 43%, transparent),
-    radial-gradient(ellipse 2px 31px, #fffcf2, var(--flare-light) 38%, transparent),
-    radial-gradient(ellipse 46px 16px, var(--flare-light), transparent 95%);
+    radial-gradient(ellipse 11px 4px, #fffef5 28%, #fff1cf 52%, transparent),
+    radial-gradient(ellipse 76px 2.5px, #fffdf4 12%, var(--flare-light) 42%, transparent),
+    radial-gradient(ellipse 1.5px 29px, #fffcf2, var(--flare-light) 32%, transparent),
+    radial-gradient(ellipse 49px 18px, var(--flare-light), transparent 95%);
 }
-.flare--upper-left { --flare-x: 15.5%; --flare-y: 21.5%; --flare-angle: -46deg; --flare-light: #ffc582e5; }
-.flare--upper-right { --flare-x: 84.7%; --flare-y: 22.2%; --flare-angle: 48deg; --flare-light: #b9ccfff0; }
-.flare--lower-left { --flare-x: 1.7%; --flare-y: 79%; --flare-angle: 81deg; --flare-light: #ffe1a5a2; --flare-scale: .62; }
-.flare--lower-right { --flare-x: 98.5%; --flare-y: 80%; --flare-angle: 98deg; --flare-light: #ffb95df5; --flare-scale: .88; }
+.flare--upper-left { --flare-x: 9.7%; --flare-y: 30%; --flare-angle: -55deg; --flare-light: #ffc582e5; --flare-scale: 1.24; }
+.flare--upper-right { --flare-x: 91%; --flare-y: 31.5%; --flare-angle: 56deg; --flare-light: #c6bcffa0; --flare-scale: .86; }
+.flare--lower-left { --flare-x: 1.2%; --flare-y: 71.5%; --flare-angle: 88deg; --flare-light: #ffe1a583; --flare-scale: .55; }
+.flare--lower-right { --flare-x: 98.4%; --flare-y: 74%; --flare-angle: 94deg; --flare-light: #ffbf78c4; --flare-scale: .85; }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
