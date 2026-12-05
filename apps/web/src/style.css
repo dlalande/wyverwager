@@ -532,15 +532,15 @@ p, h1, h2, h3 { margin: 0; }
   place-items: center;
   min-height: 49px;
   padding: 5px 19px;
-  color: #ffddba;
-  border: 2px solid #ba8b52;
+  color: #742016;
+  border: 2px solid #d3a563;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #ffe5a90d 0 1px, #27100616 1px 2px),
-    linear-gradient(145deg, #773b22, #452117 46%, #51291a 76%, #7c4527);
-  box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #d0a0668c, inset 0 1px 4px #221009bd;
+  background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
+    linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
+  box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
   font: 700 .94rem/1.14 "Snell Roundhand", "Apple Chancery", "Segoe Script", "URW Chancery L", cursive;
   text-align: center;
-  text-shadow: 0 1px 1px #28100d, 0 0 2px #ff806a, 0 0 5px #ff371ce0, 0 0 9px #d92223a8;
+  text-shadow: 0 0 1px #ffe4b0, 0 0 3px #f34a35d9, 0 0 7px #e3352d89;
 }
 .battle-note::before, .battle-note::after {
   position: absolute;
