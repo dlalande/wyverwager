@@ -227,7 +227,7 @@ p, h1, h2, h3 { margin: 0; }
 .cradle-back, .scrying-orb::after {
   position: absolute;
   content: "";
-  inset: auto -6% -36px;
+  inset: auto -5% -36px;
   height: 190px;
   background: url("./assets/orb-cradle.webp") center / 100% 100% no-repeat;
   pointer-events: none;
@@ -382,11 +382,13 @@ p, h1, h2, h3 { margin: 0; }
     linear-gradient(0deg, #16102672, transparent 16%);
 }
 .crystal-glass::before {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 94%, #0002 96%, #0008 97.4%,
-    transparent 98.3%, #000a 99.6%, transparent 100%);
-  background: conic-gradient(at var(--glass-center), transparent 12deg, #8da9ed70 38deg, #d695ee9e 56deg,
-    transparent 87deg, #dfa47c66 108deg, transparent 139deg 221deg, #ef996c80 244deg, transparent 273deg,
-    #f5c18ba8 300deg, #8ba9f2a3 321deg, transparent 348deg);
+  /* The inner sheen follows a shallower ellipse inside the spherical outline. */
+  mask-image: radial-gradient(ellipse calc(.985 * var(--glass-radius)) calc(.82 * var(--glass-radius)) at var(--glass-center),
+    transparent 85%, #0002 90%, #0009 95%, #0003 98%, #0009 102%, #0002 107%, #0007 112%, transparent 124%);
+  background: conic-gradient(at var(--glass-center), #8da9ed22, #a9bbff48 23deg, #deacffab 45deg,
+    #9e96f078 56deg, transparent 78deg, #ffd09688 105deg, #98caff75 125deg, #dd9eff3f 154deg,
+    transparent 178deg 205deg, #b7cfff62 225deg, #ffa46d95 247deg, transparent 272deg,
+    #ffcb8cc7 303deg, #98b9ffc2 325deg, #8da9ed22);
 }
 .crystal-glass::after {
   mask-image: radial-gradient(circle var(--glass-curve), transparent 96.1%, #0004 98%, #000 99.5%, transparent 100%);
