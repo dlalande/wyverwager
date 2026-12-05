@@ -334,26 +334,23 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="own"] .rival-shadow,
 .orb[data-camera="rival"] .own-shadow { opacity: 0; }
 .crystal-glass {
-  z-index: 2;
   background: linear-gradient(0deg, #16102672, transparent 16%);
 }
-.crystal-glass::before, .crystal-contact-light::before, .crystal-contact-light::after {
+.crystal-glass::before, .crystal-glass::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   aspect-ratio: 1;
-  background: url("./assets/crystal-lighting.webp") center / 100% 100% no-repeat;
-  scale: 1.018 -1.018;
+  background: url("./assets/crystal-contact-lighting.webp") center / 100% 100% no-repeat;
+  scale: 1.02;
+  mix-blend-mode: screen;
+  opacity: .66;
 }
-.crystal-glass::before { opacity: .52; }
-/* Rotate the flipped highlights up the circle so the cradle does not hide them. */
-.crystal-contact-light::before {
-  rotate: 38deg;
-  mask-image: conic-gradient(transparent 294deg, #000 306deg 333deg, transparent 350deg);
-}
-.crystal-contact-light::after {
-  rotate: -35deg;
-  mask-image: conic-gradient(transparent 19deg, #000 31deg 50deg, transparent 70deg);
+.crystal-glass::after {
+  /* Lift the lantern catchlight into view above the front shoulder. */
+  rotate: -9deg;
+  scale: .99;
+  mask-image: conic-gradient(transparent 89deg, #000 97deg 111deg, transparent 122deg);
 }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
