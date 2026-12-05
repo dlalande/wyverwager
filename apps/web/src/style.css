@@ -273,14 +273,14 @@ p, h1, h2, h3 { margin: 0; }
   transform-origin: top left;
 }
 .terrain, .territory-shadow, .mist-drift, .mist-drift::before, .mist-drift::after,
-.crystal-glass, .crystal-glass::before, .crystal-glass::after {
+.crystal-glass, .crystal-glass::before {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
 .mist-drift::before, .mist-drift::after,
-.crystal-glass::before, .crystal-glass::after { content: ""; }
+.crystal-glass::before { content: ""; }
 .valley-mist {
   position: absolute;
   overflow: hidden;
@@ -329,101 +329,17 @@ p, h1, h2, h3 { margin: 0; }
 }
 .orb[data-camera="own"] .rival-shadow,
 .orb[data-camera="rival"] .own-shadow { opacity: 0; }
-.crystal-reflections, .crystal-flares {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.crystal-reflections {
-  z-index: 1;
-  mix-blend-mode: screen;
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 86%, #0007 94%, #000 99%);
-}
-.crystal-reflections::before, .crystal-reflections::after, .lantern-reflection {
-  position: absolute;
-  content: "";
-  width: 142px;
-  height: 270px;
-  background: url("./assets/tower-keep-wide.webp") var(--reflection-crop) / 1080px 450px no-repeat;
-  mask-image: radial-gradient(ellipse closest-side, #000 35%, transparent 100%);
-  filter: blur(4px) saturate(.7);
-}
-/* Keep the room's light near the rim as soft color and shape. */
-.crystal-reflections::before {
-  --reflection-crop: -153px -3px;
-  left: 3.5%;
-  top: 22%;
-  transform: rotate(17deg) skewY(-20deg);
-  opacity: .13;
-}
-.crystal-reflections::after {
-  --reflection-crop: -790px -2px;
-  right: 3.8%;
-  top: 23%;
-  transform: rotate(-16deg) skewY(18deg);
-  opacity: .11;
-}
-.lantern-reflection {
-  --reflection-crop: -851px -206px;
-  right: -.3%;
-  top: 67%;
-  width: 108px;
-  height: 152px;
-  transform: rotate(12deg) scaleX(-1);
-  opacity: .08;
-}
 .crystal-glass {
   z-index: 2;
-  /* Hide the edge effects behind a clear center so the grid and dragons stay crisp. */
-  background:
-    radial-gradient(ellipse 18% 12% at 10% 31%, #ffd4942b, transparent 90%),
-    radial-gradient(ellipse 9% 16% at 96% 43%, #9eadff20, transparent 90%),
-    radial-gradient(circle var(--glass-curve), transparent 76%, #16182c08 85%, #1f183020 94%, #1710273d 100%),
-    linear-gradient(0deg, #16102672, transparent 16%);
+  background: linear-gradient(0deg, #16102672, transparent 16%);
 }
 .crystal-glass::before {
-  /* The inner sheen follows a shallower ellipse inside the spherical outline. */
-  mask-image: radial-gradient(ellipse calc(.985 * var(--glass-radius)) calc(.82 * var(--glass-radius)) at var(--glass-center),
-    transparent 85%, #0002 90%, #0009 95%, #0003 98%, #0009 102%, #0002 107%, #0007 112%, transparent 124%);
-  background: conic-gradient(at var(--glass-center), #8da9ed22, #a9bbff48 23deg, #deacffab 45deg,
-    #9e96f078 56deg, transparent 78deg, #ffd09688 105deg, #98caff75 125deg, #dd9eff3f 154deg,
-    transparent 178deg 205deg, #b7cfff62 225deg, #ffa46d95 247deg, transparent 272deg,
-    #ffcb8cc7 303deg, #98b9ffc2 325deg, #8da9ed22);
+  /* Register the full optical image to the circle before the cradle crops its base. */
+  bottom: auto;
+  aspect-ratio: 1;
+  background: url("./assets/crystal-lighting.webp") center / 100% 100% no-repeat;
+  opacity: .74;
 }
-.crystal-glass::after {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 96.1%, #0004 98%, #000 99.5%, transparent 100%);
-  background: conic-gradient(at var(--glass-center), #a5b9ff42, transparent 25deg, #dca7ff9c 46deg,
-    #add8ffbd 54deg, #ffbd828c 65deg, transparent 80deg, #fff4d9aa 98deg, #ffc78e41 113deg,
-    transparent 126deg 234deg, #ffc88177 251deg, transparent 268deg, #ffae725e 282deg,
-    #fff2cb 301deg, #ffb262a3 306deg, #d19bff81 319deg, #91c4ff52 333deg, #a5b9ff42);
-}
-.crystal-flares {
-  z-index: 3;
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(ellipse 2.2% 1.2% at 22% 28%, #ffc37137, transparent),
-    radial-gradient(ellipse 1.8% 1% at 75% 34%, #b8ddff44, transparent),
-    radial-gradient(ellipse 1.9% 1.2% at 69% 39%, #dba9fd31, transparent);
-}
-.crystal-flare {
-  position: absolute;
-  left: var(--flare-x);
-  top: var(--flare-y);
-  width: 156px;
-  height: 82px;
-  translate: -50% -50%;
-  rotate: var(--flare-angle);
-  scale: var(--flare-scale, 1);
-  background:
-    radial-gradient(ellipse 11px 4px, #fffef5 28%, #fff1cf 52%, transparent),
-    radial-gradient(ellipse 76px 2.5px, #fffdf4 12%, var(--flare-light) 42%, transparent),
-    radial-gradient(ellipse 1.5px 29px, #fffcf2, var(--flare-light) 32%, transparent),
-    radial-gradient(ellipse 49px 18px, var(--flare-light), transparent 95%);
-}
-.flare--upper-left { --flare-x: 9.7%; --flare-y: 30%; --flare-angle: -55deg; --flare-light: #ffc582e5; --flare-scale: 1.24; }
-.flare--upper-right { --flare-x: 91%; --flare-y: 31.5%; --flare-angle: 56deg; --flare-light: #c6bcffa0; --flare-scale: .86; }
-.flare--lower-left { --flare-x: 1.2%; --flare-y: 71.5%; --flare-angle: 88deg; --flare-light: #ffe1a583; --flare-scale: .55; }
-.flare--lower-right { --flare-x: 98.4%; --flare-y: 74%; --flare-angle: 94deg; --flare-light: #ffbf78c4; --flare-scale: .85; }
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }
