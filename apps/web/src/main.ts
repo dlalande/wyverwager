@@ -106,7 +106,7 @@ function setMessage(message: string) {
     written += line.width;
     return [start, frame(x(line.right) + 5)];
   });
-  const duration = Math.min(2900, Math.max(900, message.length * 34)) / .75;
+  const duration = Math.min(3867, Math.max(1200, message.length * 30));
   const writing = statusMessage.animate(keyframes, { duration });
   return writing.finished.catch(() => {});
 }
