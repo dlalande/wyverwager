@@ -360,6 +360,29 @@ p, h1, h2, h3 { margin: 0; }
   scale: .99;
   mask-image: conic-gradient(transparent 89deg, #000 97deg 111deg, transparent 122deg);
 }
+.glass-study .crystal-glass {
+  --glass-study-light: url("./assets/crystal-study-reflections.webp");
+  background:
+    radial-gradient(ellipse 10% 12% at 3% 88%, #26160d70, transparent),
+    radial-gradient(ellipse 10% 12% at 97% 88%, #26160d70, transparent),
+    linear-gradient(0deg, #16102672, transparent 16%);
+}
+.glass-study .orb-view {
+  mask-image: radial-gradient(circle var(--glass-curve), #000 99%, transparent 100%);
+}
+.glass-study .crystal-glass::before {
+  /* Reflect onto the lens, independent of the live scene and its camera transform. */
+  background-image: var(--glass-study-light);
+  scale: 1.014;
+  opacity: .9;
+}
+.glass-study .crystal-glass::after {
+  background-image: var(--glass-study-light);
+  rotate: 8deg;
+  scale: 1.005;
+  opacity: .86;
+  mask-image: conic-gradient(transparent 234deg, #000 245deg 258deg, transparent 269deg);
+}
 .territory { position: absolute; }
 .orb[data-camera="own"] .rival,
 .orb[data-camera="rival"] .own { visibility: hidden; opacity: 0; }

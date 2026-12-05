@@ -23,6 +23,7 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
 const ownBoard = element("own-board");
 const rivalBoard = element("rival-board");
 const orb = element("orb");
+orb.classList.toggle("glass-study", new URLSearchParams(location.search).get("glass") === "study");
 const orbCradle = orb.parentElement!;
 const spellDeck = element("battle-controls");
 const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, verdantValley);
