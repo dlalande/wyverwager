@@ -106,6 +106,8 @@ p, h1, h2, h3 { margin: 0; }
   align-items: start;
   align-self: start;
   justify-self: start;
+  scale: .9;
+  transform-origin: top left;
   text-shadow: 0 2px 4px #130a05;
 }
 .dueler--rival {
@@ -113,6 +115,7 @@ p, h1, h2, h3 { margin: 0; }
   grid-template-columns: 1fr var(--portrait-column);
   grid-template-areas: "stats portrait" ". name";
   justify-self: end;
+  transform-origin: top right;
 }
 .dueler::before {
   position: absolute;
@@ -277,7 +280,7 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0;
   overflow: hidden;
   /* Fade the scene beneath the painted rim so no terrain shows outside the highlight. */
-  mask-image: radial-gradient(circle var(--glass-curve), #000 98.35%, transparent 99.1%);
+  mask-image: radial-gradient(circle var(--glass-curve), #000 99%, transparent 100%);
 }
 .orb-lens.refractive .orb-view { filter: url("#crystal-refraction"); }
 .battlefield-scene {
@@ -342,42 +345,24 @@ p, h1, h2, h3 { margin: 0; }
 .orb[data-camera="own"] .rival-shadow,
 .orb[data-camera="rival"] .own-shadow { opacity: 0; }
 .crystal-glass {
-  background: linear-gradient(0deg, #16102672, transparent 16%);
-}
-.crystal-glass::before, .crystal-glass::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 1;
-  background: url("./assets/crystal-contact-lighting.webp") center / 100% 100% no-repeat;
-  scale: 1.02;
-  mix-blend-mode: screen;
-  opacity: .66;
-}
-.crystal-glass::after {
-  /* Lift the lantern catchlight into view above the front shoulder. */
-  rotate: -9deg;
-  scale: .99;
-  mask-image: conic-gradient(transparent 89deg, #000 97deg 111deg, transparent 122deg);
-}
-.glass-study .crystal-glass {
-  --glass-study-light: url("./assets/crystal-study-reflections.webp");
   background:
     radial-gradient(ellipse 10% 12% at 3% 88%, #26160d70, transparent),
     radial-gradient(ellipse 10% 12% at 97% 88%, #26160d70, transparent),
     linear-gradient(0deg, #16102672, transparent 16%);
 }
-.glass-study .orb-view {
-  mask-image: radial-gradient(circle var(--glass-curve), #000 99%, transparent 100%);
-}
-.glass-study .crystal-glass::before {
+.crystal-glass::before, .crystal-glass::after {
   /* Reflect onto the lens, independent of the live scene and its camera transform. */
-  background-image: var(--glass-study-light);
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  background: url("./assets/crystal-reflections.webp") center / 100% 100% no-repeat;
   scale: 1.014;
+  mix-blend-mode: screen;
   opacity: .9;
 }
-.glass-study .crystal-glass::after {
-  background-image: var(--glass-study-light);
+.crystal-glass::after {
+  /* Lift the lower-left catchlight above the front shoulder. */
   rotate: 8deg;
   scale: 1.005;
   opacity: .86;
