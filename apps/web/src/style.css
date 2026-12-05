@@ -500,7 +500,7 @@ p, h1, h2, h3 { margin: 0; }
   margin: 8px auto 0;
   padding: 4px 42px 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 268px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 316px minmax(0, 1fr);
   align-items: center;
   gap: 19px;
   filter: drop-shadow(0 6px 5px #120803b3);
@@ -530,14 +530,19 @@ p, h1, h2, h3 { margin: 0; }
   grid-area: 1 / 2;
   display: grid;
   place-items: center;
-  min-height: 49px;
-  padding: 5px 19px;
+  min-height: 43px;
+  padding: 2px 19px;
+  translate: 0 -4px;
   color: #742016;
-  border: 2px solid #d3a563;
-  border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #ffe5a921 0 1px, #73401c08 1px 2px),
-    linear-gradient(145deg, #deb575, #f9dea1 45%, #e2b873 81%, #c99754);
-  box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #a87643, inset 0 1px 4px #fff2c8;
+  border: 2px solid #c09a63;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse 42% 85% at 3% 110%, #5a664b9c, transparent),
+    radial-gradient(ellipse 34% 76% at 97% -5%, #626d4f8a, transparent),
+    radial-gradient(ellipse 29% 61% at 20% 15%, #805a322e, transparent),
+    repeating-linear-gradient(0deg, #ffe0af24 0 1px, #5a3e2b12 1px 2px),
+    linear-gradient(145deg, #b58a54, #ecd4a4 45%, #cda56d 78%, #9c7846);
+  box-shadow: 0 1px 2px #2d190a80, inset 0 0 0 1px #8e683e, inset 0 1px 4px #ffebbc9e;
   font: 700 .94rem/1.14 "Snell Roundhand", "Apple Chancery", "Segoe Script", "URW Chancery L", cursive;
   text-align: center;
   text-shadow: 0 0 1px #ffe4b0, 0 0 3px #f34a35d9, 0 0 7px #e3352d89;
