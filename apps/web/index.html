@@ -76,20 +76,28 @@
             <span class="cradle-back" aria-hidden="true"></span>
             <div class="orb" id="orb" data-camera="both">
               <div class="orb-lens">
-                <div class="battlefield-scene">
-                  <div class="terrain" aria-hidden="true"></div>
-                  <div class="territory-shadow own-shadow" aria-hidden="true" hidden>
-                    <div class="valley-mist"><div class="mist-drift"></div></div>
+                <svg class="crystal-optics" width="0" height="0" aria-hidden="true">
+                  <filter id="crystal-refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                    <feImage id="crystal-refraction-map" result="refraction" preserveAspectRatio="none"/>
+                    <feDisplacementMap in="SourceGraphic" in2="refraction" scale="48" xChannelSelector="R" yChannelSelector="G"/>
+                  </filter>
+                </svg>
+                <div class="orb-view">
+                  <div class="battlefield-scene">
+                    <div class="terrain" aria-hidden="true"></div>
+                    <div class="territory-shadow own-shadow" aria-hidden="true" hidden>
+                      <div class="valley-mist"><div class="mist-drift"></div></div>
+                    </div>
+                    <div class="territory-shadow rival-shadow" aria-hidden="true">
+                      <div class="valley-mist"><div class="mist-drift"></div></div>
+                    </div>
+                    <section class="territory own" aria-label="Your territory">
+                      <div class="board" id="own-board" role="group" aria-label="Your grid"></div>
+                    </section>
+                    <section class="territory rival" aria-label="Your opponent’s territory">
+                      <div class="board" id="rival-board" role="group" aria-label="Your opponent’s grid"></div>
+                    </section>
                   </div>
-                  <div class="territory-shadow rival-shadow" aria-hidden="true">
-                    <div class="valley-mist"><div class="mist-drift"></div></div>
-                  </div>
-                  <section class="territory own" aria-label="Your territory">
-                    <div class="board" id="own-board" role="group" aria-label="Your grid"></div>
-                  </section>
-                  <section class="territory rival" aria-label="Your opponent’s territory">
-                    <div class="board" id="rival-board" role="group" aria-label="Your opponent’s grid"></div>
-                  </section>
                 </div>
                 <div class="crystal-reflections" aria-hidden="true"><span class="lantern-reflection"></span></div>
                 <div class="crystal-glass" aria-hidden="true"></div>

@@ -44,7 +44,36 @@ function groundProjection(width: number, height: number, farEdgeLean: number) {
   return new DOMMatrix(matrix);
 }
 
+function createRefractionMap(width: number, height: number) {
+  const radius = width / 2;
+  const map = document.createElement("canvas");
+  map.width = Math.ceil(width / 4);
+  map.height = Math.ceil(height / 4);
+  const context = map.getContext("2d");
+  if (!context) return;
+
+  const image = context.createImageData(map.width, map.height);
+  for (let row = 0; row < map.height; row++) {
+    const y = (row + .5) / map.height * height - radius;
+    for (let column = 0; column < map.width; column++) {
+      const x = (column + .5) / map.width * width - radius;
+      const distance = Math.hypot(x, y);
+      // Sample inward at the edge and taper to neutral before the playable grids.
+      const edge = clamp((distance / radius - .85) / .15, 0, 1);
+      const bend = 110 * edge ** 2 / Math.max(1, distance);
+      const pixel = 4 * (row * map.width + column);
+      image.data[pixel] = 128 - x * bend;
+      image.data[pixel + 1] = 128 - y * bend;
+      image.data[pixel + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  return map.toDataURL();
+}
+
 export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
+  const lens = orb.querySelector<HTMLElement>(".orb-lens")!;
+  const refraction = lens.querySelector<SVGFEImageElement>("#crystal-refraction-map")!;
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   const { artwork, width: artWidth, height: artHeight, fields, mist } = location;
   scene.style.width = px(artWidth);
@@ -140,11 +169,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   const revealedKeys: Partial<Record<typeof sides[number], string>> = {};
 
   let current: CameraView | undefined;
+  let refractionInitialized = false;
 
   function frame() {
     const width = orb.clientWidth;
     const height = orb.clientHeight;
     if (!width || !height) return;
+    if (!refractionInitialized) {
+      refractionInitialized = true;
+      const map = createRefractionMap(width, height);
+      if (map) {
+        refraction.setAttribute("href", map);
+        lens.classList.add("refractive");
+      }
+    }
 
     // Frame the focused grid in the portion of the lens inside the stage and above the deck.
     const visibleTop = -orb.offsetTop;

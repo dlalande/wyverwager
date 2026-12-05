@@ -196,7 +196,7 @@ p, h1, h2, h3 { margin: 0; }
   align-items: flex-start;
 }
 .duel {
-  --glass-radius: 479px;
+  --glass-radius: 470px;
   --cradle-width: 928px;
   --pedestal-width: calc(1.12 * var(--cradle-width));
   position: relative;
@@ -264,6 +264,9 @@ p, h1, h2, h3 { margin: 0; }
   clip-path: circle(var(--glass-curve));
   background: #253a2d;
 }
+.crystal-optics { position: absolute; pointer-events: none; }
+.orb-view { position: absolute; inset: 0; overflow: hidden; }
+.orb-lens.refractive .orb-view { filter: url("#crystal-refraction"); }
 .battlefield-scene {
   position: absolute;
   inset: 0 auto auto 0;
@@ -351,14 +354,14 @@ p, h1, h2, h3 { margin: 0; }
   left: 3.5%;
   top: 22%;
   transform: rotate(17deg) skewY(-20deg);
-  opacity: .19;
+  opacity: .13;
 }
 .crystal-reflections::after {
   --reflection-crop: -790px -2px;
   right: 3.8%;
   top: 23%;
   transform: rotate(-16deg) skewY(18deg);
-  opacity: .15;
+  opacity: .11;
 }
 .lantern-reflection {
   --reflection-crop: -851px -206px;
@@ -367,7 +370,7 @@ p, h1, h2, h3 { margin: 0; }
   width: 108px;
   height: 152px;
   transform: rotate(12deg) scaleX(-1);
-  opacity: .12;
+  opacity: .08;
 }
 .crystal-glass {
   z-index: 2;
@@ -375,16 +378,18 @@ p, h1, h2, h3 { margin: 0; }
   background:
     radial-gradient(ellipse 18% 12% at 10% 31%, #ffd4942b, transparent 90%),
     radial-gradient(ellipse 9% 16% at 96% 43%, #9eadff20, transparent 90%),
-    radial-gradient(circle var(--glass-curve), transparent 78%, #2519360c 87%, #17192d32 96.8%,
-      #110e254d 98.5%, #c4dbfc29 99.35%, #fff4da70 100%),
-    linear-gradient(0deg, #16102684, transparent 16%);
+    radial-gradient(circle var(--glass-curve), transparent 76%, #16182c08 85%, #1f183020 94%, #1710273d 100%),
+    linear-gradient(0deg, #16102672, transparent 16%);
 }
 .crystal-glass::before {
-  background: radial-gradient(circle var(--glass-curve), transparent 95.8%, #826cf51e 96.7%, #88caff44 97.35%,
-    #f7aa9842 97.75%, transparent 98.35%, #b9d6fa44 99.15%, #fff9e7a1 99.7%, transparent 100%);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 94%, #0002 96%, #0008 97.4%,
+    transparent 98.3%, #000a 99.6%, transparent 100%);
+  background: conic-gradient(at var(--glass-center), transparent 12deg, #8da9ed70 38deg, #d695ee9e 56deg,
+    transparent 87deg, #dfa47c66 108deg, transparent 139deg 221deg, #ef996c80 244deg, transparent 273deg,
+    #f5c18ba8 300deg, #8ba9f2a3 321deg, transparent 348deg);
 }
 .crystal-glass::after {
-  mask-image: radial-gradient(circle var(--glass-curve), transparent 96.1%, #000 98.3% 99.3%, transparent 100%);
+  mask-image: radial-gradient(circle var(--glass-curve), transparent 96.1%, #0004 98%, #000 99.5%, transparent 100%);
   background: conic-gradient(at var(--glass-center), #a5b9ff42, transparent 25deg, #dca7ff9c 46deg,
     #add8ffbd 54deg, #ffbd828c 65deg, transparent 80deg, #fff4d9aa 98deg, #ffc78e41 113deg,
     transparent 126deg 234deg, #ffc88177 251deg, transparent 268deg, #ffae725e 282deg,
