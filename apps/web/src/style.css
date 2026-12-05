@@ -92,10 +92,10 @@ p, h1, h2, h3 { margin: 0; }
   --hud-icon-size: 26px;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
-  --hud-tip-extension: 16px;
+  --hud-tip-extension: 23px;
   --hud-frame-height: 151px;
   --portrait-column: 148px;
-  --hud-frame-art: url("./assets/player-joined-hud-swept.webp");
+  --hud-frame-art: url("./assets/dueler-frame-rounded.webp");
   position: relative;
   isolation: isolate;
   display: grid;
