@@ -551,10 +551,10 @@ p, h1, h2, h3 { margin: 0; }
   min-height: 43px;
   padding: 4px 21px;
   translate: 0 -4px;
-  color: #162838;
+  color: #06449b;
   font: 700 .94rem/1.14 "Snell Roundhand", "Apple Chancery", "Segoe Script", "URW Chancery L", cursive;
   text-align: center;
-  text-shadow: 0 -.55px #0815229c, 0 .65px #f7d99aa8;
+  text-shadow: 0 -.55px #071e4c9c, 0 .65px #f7d99aa8;
 }
 .battle-note::before {
   --plate-art: url("./assets/bronze-status-plate.webp");
