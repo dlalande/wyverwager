@@ -92,7 +92,7 @@ p, h1, h2, h3 { margin: 0; }
   --hud-icon-size: 26px;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
-  --hud-tip-extension: 23px;
+  --hud-tip-extension: 36px;
   --hud-frame-height: 151px;
   --portrait-column: 148px;
   --hud-frame-art: url("./assets/dueler-frame-rounded.webp");
