@@ -35,7 +35,7 @@ const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const PLAYER_ATTACK_HOLD_MS = 2500;
+const STATUS_READ_MS = 250;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -53,6 +53,7 @@ let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
 let animatedEvent: BattleEvent | null = null;
+let writingPlayerAttack: PlayerView | null = null;
 
 function save() {
   if (!saveSession(session)) console.warn("Local save unavailable.");
@@ -71,7 +72,7 @@ function dragonName(id: DragonId) {
 }
 
 function setMessage(message: string) {
-  if (statusMessage.textContent === message) return;
+  if (statusMessage.textContent === message) return statusMessage.getAnimations()[0]?.finished.catch(() => {});
   for (const animation of statusMessage.getAnimations()) animation.cancel();
   statusMessage.textContent = message;
   if (reducedMotion.matches) return;
@@ -101,8 +102,13 @@ function setMessage(message: string) {
     written += line.width;
     return [start, frame(x(line.right) + 5)];
   });
-  statusMessage.animate(keyframes, { duration: Math.min(2900, Math.max(900, message.length * 34)) });
+  const writing = statusMessage.animate(keyframes, { duration: Math.min(2900, Math.max(900, message.length * 34)) });
+  return writing.finished.catch(() => {});
 }
+
+reducedMotion.addEventListener("change", ({ matches }) => {
+  if (matches) for (const animation of statusMessage.getAnimations()) animation.finish();
+});
 
 function describe(event: BattleEvent | null) {
   if (!event) return "Your opponent has placed their dragons.";
@@ -130,11 +136,24 @@ function commit(player: Player, move: Move) {
   return true;
 }
 
-function scheduleOpponent(minimumWait = 0) {
+function scheduleOpponent(messageWritten?: Promise<unknown>) {
   window.clearTimeout(opponentTimer);
   if (view.phase !== "battle" || view.turn !== "rival") return;
   const pendingTurn = view;
+  if (messageWritten && view.lastEvent?.type === "attack" && view.lastEvent.player === "challenger") {
+    writingPlayerAttack = pendingTurn;
+  }
+  const statusReady = messageWritten?.then(() => {
+    if (view !== pendingTurn) return;
+    if (writingPlayerAttack === pendingTurn) {
+      writingPlayerAttack = null;
+      render();
+    }
+    if (!reducedMotion.matches) return new Promise<void>(resolve => window.setTimeout(resolve, STATUS_READ_MS));
+  });
   opponentTimer = window.setTimeout(async () => {
+    await statusReady;
+    if (view !== pendingTurn) return;
     await battlefieldCamera.waitForPan();
     if (view !== pendingTurn) return;
     if (commit("rival", computerMove(getPlayerView(session.state, "rival")))) {
@@ -142,16 +161,16 @@ function scheduleOpponent(minimumWait = 0) {
       animateLastEvent();
       render();
     }
-  }, Math.max(minimumWait, reducedMotion.matches ? 160 : 900));
+  }, reducedMotion.matches ? 160 : 900);
 }
 
-function animateLastEvent(minimumHold = 0) {
+function animateLastEvent() {
   window.clearTimeout(animationTimer);
   animatedEvent = view.lastEvent;
   animationTimer = window.setTimeout(() => {
     animatedEvent = null;
     render();
-  }, Math.max(minimumHold, reducedMotion.matches ? 160 : 680));
+  }, reducedMotion.matches ? 160 : 680);
 }
 
 function rivalFacingDirection(shape: DragonShape): Direction {
@@ -183,11 +202,10 @@ function playMove(move: Move) {
   if (!commit("challenger", move)) return;
   armed = null;
   hoverCell = null;
-  setMessage(describe(view.lastEvent));
-  const hold = session.viewOptions.zoomEnabled && view.lastEvent?.type === "attack" ? PLAYER_ATTACK_HOLD_MS : 0;
-  animateLastEvent(hold);
+  const messageWritten = setMessage(describe(view.lastEvent));
+  animateLastEvent();
+  scheduleOpponent(messageWritten);
   render();
-  scheduleOpponent(hold);
 }
 
 function chooseCell(side: Player, cell: Cell) {
@@ -590,7 +608,8 @@ function render() {
   let camera: "both" | "own" | "rival" = "both";
   if (placing && !overview) camera = "own";
   else if (zoomEnabled && (animatedEvent || view.phase === "battle")) {
-    const playerAttack = animatedEvent?.type === "attack" && animatedEvent.player === "challenger";
+    const playerAttack = writingPlayerAttack === view ||
+      (animatedEvent?.type === "attack" && animatedEvent.player === "challenger");
     camera = armed || pendingFury || playerAttack ? "rival" : "own";
   }
   battlefieldCamera.show(camera);
@@ -676,6 +695,7 @@ reset.addEventListener("click", () => {
   armed = null;
   pendingFury = false;
   animatedEvent = null;
+  writingPlayerAttack = null;
   save();
   setMessage(describe(null));
   render();
@@ -683,10 +703,10 @@ reset.addEventListener("click", () => {
 });
 
 save();
-setMessage(view.phase === "placement" && session.placementStarted ? placementPrompt : describe(view.lastEvent));
+const initialMessageWritten = setMessage(view.phase === "placement" && session.placementStarted ? placementPrompt : describe(view.lastEvent));
+scheduleOpponent(initialMessageWritten);
 render();
 orb.classList.add("camera-motion");
-scheduleOpponent();
 
 if (document.querySelector('meta[name="offline-build"]') && "serviceWorker" in navigator) {
   navigator.serviceWorker.register(new URL("./sw.js", document.baseURI)).catch(() => {
