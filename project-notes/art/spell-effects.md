@@ -25,7 +25,7 @@ Current [spell-ground-decals.webp](../../apps/web/src/assets/spell-ground-decals
 
 ## Original upright Lightning Bolt glass
 
-All five in-game glass remnants have short, staggered electrical surges. The paths follow the trunks and branches of their specific sprites and use the sprite alpha as a mask. The effect loops without moving the remnant or lighting the ground. Reduced motion shows the original still art.
+All five in-game glass remnants have short, staggered electrical surges. The paths follow the trunks and branches of their specific sprites and use the sprite alpha as a mask. The bolts and their halos match the color of each remnant's inner root glow. The effect loops without moving the remnant or lighting the ground. Reduced motion shows the original still art.
 
 Current [lightning-glass.webp](../../apps/web/src/assets/lightning-glass.webp) from `5000b5e`. Built-in ImageGen used David's attached beach image as a material and shape reference. The runtime sprite crops the alpha image to a 222 × 512 WebP. `b361dab` reduced the projected sprite size to just above the tallest Ice Strike shards.
 
