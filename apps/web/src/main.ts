@@ -35,6 +35,7 @@ const reset = element<HTMLButtonElement>("reset");
 const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
+const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
 const placementPrompt = "Select a dragon to move or rotate it.";
@@ -130,6 +131,21 @@ function describe(event: BattleEvent | null) {
   return cast + " and " + (outcomes.join(" and ") || "missed") + ".";
 }
 
+function highlightManaGain() {
+  for (const animation of manaValue.getAnimations()) animation.cancel();
+  const sparkles = document.createElement("span");
+  sparkles.className = "mana-gain-sparkles";
+  sparkles.setAttribute("aria-hidden", "true");
+  manaValue.after(sparkles);
+  const restingStyle = getComputedStyle(manaValue);
+  const glow = manaValue.animate([
+    { textShadow: "0 0 .14em #fff, 0 0 .38em #8fddff, 0 0 .65em #5aabff", color: "#f6fdff" },
+    { textShadow: restingStyle.textShadow, color: restingStyle.color },
+  ], { duration: 950, easing: "ease-out" });
+  const clearSparkles = () => sparkles.remove();
+  void glow.finished.then(clearSparkles, clearSparkles);
+}
+
 function commit(player: Player, move: Move) {
   const result = applyMove(session.state, player, move);
   if (!result.ok) {
@@ -138,7 +154,9 @@ function commit(player: Player, move: Move) {
   }
   recordScorchCast(session.scorchCasts, result.state, session.turns.length);
   session = { ...session, state: result.state, turns: [...session.turns, { player, move }] };
+  const previousMana = view.mana;
   view = getPlayerView(session.state, "challenger");
+  if (view.mana > previousMana) highlightManaGain();
   save();
   return true;
 }
@@ -644,7 +662,7 @@ function render() {
     button.disabled = !yourTurn || pendingFury || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
-  element("mana-value").textContent = String(view.mana);
+  manaValue.textContent = String(view.mana);
   const potion = element("mana-potion");
   const fill = Math.min(1, Math.max(0, view.mana / 80));
   potion.style.setProperty("--mana-fill", String(fill));
@@ -699,6 +717,7 @@ reset.addEventListener("click", () => {
       !window.confirm("Start a new duel? Your current progress will be replaced.")) return;
   window.clearTimeout(opponentTimer);
   window.clearTimeout(animationTimer);
+  for (const animation of manaValue.getAnimations()) animation.cancel();
   session = startSession();
   view = getPlayerView(session.state, "challenger");
   selected = null;
