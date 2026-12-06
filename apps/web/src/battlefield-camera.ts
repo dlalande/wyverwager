@@ -45,6 +45,7 @@ function createManaEffect(seed: number) {
       const distance = .85 + noise() * .85;
       spark.style.setProperty("--spark-x", (Math.sin(angle) * distance) + "em");
       spark.style.setProperty("--spark-y", (-Math.cos(angle) * distance) + "em");
+      spark.style.setProperty("--spark-angle", angle + "rad");
     };
     aim();
     spark.addEventListener("animationiteration", aim);

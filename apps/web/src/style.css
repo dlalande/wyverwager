@@ -495,15 +495,15 @@ p, h1, h2, h3 { margin: 0; }
 .mana-effect::before {
   content: "";
   position: absolute;
-  width: .8em;
-  height: .34em;
+  width: .38em;
+  height: .16em;
   translate: -50% -42%;
   rotate: -10deg;
   border-radius: 65% 42% 63% 37% / 49% 65% 36% 56%;
   background:
     radial-gradient(ellipse at 37% 31%, #ffe0ffcf, transparent 36%),
     radial-gradient(ellipse at 52% 47%, #e689e8d9 28%, #9440a4aa 64%, #533180 95%);
-  box-shadow: 0 0 .24em #d47cea8c;
+  box-shadow: 0 0 .11em #d47cea8c;
 }
 .mana-pool-vapor {
   position: absolute;
@@ -531,13 +531,22 @@ p, h1, h2, h3 { margin: 0; }
 }
 .mana-spark {
   position: absolute;
-  width: .23em;
-  height: .34em;
-  translate: -50% -50%;
-  background: radial-gradient(ellipse, #fff 0 24%, #ffe9a5 39%, #e99a2799 63%, transparent 72%);
-  filter: drop-shadow(0 0 .12em #ffc04da8);
   animation: mana-sparkles linear infinite;
 }
+.mana-spark::before {
+  content: "";
+  position: absolute;
+  width: .27em;
+  height: .58em;
+  translate: -50% -26%;
+  rotate: var(--spark-angle);
+  transform-origin: 50% 26%;
+  clip-path: polygon(50% 0, 63% 19%, 100% 26%, 64% 32%, 50% 100%, 39% 32%, 0 26%, 38% 19%);
+  background: linear-gradient(#ffbb38 0%, #fff 22%, #fff6d7 38%, #ffb937 68%, transparent 100%);
+  animation: mana-spark-twinkle .32s steps(1, end) infinite;
+}
+.mana-spark:nth-of-type(3)::before { animation-delay: -.11s; }
+.mana-spark:nth-of-type(4)::before { animation-delay: -.23s; }
 @keyframes mana-pool-vapor {
   0% { transform: translateY(.12em) scale(.48, .4); opacity: 0; }
   28% { opacity: .72; }
@@ -548,6 +557,12 @@ p, h1, h2, h3 { margin: 0; }
   0% { transform: translate(0, 0); opacity: 0; }
   3% { opacity: 1; }
   35%, 100% { transform: translate(var(--spark-x), var(--spark-y)); opacity: 0; }
+}
+@keyframes mana-spark-twinkle {
+  0%, 100% { scale: 1; opacity: 1; }
+  22% { scale: .48 .82; opacity: .45; }
+  43% { scale: 1.2 1.12; opacity: 1; }
+  71% { scale: .65 .9; opacity: .72; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mana-effect .mana-spark,

@@ -1,6 +1,6 @@
 # Spell effect ImageGen prompts
 
-Spell ground marks are applied to misses and revealed mana bottle cells. A small glowing pool sits on each revealed mana cell. Two overlapping pink-blue wisps steadily rise from it, and occasional white-hot gold sparks launch along straight, independently varied paths at constant speed. The effects use the cell's ground position with upright motion in the battlefield view, so board skew does not tilt the sparks. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
+Spell ground marks are applied to misses and revealed mana bottle cells. A small glowing pool sits on each revealed mana cell. Two overlapping pink-blue wisps steadily rise from it, and occasional white-hot gold sparks flicker along straight, independently varied paths at constant speed. Each spark has a sharp tip and a short trail aligned with its path. The effects use the cell's ground position with upright motion in the battlefield view, so board skew does not tilt the sparks. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
 
 ## Retired shattered mana bottle
 
