@@ -9,7 +9,7 @@ const OPPONENT_NAMES = [
   "Rovan Blackbriar", "Calistra Wren", "Theron Mistwood", "Ysara Flint",
 ];
 type Turn = { player: Player; move: Move };
-export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; misses: Cell[] };
+export type ScorchCast = { index: number; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; groundCells: Cell[] };
 type ScorchCasts = Record<Player, ScorchCast[]>;
 type ViewOptions = { territoryRevealed: boolean; zoomEnabled: boolean };
 export type Session = {
@@ -32,12 +32,12 @@ function createScorchCasts(): ScorchCasts {
 export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: number) {
   const event = state.lastEvent;
   if (event?.type !== "attack") return;
-  // A later cast can cross previously revealed ground. Clip its art to the empty cells in its footprint.
+  // Use the entire cast footprint, including previously revealed ground.
   const defender = event.player === "challenger" ? "rival" : "challenger";
   const occupied = new Set(Object.values(state.sides[defender].placements).flatMap(footprint).map(cellKey));
-  const misses = event.cells.filter(cell => !occupied.has(cellKey(cell)));
-  if (misses.length) {
-    scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, misses });
+  const groundCells = event.spell === "explode" ? event.cells : event.cells.filter(cell => !occupied.has(cellKey(cell)));
+  if (groundCells.length) {
+    scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, groundCells });
   }
 }
 

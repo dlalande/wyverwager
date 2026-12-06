@@ -321,7 +321,7 @@ function battleArtSeed() {
 
 function lightningStrikes(casts: readonly ScorchCast[]) {
   return casts.filter(({ spell }) => spell === "firebolt")
-    .flatMap(({ misses, index }) => misses.map(cell => ({ cell, cast: index })));
+    .flatMap(({ groundCells, index }) => groundCells.map(cell => ({ cell, cast: index })));
 }
 
 function positionRotateButton() {

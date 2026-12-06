@@ -101,12 +101,12 @@ export function createScorchLayer(board: HTMLElement) {
   function paint() {
     if (!context || !atlas.naturalWidth) return;
     context.setTransform(CELL_PIXELS, 0, 0, CELL_PIXELS, 0, 0);
-    for (const { index, spell, cells, blasts, misses } of history.slice(painted)) {
+    for (const { index, spell, cells, blasts, groundCells } of history.slice(painted)) {
       let variation = artSeed + index * 101;
       const random = () => visualNoise(variation++);
       context.save();
       context.beginPath();
-      for (const { row, column } of misses) context.rect(column, row, 1, 1);
+      for (const { row, column } of groundCells) context.rect(column, row, 1, 1);
       context.clip();
       for (const area of blasts ?? [cells]) {
         const top = Math.min(...area.map(cell => cell.row));
