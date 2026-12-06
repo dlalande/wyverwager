@@ -7,12 +7,33 @@ type CameraView = "both" | "own" | "rival";
 
 const FAR_EDGE_WIDTH = 0.8;
 const NEAR_EDGE_WIDTH = 0.93;
+// Paths are traced through each sprite on a normalized 100 × 100 grid.
 const LIGHTNING_MARKS = [
-  { artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96 },
-  { artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48 },
-  { artwork: new URL("./assets/lightning-glass-red.webp", import.meta.url), height: .72 },
-  { artwork: new URL("./assets/lightning-glass-blue-root.webp", import.meta.url), height: .48 },
-  { artwork: new URL("./assets/lightning-glass-purple-root.webp", import.meta.url), height: .96 },
+  {
+    artwork: new URL("./assets/lightning-glass.webp", import.meta.url), height: .96, aspect: "222 / 512", glow: "#ff9846",
+    paths: ["M48 88 45 80 46 73 38 67 40 59 49 52 42 46 36 40 48 32 40 25 36 19 43 11 57 4",
+      "M41 69 53 67 63 62 72 56", "M45 55 57 49 70 46 83 43 94 40", "M44 43 31 39 19 37 12 31"],
+  },
+  {
+    artwork: new URL("./assets/lightning-glass-brown.webp", import.meta.url), height: .48, aspect: "480 / 260", glow: "#ffad52",
+    paths: ["M44 86 47 74 46 60 53 48 60 40 62 28 62 17 70 13 75 5",
+      "M47 74 38 67 26 63 20 66 13 65 8 55 6 45", "M48 76 60 78 67 69 77 66 83 73 91 61 95 49"],
+  },
+  {
+    artwork: new URL("./assets/lightning-glass-red.webp", import.meta.url), height: .72, aspect: "195 / 480", glow: "#ff6e60",
+    paths: ["M47 87 49 78 46 69 52 62 46 55 50 48 42 41 47 32 55 26 45 18 53 13 65 5",
+      "M47 42 36 37 22 37 10 32 8 29 15 25", "M49 64 61 61 73 59 90 55 94 51 86 49"],
+  },
+  {
+    artwork: new URL("./assets/lightning-glass-blue-root.webp", import.meta.url), height: .48, aspect: "480 / 259", glow: "#629dff",
+    paths: ["M43 86 44 74 48 61 49 48 56 43 62 30 63 18 70 14 75 4",
+      "M44 76 35 69 26 63 20 68 11 63 8 56 6 45", "M44 81 56 80 65 70 74 66 80 72 87 68 94 48"],
+  },
+  {
+    artwork: new URL("./assets/lightning-glass-purple-root.webp", import.meta.url), height: .96, aspect: "206 / 480", glow: "#b07cff",
+    paths: ["M50 87 46 79 48 72 37 66 38 59 55 51 45 46 39 41 50 33 43 25 33 21 36 15 57 4",
+      "M41 68 56 67 68 61 74 56", "M48 55 65 48 82 44 95 40", "M45 42 31 39 13 35 11 30"],
+  },
 ];
 
 // The curved lens leaves less room across the top than across the middle.
@@ -30,6 +51,26 @@ function svgElement<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Re
   const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
   return element;
+}
+
+function createLightningRemnant(mark: typeof LIGHTNING_MARKS[number], seed: number) {
+  const remnant = document.createElement("div");
+  remnant.className = "lightning-remnant";
+  remnant.style.aspectRatio = mark.aspect;
+  const glass = document.createElement("img");
+  glass.src = mark.artwork.href;
+  glass.alt = "";
+  const charge = svgElement("svg", { class: "lightning-charge", viewBox: "0 0 100 100", preserveAspectRatio: "none" });
+  charge.style.maskImage = `url("${mark.artwork.href}")`;
+  charge.style.setProperty("--lightning-glow", mark.glow);
+  for (const [index, d] of mark.paths.entries()) {
+    const bolt = svgElement("path", { d, pathLength: 100, "vector-effect": "non-scaling-stroke" });
+    bolt.style.animationDuration = (2.8 + index * .67 + visualNoise(seed + index) * .8) + "s";
+    bolt.style.animationDelay = -(index * .77 + visualNoise(seed - index) * 1.4) + "s";
+    charge.append(bolt);
+  }
+  remnant.append(glass, charge);
+  return remnant;
 }
 
 function createManaEffect(seed: number) {
@@ -162,6 +203,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
   const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
   const lightningLayers = { own: document.createElement("div"), rival: document.createElement("div") };
+  const lightningRemnants = { own: new Map<string, HTMLElement>(), rival: new Map<string, HTMLElement>() };
   const manaLayers = { own: document.createElement("div"), rival: document.createElement("div") };
   const manaEffects = { own: new Map<string, HTMLElement>(), rival: new Map<string, HTMLElement>() };
   for (const side of sides) {
@@ -283,19 +325,28 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   return {
     placeLightning(side: typeof sides[number], strikes: readonly { cell: Cell; cast: number }[], seed: number) {
       const field = fields[side];
-      lightningLayers[side].replaceChildren(...strikes.map(({ cell: { row, column }, cast }) => {
+      const remnants = lightningRemnants[side];
+      const keys = new Set(strikes.map(({ cell, cast }) => cast + ":" + revealCellKey(cell)));
+      for (const [key, remnant] of remnants) {
+        if (keys.has(key)) continue;
+        remnant.remove();
+        remnants.delete(key);
+      }
+      for (const { cell, cast } of strikes) {
+        const key = cast + ":" + revealCellKey(cell);
+        if (remnants.has(key)) continue;
+        const { row, column } = cell;
         const variant = Math.floor(visualNoise(seed + cast * 101) * LIGHTNING_MARKS.length);
-        const { artwork, height } = LIGHTNING_MARKS[variant];
+        const mark = LIGHTNING_MARKS[variant];
         const base = groundPoint(side, row + .5, column + .5);
         const cellDepth = groundPoint(side, row + 1, column + .5).y - groundPoint(side, row, column + .5).y;
-        const sprite = document.createElement("img");
-        sprite.src = artwork.href;
-        sprite.alt = "";
+        const sprite = createLightningRemnant(mark, seed + cast * 101);
         sprite.style.left = px(base.x - field.left);
         sprite.style.top = px(base.y - field.top);
-        sprite.style.height = px(cellDepth * height);
-        return sprite;
-      }));
+        sprite.style.height = px(cellDepth * mark.height);
+        lightningLayers[side].append(sprite);
+        remnants.set(key, sprite);
+      }
     },
     placeManaEffects(side: typeof sides[number], cells: readonly Cell[]) {
       const field = fields[side];

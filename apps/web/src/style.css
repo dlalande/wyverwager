@@ -418,10 +418,46 @@ p, h1, h2, h3 { margin: 0; }
   inset: 0;
   pointer-events: none;
 }
-.lightning-art-layer img {
+.lightning-remnant {
   position: absolute;
   translate: -50% -92%;
   filter: drop-shadow(1px 1px 1px #160d0990);
+}
+.lightning-remnant img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lightning-charge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+.lightning-charge path {
+  fill: none;
+  stroke: #fff8ed;
+  stroke-width: .8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 19 100;
+  filter: drop-shadow(0 0 1px var(--lightning-glow));
+  animation: lightning-glass-charge linear infinite;
+}
+@keyframes lightning-glass-charge {
+  0% { stroke-dashoffset: 19; opacity: 0; }
+  5% { opacity: .84; }
+  12% { opacity: .36; }
+  18% { opacity: .92; }
+  30%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+.orb[data-camera="own"] .rival .lightning-charge path,
+.orb[data-camera="rival"] .own .lightning-charge path { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .lightning-charge { display: none; }
 }
 .cell.occupied:where(:not(.dragon-art-cell)) {
   background: color-mix(in srgb, var(--dragon-color) 54%, #17251d);
