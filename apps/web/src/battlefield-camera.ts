@@ -26,6 +26,12 @@ const revealCellKey = ({ row, column }: Cell) => row + ":" + column;
 const px = (value: number) => value + "px";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+function svgElement<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  return element;
+}
+
 function createManaEffect(seed: number) {
   const effect = document.createElement("div");
   effect.className = "mana-effect";
@@ -101,6 +107,7 @@ function createRefractionMap(width: number, height: number) {
 
 export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
   const lens = orb.querySelector<HTMLElement>(".orb-lens")!;
+  const optics = lens.querySelector<SVGSVGElement>(".crystal-optics")!;
   const refraction = lens.querySelector<SVGFEImageElement>("#crystal-refraction-map")!;
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   const { artwork, width: artWidth, height: artHeight, fields, mist } = location;
@@ -195,10 +202,30 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     return { side, crown, candidates };
   }));
 
-  const revealMask = document.createElement("canvas");
-  revealMask.width = artWidth;
-  revealMask.height = artHeight;
-  const mask = revealMask.getContext("2d");
+  // Keep the mask attached throughout the duel so a reveal never waits on a new image decode.
+  const maskBounds = { x: 0, y: 0, width: artWidth, height: artHeight };
+  for (const [id, stdDeviation] of [["mist-cell-feather", 4.5], ["mist-river-feather", 13]] as const) {
+    const feather = svgElement("filter", { id, filterUnits: "userSpaceOnUse", ...maskBounds });
+    feather.append(svgElement("feGaussianBlur", { stdDeviation }));
+    optics.append(feather);
+  }
+  const revealPaths = {} as Record<typeof sides[number], SVGPathElement>;
+  for (const side of sides) {
+    const id = side + "-mist-reveal";
+    const mask = svgElement("mask", { id, maskUnits: "userSpaceOnUse", ...maskBounds });
+    mask.append(svgElement("rect", { ...maskBounds, fill: "white" }));
+    if (mist.riverPath?.length) {
+      const d = "M" + mist.riverPath.map(point => point.join(" ")).join(" L");
+      const river = { d, fill: "none", stroke: "black", "stroke-opacity": .53, "stroke-width": 44,
+        "stroke-linejoin": "round", "stroke-linecap": "round" };
+      mask.append(svgElement("path", { ...river, filter: "url(#mist-river-feather)" }), svgElement("path", river));
+    }
+    const path = svgElement("path", { id: id + "-cells", fill: "black" });
+    mask.append(svgElement("use", { href: "#" + path.id, filter: "url(#mist-cell-feather)" }), path);
+    optics.append(mask);
+    shadows[side].style.maskImage = `url("#${id}")`;
+    revealPaths[side] = path;
+  }
   const revealedKeys: Partial<Record<typeof sides[number], string>> = {};
 
   let current: CameraView | undefined;
@@ -308,41 +335,15 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       }
     },
     showOwnMist(visible: boolean) {
-      shadows.own.hidden = !visible;
+      if (shadows.own.hidden === visible) shadows.own.hidden = !visible;
     },
     revealCells(side: typeof sides[number], cells: Cell[]) {
       const ids = cells.map(revealCellKey);
       const key = ids.join(",");
-      if (!mask || key === revealedKeys[side]) return;
+      if (key === revealedKeys[side]) return;
       revealedKeys[side] = key;
-      const shadow = shadows[side];
-      if (!cells.length && !mist.riverPath?.length) {
-        shadow.style.maskImage = "";
-        return;
-      }
-      mask.globalCompositeOperation = "source-over";
-      mask.shadowBlur = 0;
-      mask.fillRect(0, 0, artWidth, artHeight);
-      mask.globalCompositeOperation = "destination-out";
-      if (mist.riverPath?.length) {
-        mask.save();
-        mask.lineJoin = "round";
-        mask.lineCap = "round";
-        mask.lineWidth = 44;
-        mask.strokeStyle = "#0008";
-        mask.shadowColor = "#000";
-        mask.shadowBlur = 26;
-        mask.beginPath();
-        const [start, ...bends] = mist.riverPath;
-        mask.moveTo(...start);
-        for (const bend of bends) mask.lineTo(...bend);
-        mask.stroke();
-        mask.restore();
-      }
-      mask.shadowColor = "#000";
-      mask.shadowBlur = 9;
       const revealed = new Set(ids);
-      mask.beginPath();
+      const path: string[] = [];
       for (const { row, column } of cells) {
         const seed = ((side === "own" ? 0 : BOARD_SIZE) + row) * BOARD_SIZE + column;
         for (const [index, [dy, dx, neighborY, neighborX]] of revealCorners.entries()) {
@@ -354,16 +355,14 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
           const onVertical = groundPoint(side, row + dy - radius * neighborY, column + dx);
           const onHorizontal = groundPoint(side, row + dy, column + dx - radius * neighborX);
           const [start, end] = index % 2 ? [onHorizontal, onVertical] : [onVertical, onHorizontal];
-          if (index === 0) mask.moveTo(start.x, start.y);
-          else mask.lineTo(start.x, start.y);
-          mask.quadraticCurveTo(corner.x, corner.y, end.x, end.y);
+          path.push(`${index ? "L" : "M"}${start.x} ${start.y}Q${corner.x} ${corner.y} ${end.x} ${end.y}`);
         }
-        mask.closePath();
+        path.push("Z");
       }
-      mask.fill();
-      shadow.style.maskImage = `url("${revealMask.toDataURL()}")`;
+      revealPaths[side].setAttribute("d", path.join(""));
     },
     show(view: CameraView) {
+      if (current === view) return;
       current = view;
       orb.dataset.camera = view;
       frame();

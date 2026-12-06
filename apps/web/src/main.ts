@@ -637,9 +637,10 @@ function render() {
   let camera: "both" | "own" | "rival" = "both";
   if (placing && !overview) camera = "own";
   else if (zoomEnabled && (animatedEvent || view.phase === "battle")) {
+    const openingTurn = view.turn === "challenger" && view.lastEvent === null;
     const playerAttack = writingPlayerAttack === view ||
       (animatedEvent?.type === "attack" && animatedEvent.player === "challenger");
-    camera = armed || pendingFury || playerAttack ? "rival" : "own";
+    camera = openingTurn || armed || pendingFury || playerAttack ? "rival" : "own";
   }
   battlefieldCamera.show(camera);
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
