@@ -464,8 +464,8 @@ const spellDetails: Record<SpellChoice, { rune: string; description: string }> =
   meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain the usual mana after your opponent acts." },
   firebolt: { rune: "ᛋ", description: "Strike one unrevealed cell of your choice in your opponent’s territory." },
   explode: { rune: "ᚲ", description: "Blast a 2 × 2 area around the chosen cell. If you target the bottom or right edge, the blast extends inward to stay on the board." },
-  verticalBlast: { rune: "ᚺ", description: "Strike every cell in the chosen column of your opponent’s territory." },
-  horizontalBlast: { rune: "ᛁ", description: "Strike every cell in the chosen row of your opponent’s territory." },
+  verticalBlast: { rune: "ᚺ", description: "Strike a column in your opponent’s territory that still has an unrevealed cell." },
+  horizontalBlast: { rune: "ᛁ", description: "Strike a row in your opponent’s territory that still has an unrevealed cell." },
   dragonFury: { rune: "ᛞ", description: "Cast immediately. Each of your surviving dragons blasts a random 2 × 2 area in your opponent’s territory." },
 };
 const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
@@ -567,6 +567,11 @@ function renderBoards() {
   ));
   const incoming = new Map(view.incoming.map(({ cell, impact }) => [cellKey(cell), impact]));
   const outgoing = new Map(view.outgoing.map(({ cell, impact }) => [cellKey(cell), impact]));
+  const targetKey = armed === "verticalBlast" ? ({ column }: Cell) => column
+    : armed === "horizontalBlast" ? ({ row }: Cell) => row : cellKey;
+  const openTargets = targeting && armed !== "explode"
+    ? new Set(BOARD_CELLS.filter(cell => !outgoing.has(cellKey(cell))).map(targetKey))
+    : null;
   const placement = placing ? selectedPlacement() : undefined;
   const hovered = placing && hoverCell ? occupied.get(cellKey(hoverCell)) : undefined;
   const hoverDragon = hovered?.dragon !== placement?.dragon ? hovered?.dragon : undefined;
@@ -574,7 +579,8 @@ function renderBoards() {
     !hoverDragon ? { ...placement, origin: hoverCell } : null;
   const ghost = new Set(candidate ? footprint(candidate).filter(isBoardCell).map(cellKey) : []);
   const invalid = candidate && placementIssue(view.placements, candidate);
-  const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
+  const aim = new Set(targeting && armed && hoverCell && (!openTargets || openTargets.has(targetKey(hoverCell)))
+    ? spellFootprint(armed, hoverCell).map(cellKey) : []);
   const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
   const flashing = new Set(flash?.cells.map(cellKey));
   const burning = new Set<number>();
@@ -612,7 +618,7 @@ function renderBoards() {
       .filter(Boolean).join(" ");
     a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit === "mana" ? "mana released" : ownHit].filter(Boolean).join(", "));
     b.setAttribute("aria-label", [cellName(cell), rivalHit === "mana" ? "mana released" : rivalHit ?? "unrevealed"].join(", "));
-    if (rivalHit && armed === "firebolt") b.setAttribute("aria-disabled", "true");
+    if (openTargets && !openTargets.has(targetKey(cell))) b.setAttribute("aria-disabled", "true");
     else b.removeAttribute("aria-disabled");
   }
 }

@@ -228,7 +228,7 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
 
 const reject = (reason: string): MoveResult => ({ ok: false, reason });
 
-export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
+export function applyMove(state: Duel, player: Player, move: Move, options?: { replay?: boolean }): MoveResult {
   const side = state.sides[player];
   const opponent = otherPlayer(player);
   const rival = state.sides[opponent];
@@ -293,7 +293,12 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
       if (!cells.length) return reject("Choose a cell in enemy territory.");
     }
     const fresh = cells.filter(cell => !side.shots.some(shot => sameCell(shot, cell)));
-    if (move.type === "firebolt" && !fresh.length) return reject("That cell has already been revealed.");
+    if (!fresh.length) {
+      if (move.type === "firebolt") return reject("That cell has already been revealed.");
+      // Old duels can contain line spells cast before fully revealed lines were blocked.
+      if (!options?.replay && move.type === "verticalBlast") return reject("That column has already been fully revealed.");
+      if (!options?.replay && move.type === "horizontalBlast") return reject("That row has already been fully revealed.");
+    }
     const shots = [...side.shots, ...fresh];
     const rivalPlacements = Object.values(rival.placements);
     const defeated = rivalPlacements.filter(placement => dragonKilled(placement, shots));

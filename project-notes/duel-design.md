@@ -22,8 +22,8 @@ The roster has fixed shapes. The placement controls allow movement and rotation 
 | --- | ---: | --- |
 | Lightning Bolt | 5 | One unrevealed cell. A fine ground gouge with an upright fused-glass remnant selected from five variants. |
 | Fireball | 20 | One 2 × 2 blast. At the bottom or right edge it extends inward. One blackened center at the meeting point of the four squares, fading through brown into grass. |
-| Blood Storm | 35 | One full column. A continuous, narrow dark red-brown trench. |
-| Ice Strike | 35 | One full row. A dense volley of separate, thin ice javelins in the ground, with varied height, tilt, and spacing. |
+| Blood Storm | 35 | One full column with at least one unrevealed cell. A continuous, narrow dark red-brown trench. |
+| Ice Strike | 35 | One full row with at least one unrevealed cell. A dense volley of separate, thin ice javelins in the ground, with varied height, tilt, and spacing. |
 | Dragon Fury | 60 | Casts immediately when ready. Every surviving caster dragon contributes a random 2 × 2 Fireball-style blast. Overlapping cells take one hit. |
 | Meditate | 0 | Passes the turn. |
 

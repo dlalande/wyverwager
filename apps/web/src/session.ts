@@ -126,7 +126,7 @@ function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"], bottleSeed?: 
   let state = createDuel(rulesVersion, bottleSeed);
   const scorchCasts = createScorchCasts();
   for (const [cast, { player, move }] of turns.entries()) {
-    const result = applyMove(state, player, move);
+    const result = applyMove(state, player, move, { replay: true });
     if (!result.ok) throw new Error(result.reason);
     state = result.state;
     recordScorchCast(scorchCasts, state, cast);
