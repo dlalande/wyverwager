@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
+import { networkInterfaces } from "node:os";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -92,7 +93,17 @@ function serve(mode) {
     sourcesByAsset.set("regression-duel.html", html);
   }
   const port = Number(process.env.PORT ?? (production ? 4173 : browserTest ? 4174 : 5173));
-  const server = createServer((request, response) => {
+  const hosts = ["127.0.0.1"];
+  const lanAddress = production && process.env.WYVERWAGER_LAN_ADDRESS;
+  if (lanAddress) {
+    const localAddresses = Object.values(networkInterfaces()).flat();
+    if (!localAddresses.some(address => address?.family === "IPv4" && !address.internal && address.address === lanAddress)) {
+      throw new Error("WYVERWAGER_LAN_ADDRESS must be a LAN IPv4 address assigned to this machine.");
+    }
+    hosts.push(lanAddress);
+  }
+
+  function handleRequest(request, response) {
     try {
       if (request.method !== "GET" && request.method !== "HEAD") {
         response.writeHead(405, { Allow: "GET, HEAD" }).end();
@@ -129,12 +140,16 @@ function serve(mode) {
       response.writeHead(500).end("Unable to serve this file");
       console.error(error);
     }
-  });
-  server.listen(port, "127.0.0.1", () => {
-    const url = "http://127.0.0.1:" + server.address().port;
-    console.log("Wyverwager is at " + url);
-    if (browserTest) console.log("Browser regressions are at " + url + "/regressions.html");
-  });
+  }
+
+  for (const host of hosts) {
+    const server = createServer(handleRequest);
+    server.listen(port, host, () => {
+      const url = "http://" + host + ":" + server.address().port;
+      console.log("Wyverwager is at " + url);
+      if (browserTest) console.log("Browser regressions are at " + url + "/regressions.html");
+    });
+  }
 }
 
 const mode = process.argv[2];
