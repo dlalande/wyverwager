@@ -512,10 +512,11 @@ p, h1, h2, h3 { margin: 0; }
   content: "";
   inset: 0;
   background:
-    radial-gradient(circle at 29% 69%, #fff7ff 0 1px, #e68fff 1.4px, transparent 2.4px),
-    radial-gradient(circle at 65% 42%, #f3fbff 0 .8px, #81d8ff 1.2px, transparent 2.4px),
-    radial-gradient(circle at 46% 24%, #f8edff 0 .7px, #de9dff 1.2px, transparent 2px);
-  filter: drop-shadow(0 0 2px #9f8fff);
+    radial-gradient(ellipse 1.8px 3.6px at 29% 69%, #fff 0 28%, #ffe9a5 40%, #e99a2799 65%, transparent 100%),
+    radial-gradient(circle 2.6px at 65% 42%, #fff 0 26%, #ffd777 44%, #f0a62c8f 66%, transparent 100%),
+    radial-gradient(ellipse 1.6px 3px at 46% 24%, #fffdf4 0 28%, #ffd386 50%, transparent 100%),
+    radial-gradient(circle 1.8px at 77% 64%, #fff8d9 0 25%, #e9a12a 48%, transparent 100%);
+  filter: drop-shadow(0 0 2px #ffc04da8);
   animation: mana-sparkles 1.35s ease-out infinite;
 }
 .cell.mana .cell-mark::after {
