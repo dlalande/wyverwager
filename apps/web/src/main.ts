@@ -154,6 +154,7 @@ function commit(player: Player, move: Move) {
   }
   recordScorchCast(session.scorchCasts, result.state, session.turns.length);
   session = { ...session, state: result.state, turns: [...session.turns, { player, move }] };
+  if (session.state.phase === "finished") session.viewOptions.zoomEnabled = false;
   const previousMana = view.mana;
   view = getPlayerView(session.state, "challenger");
   if (view.mana > previousMana) highlightManaGain();
@@ -642,7 +643,8 @@ function render() {
   battlefieldCamera.showOwnMist(ownMist);
   let camera: "both" | "own" | "rival" = "both";
   if (placing && !overview) camera = "own";
-  else if (zoomEnabled && (animatedEvent || view.phase === "battle")) {
+  else if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
+  else if (zoomEnabled && view.phase === "battle") {
     const openingTurn = view.turn === "challenger" && view.lastEvent === null;
     const playerAttack = writingPlayerAttack === view ||
       (animatedEvent?.type === "attack" && animatedEvent.player === "challenger");

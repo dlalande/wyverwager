@@ -39,6 +39,7 @@ Fireball scorches its full 2 × 2 footprint, and Blood Storm leaves a continuous
 - The opponent grid appears only while a targeted spell is armed. The river corridor stays clearer. Fog moves over a few anchored, varied treetops. Nearby terrain props can move to a free cell during placement when a dragon would overlap them.
 - **Zoom** off shows the whole battlefield. Turning it on during the player's opening turn focuses on the opponent's territory. After the opening turn, Zoom defaults to the player's territory and a targeted spell pans to the opponent. Deselecting the spell brings the camera back to the default for that turn. Meditate passes the turn with the camera on the player's side. Dragon Fury waits for the pan to reach the opponent before casting. [Issue #8](https://github.com/dlalande/wyverwager/issues/8)
 - The opponent waits for the player's move to finish writing on the brass plate. With Zoom off, the opponent waits one more second after the handwriting finishes. With Zoom on, the camera holds on the opponent's grid until the attack message finishes, then pans back. The opponent waits for the pan to finish. A battle pan lasts 1.4 seconds. Both toggle settings save with the duel and default to off for a new duel.
+- When the duel ends, Zoom switches off and the camera returns to the full battlefield. Turning Zoom back on focuses on the territory where the final attack landed. This inspection view saves with the finished duel.
 
 ## HUD and art direction
 
