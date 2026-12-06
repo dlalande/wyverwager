@@ -6,6 +6,7 @@ Start here for a new session. These records preserve the decisions and reference
 | --- | --- |
 | [Duel and presentation decisions](duel-design.md) | Changing gameplay, the battlefield, or the HUD |
 | [Implementation and playtest notes](implementation.md) | Changing code, saves, camera behavior, or platform support |
+| [Bug log and regression checks](bug-log.md) | Fixing a reported bug or checking what guards against recurrence |
 | [Artwork and ImageGen register](art/README.md) | Generating, editing, or replacing committed game art |
 | [Worldbuilding log](worldbuilding.md) | Developing the setting, campaign, towers, or duel traditions |
 

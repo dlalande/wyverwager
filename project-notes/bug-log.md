@@ -1,0 +1,23 @@
+# Bug log
+
+GitHub Issues tracks open work. This log records reported regressions, the changes that fixed them, and the checks that can be rerun locally. Add an entry or update the existing one when fixing a bug. Keep the reproduction and verification limits with the entry.
+
+| Report | Reproduction and expected behavior | Fix and verification |
+| --- | --- | --- |
+| Placement zoom clipped cells and prevented dragon placement | Open dragon placement on a 4:3 display and let the camera settle. All 196 cells must be visible and receive pointer input. | `32468ca`. Browser check **Placement keeps all 196 cells reachable on a 4:3 screen**. |
+| Selecting a spell from the zoomed player view shifted the crystal rim | Zoom into your territory, select Lightning Bolt, and wait for the pan. The rim and reflection stay in place and the opponent grid remains reachable. | `f256e50`. Browser check **Targeting while zoomed keeps the glass rim fixed and the opponent grid reachable**. |
+| A spell tooltip could return immediately after clicking the scroll | Enter a scroll with the pointer and click. The tooltip stays suppressed while the pointer remains over the scroll and can return after re-entry. | `2131c11`. Browser check **A clicked spell keeps its tooltip suppressed until the next pointer entry** exercises the pointer event handlers. Tooltip placement and appearance are visual checks. |
+| The opponent overwrote the player's status while it was still being written | Cast an attack with animation enabled. The player's status stays on the brass plate until the handwriting finishes. | `19ac6ef`. Browser check **The opponent preserves the player's status while it is being written**. |
+| Preview stopped loading after a rebuild | Start a built preview, rebuild while the server is running, and request the page and its new versioned CSS and JavaScript. All requests should succeed. | `c2cc529`. [Preview rebuild test](../tests/preview.test.mjs) runs against an isolated temporary build. |
+| Opening Zoom showed the player's territory | Turn on Zoom before the first move. It opens the opponent's territory. After the opening turn, it opens the player's territory, and a spell selection pans to the opponent. | `632b682`. Browser check **Issue #8: opening Zoom, later Zoom, and spell panning**. David also confirmed the fix. [Closed #8](https://github.com/dlalande/wyverwager/issues/8) |
+| The player's fog flashed during an incoming attack in Zoom mode | Keep Zoom on with the player's fog visible. When an attack lands, the struck cells open while the surrounding fog stays visible and keeps drifting. | `632b682` keeps the same live fog mask and updates its cutout path. Browser check **Issue #14: incoming attacks add cutouts without replacing or hiding the fog**. The original flash was not reproduced before the fix. The test verifies mask identity, cutout updates, visibility, and animation continuity. A browser-specific visual flash still requires playtesting. [Closed #14](https://github.com/dlalande/wyverwager/issues/14) |
+| Zoom stayed on after the end-of-duel camera zoomed out | Win or lose with Zoom on. The camera returns to the overview and the switch turns off. Enabling Zoom again focuses on the territory struck by the final attack and survives a reload. | `8dbc427`. Separate browser checks for **Victory** and **Defeat**. |
+| The crystal ball appears nearly black in Safari | Open a duel in Safari. Compare the overview and focused camera with the glass, fog, and grid visible. Record the Safari version and device if the board is obscured. | Open and requires a Safari visual check. The existing browser suite does not certify Safari's rendering. [Open #19](https://github.com/dlalande/wyverwager/issues/19) |
+
+[Gameplay regressions](../tests/gameplay.test.mjs) also cover saved Reveal and Zoom settings, Fireball and Blood Storm ground art beneath dragon hits, targeting partially revealed lines, and replaying saves that predate the line-target restriction.
+
+## Running the checks
+
+- Run `npm test` for gameplay, save replay, and preview rebuild checks. On a Node-only setup, run `node --test tests/*.test.mjs`.
+- Run `npm run test:browser` and open [the browser regression page](http://127.0.0.1:4174/regressions.html). On a Node-only setup, start it with `node scripts/web.mjs browser-test`. The page automatically runs the [browser checks](../tests/regressions.mjs) in separate frames with in-memory saves. The normal browser save is preserved. Use the printed URL if you set a different `PORT`.
+- For visual or browser-specific reports, run the listed playtest on the affected browser and device. Record what was observed and which automated checks cover related behavior.

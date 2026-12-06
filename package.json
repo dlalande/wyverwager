@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node scripts/web.mjs dev",
     "build": "node scripts/web.mjs build",
-    "preview": "node scripts/web.mjs preview"
+    "preview": "node scripts/web.mjs preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node scripts/web.mjs browser-test"
   }
 }

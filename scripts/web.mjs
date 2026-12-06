@@ -69,9 +69,16 @@ function build() {
 
 function serve(mode) {
   const production = mode === "preview";
+  const browserTest = mode === "browser-test";
   const sourcesByAsset = production ? null : collectFiles();
-  const port = Number(process.env.PORT ?? (production ? 4173 : 5173));
-  createServer((request, response) => {
+  if (browserTest) {
+    sourcesByAsset.set("regressions.html", "tests/regressions.html");
+    sourcesByAsset.set("regressions.js", "tests/regressions.mjs");
+    sourcesByAsset.set("duel-fixture.js", "tests/duel-fixture.mjs");
+    sourcesByAsset.set("regression-duel.html", html);
+  }
+  const port = Number(process.env.PORT ?? (production ? 4173 : browserTest ? 4174 : 5173));
+  const server = createServer((request, response) => {
     try {
       if (request.method !== "GET" && request.method !== "HEAD") {
         response.writeHead(405, { Allow: "GET, HEAD" }).end();
@@ -85,7 +92,16 @@ function serve(mode) {
         response.writeHead(404).end("Not found");
         return;
       }
-      const data = production ? readFileSync(file) : readSource(file);
+      let data = production ? readFileSync(file) : readSource(file);
+      if (browserTest && asset === "regression-duel.html") {
+        data = data.toString().replace("<head>", `<head><script>
+          const storage = window.frameElement?.regressionStorage ?? new Map();
+          Object.defineProperty(window, "localStorage", { value: {
+            getItem: key => storage.get(key) ?? null,
+            setItem: (key, value) => storage.set(key, value),
+          } });
+        </script>`);
+      }
       response.writeHead(200, {
         "Content-Type": contentType,
         "Cache-Control": "no-cache",
@@ -99,13 +115,18 @@ function serve(mode) {
       response.writeHead(500).end("Unable to serve this file");
       console.error(error);
     }
-  }).listen(port, "127.0.0.1", () => console.log("Wyverwager is at http://127.0.0.1:" + port));
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const url = "http://127.0.0.1:" + server.address().port;
+    console.log("Wyverwager is at " + url);
+    if (browserTest) console.log("Browser regressions are at " + url + "/regressions.html");
+  });
 }
 
 const mode = process.argv[2];
 if (mode === "build") build();
-else if (mode === "dev" || mode === "preview") serve(mode);
+else if (mode === "dev" || mode === "preview" || mode === "browser-test") serve(mode);
 else {
-  console.error("Use dev, build, or preview.");
+  console.error("Use dev, build, preview, or browser-test.");
   process.exitCode = 1;
 }
