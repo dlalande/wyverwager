@@ -498,7 +498,7 @@ p, h1, h2, h3 { margin: 0; }
     radial-gradient(ellipse at 42% 72%, #e9bcffc9, #ad6de47a 24%, transparent 56%),
     radial-gradient(ellipse at 62% 42%, #baebff96, #609bed69 31%, transparent 63%);
   filter: blur(1px);
-  animation: mana-vapor 1.8s ease-out infinite;
+  animation: mana-vapor 2.8s ease-out infinite;
 }
 .cell.mana .cell-mark {
   position: absolute;
@@ -506,22 +506,12 @@ p, h1, h2, h3 { margin: 0; }
   height: 122%;
   bottom: 38%;
 }
-.cell.mana .cell-mark::before,
-.cell.mana .cell-mark::after {
+.mana-spark {
   position: absolute;
-  content: "";
   inset: 0;
-  background:
-    radial-gradient(ellipse 1.8px 3.6px at 29% 69%, #fff 0 28%, #ffe9a5 40%, #e99a2799 65%, transparent 100%),
-    radial-gradient(circle 2.6px at 65% 42%, #fff 0 26%, #ffd777 44%, #f0a62c8f 66%, transparent 100%),
-    radial-gradient(ellipse 1.6px 3px at 46% 24%, #fffdf4 0 28%, #ffd386 50%, transparent 100%),
-    radial-gradient(circle 1.8px at 77% 64%, #fff8d9 0 25%, #e9a12a 48%, transparent 100%);
+  background: radial-gradient(ellipse 1.8px 3.6px at var(--spark-origin) 80%, #fff 0 28%, #ffe9a5 40%, #e99a2799 65%, transparent 100%);
   filter: drop-shadow(0 0 2px #ffc04da8);
-  animation: mana-sparkles 1.35s ease-out infinite;
-}
-.cell.mana .cell-mark::after {
-  --sparkle-drift: -35%;
-  animation-delay: -.675s;
+  animation: mana-sparkles ease-out infinite;
 }
 @keyframes mana-vapor {
   0% { transform: translateY(42%) scale(.4); opacity: 0; }
@@ -529,10 +519,10 @@ p, h1, h2, h3 { margin: 0; }
   100% { transform: translate(var(--mana-drift), -140%) scale(1.45, 1.8); opacity: 0; }
 }
 @keyframes mana-sparkles {
-  0% { transform: translateY(60%) scale(.3); opacity: 0; }
-  23% { opacity: 1; }
-  65% { opacity: .85; }
-  100% { transform: translate(var(--sparkle-drift, 35%), -175%) scale(1.15); opacity: 0; }
+  0% { transform: translateY(20%) scale(.6); opacity: 0; }
+  14% { opacity: 1; }
+  43% { transform: translate(var(--spark-bend), calc(var(--spark-rise) * .55)); opacity: .8; }
+  74%, 100% { transform: translate(var(--spark-drift), var(--spark-rise)) scale(.8); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cell.mana .cell-mark { display: none; }
