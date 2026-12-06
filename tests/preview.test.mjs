@@ -10,18 +10,20 @@ import { test } from "node:test";
 test("the running preview serves new assets after a rebuild", { timeout: 10000 }, async t => {
   const directory = mkdtempSync(join(tmpdir(), "wyverwager-preview-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  for (const path of ["scripts", "apps/web/src", "packages/game-core/src"]) {
+  for (const path of ["scripts", "apps/web/src/assets", "packages/game-core/src"]) {
     mkdirSync(join(directory, path), { recursive: true });
   }
   const script = join(directory, "scripts/web.mjs");
   cpSync(new URL("../scripts/web.mjs", import.meta.url), script);
   cpSync(new URL("../apps/web/sw.js", import.meta.url), join(directory, "apps/web/sw.js"));
   writeFileSync(join(directory, "apps/web/index.html"),
-    '<head><link rel="stylesheet" href="./apps/web/src/style.css"><script type="module" src="./apps/web/src/main.js"></script></head>');
+    '<head><link rel="stylesheet" href="./apps/web/src/style.css"><script type="module" src="./apps/web/src/main.js"></script></head><img src="./apps/web/src/assets/dragon.webp">');
 
   function build(revision) {
     writeFileSync(join(directory, "apps/web/src/main.ts"), `export const revision = ${revision};`);
     writeFileSync(join(directory, "apps/web/src/style.css"), `:root { --revision: ${revision}; }`);
+    const sprite = revision === 1 ? "thornwing-side" : "thornwing-away";
+    cpSync(new URL("../apps/web/src/assets/" + sprite + ".webp", import.meta.url), join(directory, "apps/web/src/assets/dragon.webp"));
     execFileSync(process.execPath, [script, "build"], { stdio: "pipe" });
   }
   build(1);
@@ -39,8 +41,8 @@ test("the running preview serves new assets after a rebuild", { timeout: 10000 }
     assert.equal(response.status, 200);
     const markup = await response.text();
     const paths = [...markup.matchAll(/"\.\/(build\/[^"]+)"/g)].map(([, path]) => path);
-    assert.equal(paths.length, 2);
-    for (const path of paths) {
+    assert.equal(paths.length, 3);
+    for (const path of paths.filter(path => !path.endsWith(".webp"))) {
       const asset = await fetch(new URL(path, origin));
       assert.equal(asset.status, 200, path);
       assert.match(await asset.text(), new RegExp("revision[: =]+" + revision));
@@ -51,4 +53,13 @@ test("the running preview serves new assets after a rebuild", { timeout: 10000 }
   build(2);
   const after = await checkRevision(2);
   assert.notDeepEqual(after, before);
+  const [oldCode, oldScript, oldSprite] = before;
+  const newSprite = after[2];
+  for (const path of [oldCode, oldScript]) assert.equal((await fetch(new URL(path, origin))).status, 404);
+  const stale = await fetch(new URL(oldSprite, origin));
+  const current = await fetch(new URL(newSprite, origin));
+  assert.equal(stale.status, 200, "A duel open across a rebuild can still load its dragon sprite");
+  assert.equal(stale.headers.get("content-type"), "image/webp");
+  assert.deepEqual(await stale.arrayBuffer(), await current.arrayBuffer());
+  assert.equal((await fetch(new URL(oldSprite.replace("dragon.webp", "missing.webp"), origin))).status, 404);
 });

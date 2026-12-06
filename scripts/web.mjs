@@ -35,6 +35,20 @@ function readSource(file) {
   return file.endsWith(".ts") ? stripTypeScriptTypes(data.toString()) : data;
 }
 
+function readPreviewAsset(file, asset) {
+  try {
+    return readFileSync(file);
+  } catch (error) {
+    // An open preview can request its first copy of a sprite after a new build replaces dist.
+    const staleArtwork = asset.match(/^build\/[0-9a-f]{16}\/(apps\/web\/src\/assets\/[\w/-]+\.webp)$/);
+    if (error?.code !== "ENOENT" || !staleArtwork) throw error;
+    const worker = readFileSync(join(output, "sw.js"), "utf8");
+    const currentVersion = worker.match(/^const BUILD = "([0-9a-f]{16})";/)?.[1];
+    if (!currentVersion) throw error;
+    return readFileSync(join(output, "build", currentVersion, staleArtwork[1]));
+  }
+}
+
 function build() {
   const files = [...collectFiles()].map(([asset, file]) => [asset, readSource(file)]);
   const worker = readFileSync(join(root, "apps/web/sw.js"), "utf8");
@@ -92,7 +106,7 @@ function serve(mode) {
         response.writeHead(404).end("Not found");
         return;
       }
-      let data = production ? readFileSync(file) : readSource(file);
+      let data = production ? readPreviewAsset(file, asset) : readSource(file);
       if (browserTest && asset === "regression-duel.html") {
         data = data.toString().replace("<head>", `<head><script>
           const storage = window.frameElement?.regressionStorage ?? new Map();

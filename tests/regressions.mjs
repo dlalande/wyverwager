@@ -59,12 +59,17 @@ async function waitForCameraMotion(find) {
   await Promise.all(scene.getAnimations().map(animation => animation.finished));
 }
 
-test("Placement keeps all 196 cells reachable on a 4:3 screen", () =>
+test("Placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>
   inDuel(duelFixture({ placement: true }), async ({ doc, find, waitCamera }) => {
     await waitCamera("own");
     await waitForCameraMotion(find);
     const cells = [...doc().querySelectorAll("#own-board button")];
     assert(cells.length === 196, "Expected a 14 × 14 placement grid");
+    const dragons = [...doc().querySelectorAll(".own .dragon-art-layer img")];
+    assert(dragons.length === 5, "Expected one sprite for each placed dragon");
+    await Promise.all(dragons.map(dragon => dragon.decode()));
+    assert(dragons.every(dragon => dragon.naturalWidth > 0 && dragon.getBoundingClientRect().width > 0),
+      "A placed dragon sprite did not load or has no rendered width");
     for (const cell of cells) {
       assert(!cell.disabled, "Placement cell is disabled: " + cell.getAttribute("aria-label"));
       assertReachable(doc(), cell);

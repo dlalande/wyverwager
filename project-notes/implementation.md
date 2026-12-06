@@ -29,3 +29,4 @@ Offline single-player is a project requirement. Optional cross-device saves and 
 - For rendering changes, inspect a mixed cast with misses, wounds, and a kill on both sides. Check overlapping area footprints, fog cutouts, art at default and focused scale, and reload of an older duel. Verify the reduced motion path if changing animation.
 - Build before calling an iteration complete. Use the existing local preview when possible and avoid overwriting David's active test save.
 - The local preview reads built assets from disk on each request, so a refresh picks up the new version after a rebuild without restarting the server.
+- When a local preview tab requests a removed build's artwork after a rebuild, the preview serves the corresponding image from the current build. Deployed service worker updates let open duels finish with their current cached build before replacing it.

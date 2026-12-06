@@ -3,11 +3,11 @@ const cacheName = prefix + BUILD;
 const assets = FILES.map(file => new URL(file, self.registration.scope).href);
 const index = new URL("index.html", self.registration.scope).href;
 
+// Let open duels keep their worker and cached version until their tabs close.
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll(assets.map(url => new Request(url, { cache: "reload" })));
-    await self.skipWaiting();
   })());
 });
 
