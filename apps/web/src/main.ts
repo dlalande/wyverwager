@@ -557,7 +557,7 @@ function renderBoards() {
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
   const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
   const flashing = new Set(flash?.cells.map(cellKey));
-  const shattering = new Set(flash?.revealed.filter(({ impact }) => impact === "mana").map(({ cell }) => cellKey(cell)));
+  const releasingMana = new Set(flash?.revealed.filter(({ impact }) => impact === "mana").map(({ cell }) => cellKey(cell)));
   const burning = new Set<number>();
   if (flash?.kills) {
     const lastKills = new Set(flash.revealed.filter(({ impact }) => impact === "kill").map(({ cell }) => cellKey(cell)));
@@ -573,7 +573,7 @@ function renderBoards() {
     const hasArt = dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
-    const effect = burning.has(index) ? "burst kill-burst" : shattering.has(index) ? "mana-release"
+    const effect = burning.has(index) ? "burst kill-burst" : releasingMana.has(index) ? "mana-release"
       : flashing.has(index) ? "burst " + flash?.spell : "";
     const a = own.buttons[index];
     const b = rival.buttons[index];
@@ -592,8 +592,8 @@ function renderBoards() {
     b.className = ["cell", rivalHit ?? "", aim.has(index) ? "target-preview" : "",
       flash?.player === "challenger" ? effect : ""]
       .filter(Boolean).join(" ");
-    a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit === "mana" ? "shattered mana bottle" : ownHit].filter(Boolean).join(", "));
-    b.setAttribute("aria-label", [cellName(cell), rivalHit === "mana" ? "shattered mana bottle" : rivalHit ?? "unrevealed"].join(", "));
+    a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit === "mana" ? "mana released" : ownHit].filter(Boolean).join(", "));
+    b.setAttribute("aria-label", [cellName(cell), rivalHit === "mana" ? "mana released" : rivalHit ?? "unrevealed"].join(", "));
     if (rivalHit && armed === "firebolt") b.setAttribute("aria-disabled", "true");
     else b.removeAttribute("aria-disabled");
   }

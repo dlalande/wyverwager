@@ -34,10 +34,7 @@ export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: nu
   if (event?.type !== "attack") return;
   // A later cast can cross previously revealed ground. Clip its art to the empty cells in its footprint.
   const defender = event.player === "challenger" ? "rival" : "challenger";
-  const side = state.sides[defender];
-  const occupied = new Set([
-    ...Object.values(side.placements).flatMap(footprint), ...side.bottles.map(({ cell }) => cell),
-  ].map(cellKey));
+  const occupied = new Set(Object.values(state.sides[defender].placements).flatMap(footprint).map(cellKey));
   const misses = event.cells.filter(cell => !occupied.has(cellKey(cell)));
   if (misses.length) {
     scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, misses });
