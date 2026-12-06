@@ -351,14 +351,13 @@ p, h1, h2, h3 { margin: 0; }
     linear-gradient(0deg, #16102672, transparent 16%);
 }
 .crystal-glass::before, .crystal-glass::after {
-  /* Reflect onto the lens, independent of the live scene and its camera transform. */
+  /* The transparent reflection pass can composite normally over the live scene. */
   content: "";
   position: absolute;
   inset: 0 0 auto;
   aspect-ratio: 1;
   background: url("./assets/crystal-reflections.webp") center / 100% 100% no-repeat;
   scale: 1.014;
-  mix-blend-mode: screen;
   opacity: .9;
 }
 .crystal-glass::after {

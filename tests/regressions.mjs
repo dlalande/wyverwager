@@ -94,6 +94,29 @@ test("Issue #8: opening Zoom, later Zoom, and spell panning", () =>
     await waitCamera("own");
   }));
 
+test("Issue #19: the reflection pass has a clear center and visible rim highlights", () =>
+  inDuel(duelFixture({ placement: true }), async ({ doc, find }) => {
+    const glass = find(".crystal-glass");
+    const view = doc().defaultView;
+    const reflection = view.getComputedStyle(glass, "::before");
+    assert(reflection.mixBlendMode === "normal" &&
+      view.getComputedStyle(glass, "::after").mixBlendMode === "normal",
+      "The reflection still relies on browser blend compositing");
+    const image = new Image();
+    image.src = reflection.backgroundImage.slice(4, -1).replaceAll('"', "");
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { width, height } = canvas;
+    const center = context.getImageData(width * .35, height * .35, width * .3, height * .3).data;
+    const shoulder = context.getImageData(0, height * .38, width * .25, height * .3).data;
+    assert(!center.some((value, index) => index % 4 === 3 && value !== 0), "The center of the glass is not transparent");
+    assert(shoulder.some((value, index) => index % 4 === 3 && value > 100), "The shoulder highlights are missing");
+  }));
+
 test("Targeting while zoomed keeps the glass rim fixed and the opponent grid reachable", () => {
   const duel = duelFixture({ zoom: true });
   duel.round();
