@@ -557,7 +557,6 @@ function renderBoards() {
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
   const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
   const flashing = new Set(flash?.cells.map(cellKey));
-  const releasingMana = new Set(flash?.revealed.filter(({ impact }) => impact === "mana").map(({ cell }) => cellKey(cell)));
   const burning = new Set<number>();
   if (flash?.kills) {
     const lastKills = new Set(flash.revealed.filter(({ impact }) => impact === "kill").map(({ cell }) => cellKey(cell)));
@@ -573,8 +572,7 @@ function renderBoards() {
     const hasArt = dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
-    const effect = burning.has(index) ? "burst kill-burst" : releasingMana.has(index) ? "mana-release"
-      : flashing.has(index) ? "burst " + flash?.spell : "";
+    const effect = burning.has(index) ? "burst kill-burst" : flashing.has(index) ? "burst " + flash?.spell : "";
     const a = own.buttons[index];
     const b = rival.buttons[index];
     a.disabled = !placing;

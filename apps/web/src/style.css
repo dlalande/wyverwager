@@ -485,9 +485,9 @@ p, h1, h2, h3 { margin: 0; }
 }
 .own .cell.kill .cell-mark { background: #f5969f; }
 .own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
-.cell.mana-release { z-index: 4; --mana-drift: 28%; }
-.rival .cell.mana-release { --mana-drift: -28%; }
-.cell.mana-release::before {
+.cell.mana { z-index: 4; --mana-drift: 28%; }
+.rival .cell.mana { --mana-drift: -28%; }
+.cell.mana::before {
   content: "";
   position: absolute;
   width: 85%;
@@ -498,16 +498,16 @@ p, h1, h2, h3 { margin: 0; }
     radial-gradient(ellipse at 42% 72%, #e9bcffc9, #ad6de47a 24%, transparent 56%),
     radial-gradient(ellipse at 62% 42%, #baebff96, #609bed69 31%, transparent 63%);
   filter: blur(1px);
-  animation: mana-vapor .66s ease-out both;
+  animation: mana-vapor 1.8s ease-out infinite;
 }
-.cell.mana-release .cell-mark {
+.cell.mana .cell-mark {
   position: absolute;
   width: 100%;
   height: 122%;
   bottom: 38%;
 }
-.cell.mana-release .cell-mark::before,
-.cell.mana-release .cell-mark::after {
+.cell.mana .cell-mark::before,
+.cell.mana .cell-mark::after {
   position: absolute;
   content: "";
   inset: 0;
@@ -516,11 +516,11 @@ p, h1, h2, h3 { margin: 0; }
     radial-gradient(circle at 65% 42%, #f3fbff 0 .8px, #81d8ff 1.2px, transparent 2.4px),
     radial-gradient(circle at 46% 24%, #f8edff 0 .7px, #de9dff 1.2px, transparent 2px);
   filter: drop-shadow(0 0 2px #9f8fff);
-  animation: mana-sparkles .54s ease-out both;
+  animation: mana-sparkles 1.35s ease-out infinite;
 }
-.cell.mana-release .cell-mark::after {
+.cell.mana .cell-mark::after {
   --sparkle-drift: -35%;
-  animation-delay: .12s;
+  animation-delay: -.675s;
 }
 @keyframes mana-vapor {
   0% { transform: translateY(42%) scale(.4); opacity: 0; }
@@ -534,8 +534,12 @@ p, h1, h2, h3 { margin: 0; }
   100% { transform: translate(var(--sparkle-drift, 35%), -175%) scale(1.15); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cell.mana-release .cell-mark,
-  .cell.mana-release::before { display: none; }
+  .cell.mana .cell-mark { display: none; }
+  .cell.mana::before {
+    animation: none;
+    transform: translateY(35%) scale(.65);
+    opacity: .65;
+  }
 }
 .cell.burst { z-index: 4; }
 .firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }

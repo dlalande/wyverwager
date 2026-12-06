@@ -1,6 +1,6 @@
 # Spell effect ImageGen prompts
 
-Spell ground marks are applied to misses and revealed mana bottle cells. Mana releases add short-lived vapor and sparkles. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
+Spell ground marks are applied to misses and revealed mana bottle cells. Looping vapor and sparkles mark revealed mana cells, including when resuming a saved duel. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
 
 ## Retired shattered mana bottle
 
