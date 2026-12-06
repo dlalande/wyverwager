@@ -26,6 +26,33 @@ const revealCellKey = ({ row, column }: Cell) => row + ":" + column;
 const px = (value: number) => value + "px";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+function createManaEffect(seed: number) {
+  const effect = document.createElement("div");
+  effect.className = "mana-effect";
+  const vapor = document.createElement("span");
+  vapor.className = "mana-pool-vapor";
+  effect.append(vapor);
+
+  let sample = seed * 37;
+  const noise = () => visualNoise(sample++);
+  for (const [index, angleBase] of [-20, -7, 6].entries()) {
+    const spark = document.createElement("span");
+    spark.className = "mana-spark";
+    spark.style.animationDuration = (3.2 + noise() * 1.6) + "s";
+    spark.style.animationDelay = -(index * 1.05 + noise() * .55) + "s";
+    const aim = () => {
+      const angle = (angleBase + noise() * 14) * Math.PI / 180;
+      const distance = .85 + noise() * .85;
+      spark.style.setProperty("--spark-x", (Math.sin(angle) * distance) + "em");
+      spark.style.setProperty("--spark-y", (-Math.cos(angle) * distance) + "em");
+    };
+    aim();
+    spark.addEventListener("animationiteration", aim);
+    effect.append(spark);
+  }
+  return effect;
+}
+
 function cameraOffset(viewport: number, artwork: number, center: number, fraction: number) {
   if (artwork <= viewport) return (viewport - artwork) / 2;
   return clamp(viewport * fraction - center, viewport - artwork, 0);
@@ -127,6 +154,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
   const projections = { own: new DOMMatrix(), rival: new DOMMatrix() };
   const lightningLayers = { own: document.createElement("div"), rival: document.createElement("div") };
+  const manaLayers = { own: document.createElement("div"), rival: document.createElement("div") };
+  const manaEffects = { own: new Map<string, HTMLElement>(), rival: new Map<string, HTMLElement>() };
   for (const side of sides) {
     const territory = scene.querySelector<HTMLElement>(".territory." + side)!;
     const { left, top, width, height, farEdgeLean } = fields[side];
@@ -139,6 +168,9 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     lightningLayers[side].className = "lightning-art-layer";
     lightningLayers[side].setAttribute("aria-hidden", "true");
     territory.prepend(lightningLayers[side]);
+    manaLayers[side].className = "mana-effect-layer";
+    manaLayers[side].setAttribute("aria-hidden", "true");
+    territory.append(manaLayers[side]);
   }
 
   function groundPoint(side: typeof sides[number], row: number, column: number) {
@@ -236,6 +268,30 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         sprite.style.height = px(cellDepth * height);
         return sprite;
       }));
+    },
+    placeManaEffects(side: typeof sides[number], cells: readonly Cell[]) {
+      const field = fields[side];
+      const effects = manaEffects[side];
+      const revealed = new Set(cells.map(revealCellKey));
+      for (const [key, effect] of effects) {
+        if (revealed.has(key)) continue;
+        effect.remove();
+        effects.delete(key);
+      }
+      for (const cell of cells) {
+        const key = revealCellKey(cell);
+        if (effects.has(key)) continue;
+        const { row, column } = cell;
+        const base = groundPoint(side, row + .5, column + .5);
+        const near = groundPoint(side, row + 1, column + .5);
+        const far = groundPoint(side, row, column + .5);
+        const effect = createManaEffect(row * BOARD_SIZE + column + (side === "rival" ? BOARD_SIZE ** 2 : 0));
+        effect.style.left = px(base.x - field.left);
+        effect.style.top = px(base.y - field.top);
+        effect.style.fontSize = px(near.y - far.y);
+        manaLayers[side].append(effect);
+        effects.set(key, effect);
+      }
     },
     placeTrees(occupied: Record<typeof sides[number], Cell[]>) {
       const cellId = ({ row, column }: Cell) => row * BOARD_SIZE + column;

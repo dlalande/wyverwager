@@ -1,6 +1,6 @@
 # Spell effect ImageGen prompts
 
-Spell ground marks are applied to misses and revealed mana bottle cells. Looping pink-blue vapor and white-hot sparks with gold halos mark revealed mana cells, including when resuming a saved duel. Three staggered sparks rise independently with small lateral bends and cell-seeded variation in their timing and trajectories. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
+Spell ground marks are applied to misses and revealed mana bottle cells. A small glowing pool sits on each revealed mana cell. Two overlapping pink-blue wisps steadily rise from it, and occasional white-hot gold sparks launch along straight, independently varied paths at constant speed. The effects use the cell's ground position with upright motion in the battlefield view, so board skew does not tilt the sparks. [Duel and presentation decisions](../duel-design.md#spells-and-battlefield-feedback) explains the visual treatment and footprints.
 
 ## Retired shattered mana bottle
 

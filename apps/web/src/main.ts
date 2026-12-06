@@ -13,7 +13,6 @@ import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
 import { createScorchLayer } from "./scorch-marks.js";
-import { visualNoise } from "./visual-noise.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -437,6 +436,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   battlefieldCamera.placeLightning("rival", lightningStrikes(session.scorchCasts.challenger), seed ^ 0x3729);
   paintOwnScorches(session.scorchCasts.rival, seed);
   paintRivalScorches(session.scorchCasts.challenger, seed ^ 0x3729);
+  battlefieldCamera.placeManaEffects("own", view.incoming.filter(({ impact }) => impact === "mana").map(({ cell }) => cell));
+  battlefieldCamera.placeManaEffects("rival", view.outgoing.filter(({ impact }) => impact === "mana").map(({ cell }) => cell));
   renderDragonArt(rivalDragonArt, opponentPlacements, view.outgoing, seed ^ 0x3729, true);
 }
 
@@ -535,28 +536,6 @@ async function selectSpell(spell: AttackSpell) {
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus({ preventScroll: true });
 }
 
-function renderManaSparks(button: HTMLButtonElement, revealed: boolean, seed: number) {
-  if (button.classList.contains("mana") === revealed) return;
-  const mark = button.firstElementChild!;
-  if (!revealed) {
-    mark.replaceChildren();
-    return;
-  }
-  let sample = seed * 31;
-  const noise = () => visualNoise(sample++);
-  for (let index = 0; index < 3; index++) {
-    const spark = document.createElement("span");
-    spark.className = "mana-spark";
-    spark.style.setProperty("--spark-origin", (40 + noise() * 20) + "%");
-    spark.style.setProperty("--spark-drift", (noise() * 20 - 10) + "%");
-    spark.style.setProperty("--spark-bend", (noise() * 12 - 6) + "%");
-    spark.style.setProperty("--spark-rise", (-105 - noise() * 48) + "%");
-    spark.style.animationDuration = (2.2 + noise() * 1.2) + "s";
-    spark.style.animationDelay = -(index * .78 + noise() * .42) + "s";
-    mark.append(spark);
-  }
-}
-
 function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
@@ -598,8 +577,6 @@ function renderBoards() {
     const effect = burning.has(index) ? "burst kill-burst" : flashing.has(index) ? "burst " + flash?.spell : "";
     const a = own.buttons[index];
     const b = rival.buttons[index];
-    renderManaSparks(a, ownHit === "mana", index);
-    renderManaSparks(b, rivalHit === "mana", index + BOARD_CELLS.length);
     a.disabled = !placing;
     b.disabled = !targeting;
     a.tabIndex = placing && own.current() === index ? 0 : -1;

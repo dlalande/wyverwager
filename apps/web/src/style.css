@@ -485,52 +485,74 @@ p, h1, h2, h3 { margin: 0; }
 }
 .own .cell.kill .cell-mark { background: #f5969f; }
 .own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
-.cell.mana { z-index: 4; --mana-drift: 28%; }
-.rival .cell.mana { --mana-drift: -28%; }
-.cell.mana::before {
+.mana-effect-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mana-effect { position: absolute; }
+.mana-effect::before {
   content: "";
   position: absolute;
-  width: 85%;
-  height: 145%;
-  bottom: 35%;
-  pointer-events: none;
+  width: .8em;
+  height: .34em;
+  translate: -50% -42%;
+  rotate: -10deg;
+  border-radius: 65% 42% 63% 37% / 49% 65% 36% 56%;
   background:
-    radial-gradient(ellipse at 42% 72%, #e9bcffc9, #ad6de47a 24%, transparent 56%),
-    radial-gradient(ellipse at 62% 42%, #baebff96, #609bed69 31%, transparent 63%);
-  filter: blur(1px);
-  animation: mana-vapor 2.8s ease-out infinite;
+    radial-gradient(ellipse at 37% 31%, #ffe0ffcf, transparent 36%),
+    radial-gradient(ellipse at 52% 47%, #e689e8d9 28%, #9440a4aa 64%, #533180 95%);
+  box-shadow: 0 0 .24em #d47cea8c;
 }
-.cell.mana .cell-mark {
+.mana-pool-vapor {
   position: absolute;
-  width: 100%;
-  height: 122%;
-  bottom: 38%;
+  left: -.38em;
+  bottom: 0;
+  width: .76em;
+  height: .78em;
+  background: radial-gradient(ellipse at 50% 93%, #edb4f978, #ad6de437 35%, transparent 68%);
+}
+.mana-pool-vapor::before,
+.mana-pool-vapor::after {
+  position: absolute;
+  content: "";
+  inset: -.52em -.10em 0;
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(ellipse at 41% 67%, #e9bcffc9, #ad6de47a 24%, transparent 58%),
+    radial-gradient(ellipse at 61% 35%, #baebff96, #609bed69 31%, transparent 63%);
+  filter: blur(1px);
+  animation: mana-pool-vapor 4.8s linear infinite;
+}
+.mana-pool-vapor::after {
+  --vapor-drift: -.14em;
+  animation-delay: -2.4s;
 }
 .mana-spark {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 1.8px 3.6px at var(--spark-origin) 80%, #fff 0 28%, #ffe9a5 40%, #e99a2799 65%, transparent 100%);
-  filter: drop-shadow(0 0 2px #ffc04da8);
-  animation: mana-sparkles ease-out infinite;
+  width: .23em;
+  height: .34em;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #fff 0 24%, #ffe9a5 39%, #e99a2799 63%, transparent 72%);
+  filter: drop-shadow(0 0 .12em #ffc04da8);
+  animation: mana-sparkles linear infinite;
 }
-@keyframes mana-vapor {
-  0% { transform: translateY(42%) scale(.4); opacity: 0; }
-  23% { opacity: .95; }
-  100% { transform: translate(var(--mana-drift), -140%) scale(1.45, 1.8); opacity: 0; }
+@keyframes mana-pool-vapor {
+  0% { transform: translateY(.12em) scale(.48, .4); opacity: 0; }
+  28% { opacity: .72; }
+  55% { opacity: .62; }
+  100% { transform: translate(var(--vapor-drift, .14em), -1.1em) scale(1.25, 1.4); opacity: 0; }
 }
 @keyframes mana-sparkles {
-  0% { transform: translateY(20%) scale(.6); opacity: 0; }
-  14% { opacity: 1; }
-  43% { transform: translate(var(--spark-bend), calc(var(--spark-rise) * .55)); opacity: .8; }
-  74%, 100% { transform: translate(var(--spark-drift), var(--spark-rise)) scale(.8); opacity: 0; }
+  0% { transform: translate(0, 0); opacity: 0; }
+  3% { opacity: 1; }
+  35%, 100% { transform: translate(var(--spark-x), var(--spark-y)); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cell.mana .cell-mark { display: none; }
-  .cell.mana::before {
-    animation: none;
-    transform: translateY(35%) scale(.65);
-    opacity: .65;
-  }
+  .mana-effect .mana-spark,
+  .mana-pool-vapor::before,
+  .mana-pool-vapor::after { display: none; }
 }
 .cell.burst { z-index: 4; }
 .firebolt { --spell-light: #eff0ff; --spell-glow: #a5aaff; --spell-shadow: #5e5abd; }
