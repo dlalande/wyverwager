@@ -486,24 +486,12 @@ p, h1, h2, h3 { margin: 0; }
 .own .cell.kill .cell-mark { background: #f5969f; }
 .own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
 .cell.mana .cell-mark {
-  position: relative;
-  width: 68%;
-  height: 56%;
-  background: radial-gradient(ellipse at 59% 74%, #7b375d99, transparent 55%);
-  filter: drop-shadow(1px 1px 1px #120c1b);
-}
-.cell.mana .cell-mark::before,
-.cell.mana .cell-mark::after {
-  content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(130deg, #dffaff, #8ac0de 37%, #2e476b 52%, #bee1f5 70%, #5e3e67);
-}
-.cell.mana .cell-mark::before {
-  clip-path: polygon(2% 72%, 16% 41%, 36% 75%, 15% 92%);
-}
-.cell.mana .cell-mark::after {
-  clip-path: polygon(44% 55%, 66% 21%, 67% 62%, 98% 75%, 70% 92%, 61% 76%, 45% 85%);
+  width: 100%;
+  height: 108%;
+  translate: 0 -8%;
+  background: url("./assets/mana-bottle-shattered.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px #160b19a0);
 }
 .cell.mana-release { z-index: 4; --mana-drift: 115%; }
 .rival .cell.mana-release { --mana-drift: -115%; }
