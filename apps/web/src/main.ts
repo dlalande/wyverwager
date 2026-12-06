@@ -121,11 +121,13 @@ function describe(event: BattleEvent | null) {
   if (event.type === "meditate") return who + " meditated and passed the turn.";
   const place = event.player === "challenger" ? " in your opponent’s territory" : " in your territory";
   const cast = who + " cast " + ATTACK_SPELLS[event.spell].name + place;
-  const hits = event.revealed.filter(({ impact }) => impact !== "miss").length;
+  const hit = event.revealed.some(({ impact }) => impact === "hit");
   if (!event.revealed.length) return cast + " and revealed no new cells.";
-  if (event.kills === 1) return cast + " and vanquished a dragon.";
-  if (event.kills > 1) return cast + " and vanquished " + event.kills + " dragons.";
-  return cast + (hits ? " and struck a dragon." : " and missed.");
+  const outcomes: string[] = [];
+  if (event.kills) outcomes.push(event.kills === 1 ? "vanquished a dragon" : "vanquished " + event.kills + " dragons");
+  else if (hit) outcomes.push("struck a dragon");
+  if (event.manaGained) outcomes.push("released " + event.manaGained + " mana");
+  return cast + " and " + (outcomes.join(" and ") || "missed") + ".";
 }
 
 function commit(player: Player, move: Move) {
@@ -555,6 +557,7 @@ function renderBoards() {
   const aim = new Set(targeting && armed && hoverCell ? spellFootprint(armed, hoverCell).map(cellKey) : []);
   const flash = animatedEvent?.type === "attack" ? animatedEvent : null;
   const flashing = new Set(flash?.cells.map(cellKey));
+  const shattering = new Set(flash?.revealed.filter(({ impact }) => impact === "mana").map(({ cell }) => cellKey(cell)));
   const burning = new Set<number>();
   if (flash?.kills) {
     const lastKills = new Set(flash.revealed.filter(({ impact }) => impact === "kill").map(({ cell }) => cellKey(cell)));
@@ -570,7 +573,8 @@ function renderBoards() {
     const hasArt = dragon && dragonArt[dragon.dragon][dragon.shape];
     const ownHit = incoming.get(index);
     const rivalHit = outgoing.get(index);
-    const effect = burning.has(index) ? "burst kill-burst" : flashing.has(index) ? "burst " + flash?.spell : "";
+    const effect = burning.has(index) ? "burst kill-burst" : shattering.has(index) ? "mana-release"
+      : flashing.has(index) ? "burst " + flash?.spell : "";
     const a = own.buttons[index];
     const b = rival.buttons[index];
     a.disabled = !placing;
@@ -588,8 +592,8 @@ function renderBoards() {
     b.className = ["cell", rivalHit ?? "", aim.has(index) ? "target-preview" : "",
       flash?.player === "challenger" ? effect : ""]
       .filter(Boolean).join(" ");
-    a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit].filter(Boolean).join(", "));
-    b.setAttribute("aria-label", [cellName(cell), rivalHit ?? "unrevealed"].join(", "));
+    a.setAttribute("aria-label", [cellName(cell), dragon && dragonName(dragon.dragon), ownHit === "mana" ? "shattered mana bottle" : ownHit].filter(Boolean).join(", "));
+    b.setAttribute("aria-label", [cellName(cell), rivalHit === "mana" ? "shattered mana bottle" : rivalHit ?? "unrevealed"].join(", "));
     if (rivalHit && armed === "firebolt") b.setAttribute("aria-disabled", "true");
     else b.removeAttribute("aria-disabled");
   }

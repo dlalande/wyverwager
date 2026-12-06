@@ -34,20 +34,23 @@ export type Move =
   | { type: "dragonFury"; seed: number }
   | { type: "meditate" };
 
-export type Impact = "miss" | "hit" | "kill";
+export type Impact = "miss" | "hit" | "kill" | "mana";
 export type BattleEvent =
-  | { type: "attack"; player: Player; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; revealed: RevealedCell[]; kills: number }
+  | { type: "attack"; player: Player; spell: AttackSpell; cells: Cell[]; blasts?: Cell[][]; revealed: RevealedCell[]; kills: number; manaGained: number }
   | { type: "meditate"; player: Player };
 
+type ManaBottle = { cell: Cell; mana: number };
 type Side = {
   placements: Partial<Record<DragonId, Placement>>;
   ready: boolean;
   mana: number;
   shots: Cell[];
+  bottles: ManaBottle[];
 };
 
 export type Duel = {
   rulesVersion: 5 | typeof RULES_VERSION;
+  bottleSeed?: number;
   sides: Record<Player, Side>;
   phase: "placement" | "battle" | "finished";
   turn: Player;
@@ -157,10 +160,11 @@ export function placementIssue(placements: Placement[], candidate: Placement, ru
   return null;
 }
 
-export function createDuel(rulesVersion: Duel["rulesVersion"] = RULES_VERSION): Duel {
-  const side = (mana: number): Side => ({ placements: {}, ready: false, mana, shots: [] });
+export function createDuel(rulesVersion: Duel["rulesVersion"] = RULES_VERSION, bottleSeed?: number): Duel {
+  const side = (mana: number): Side => ({ placements: {}, ready: false, mana, shots: [], bottles: [] });
   return {
     rulesVersion,
+    bottleSeed,
     sides: { challenger: side(STARTING_MANA), rival: side(0) },
     phase: "placement",
     turn: "challenger",
@@ -174,7 +178,21 @@ function dragonKilled(placement: Placement, shots: Cell[]): boolean {
   return footprint(placement).every(cell => shots.some(shot => sameCell(cell, shot)));
 }
 
-function impactAt(target: Cell, placements: Placement[], shots: Cell[]): Impact {
+function hideManaBottles(side: Side, seed: number): Side {
+  const occupied = Object.values(side.placements).flatMap(footprint);
+  const open = Array.from({ length: BOARD_SIZE ** 2 }, (_, index) => ({
+    row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE,
+  })).filter(cell => !occupied.some(dragonCell => sameCell(cell, dragonCell)));
+  const bottles = [50, 20, 20, 20].map(mana => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const [cell] = open.splice(Math.floor(seed / 2 ** 32 * open.length), 1);
+    return { cell, mana };
+  });
+  return { ...side, bottles };
+}
+
+function impactAt(target: Cell, placements: Placement[], shots: Cell[], bottles: ManaBottle[]): Impact {
+  if (bottles.some(({ cell }) => sameCell(cell, target))) return "mana";
   const dragon = placements.find(placement => footprint(placement).some(cell => sameCell(cell, target)));
   if (!dragon) return "miss";
   return dragonKilled(dragon, shots) ? "kill" : "hit";
@@ -197,8 +215,8 @@ export function getPlayerView(state: Duel, player: Player): PlayerView {
     placements: placements.map(placement => ({ ...placement, origin: { ...placement.origin } })),
     ownLosses: placements.filter(placement => dragonKilled(placement, rival.shots)).length,
     rivalLosses: rivalPlacements.filter(placement => dragonKilled(placement, side.shots)).length,
-    incoming: rival.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, placements, rival.shots) })),
-    outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalPlacements, side.shots) })),
+    incoming: rival.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, placements, rival.shots, side.bottles) })),
+    outgoing: side.shots.map(cell => ({ cell: { ...cell }, impact: impactAt(cell, rivalPlacements, side.shots, rival.bottles) })),
     lastEvent: event?.type === "attack" ? {
       ...event,
       cells: event.cells.map(cell => ({ ...cell })),
@@ -234,11 +252,16 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     if (!DRAGON_ROSTER.every(dragon => side.placements[dragon.id])) {
       return reject("Place all " + DRAGON_ROSTER.length + " dragons first.");
     }
+    const sides = { ...state.sides, [player]: { ...side, ready: true } };
+    if (rival.ready && state.bottleSeed !== undefined) {
+      sides.challenger = hideManaBottles(sides.challenger, state.bottleSeed);
+      sides.rival = hideManaBottles(sides.rival, state.bottleSeed ^ 0x9e3779b9);
+    }
     return {
       ok: true,
       state: {
         ...state,
-        sides: { ...state.sides, [player]: { ...side, ready: true } },
+        sides,
         phase: rival.ready ? "battle" : "placement",
       },
     };
@@ -274,12 +297,15 @@ export function applyMove(state: Duel, player: Player, move: Move): MoveResult {
     const shots = [...side.shots, ...fresh];
     const rivalPlacements = Object.values(rival.placements);
     const defeated = rivalPlacements.filter(placement => dragonKilled(placement, shots));
-    updatedSide = { ...side, shots, mana: side.mana - cost };
+    const manaGained = rival.bottles.reduce((amount, { cell, mana }) =>
+      amount + (fresh.some(target => sameCell(cell, target)) ? mana : 0), 0);
+    updatedSide = { ...side, shots, mana: side.mana - cost + manaGained };
     lastEvent = {
       type: "attack", player, spell: move.type, cells,
       ...(blasts && { blasts }),
-      revealed: fresh.map(cell => ({ cell, impact: impactAt(cell, rivalPlacements, shots) })),
+      revealed: fresh.map(cell => ({ cell, impact: impactAt(cell, rivalPlacements, shots, rival.bottles) })),
       kills: defeated.filter(placement => !dragonKilled(placement, side.shots)).length,
+      manaGained,
     };
     victory = defeated.length === rivalPlacements.length;
   }

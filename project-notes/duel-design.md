@@ -29,6 +29,8 @@ The roster has fixed shapes. The placement controls allow movement and rotation 
 
 Ground marks show only in missed cells, including within area spells. Dragon hits show localized physical wounds in the struck cell. A killed dragon reveals its whole fallen pose. Keep the battle damage readable as char, torn wings, and occasional dry bone detail. Spell geometry remains clear through the separate ground effects, wound art, fallen poses, and brief impact animation.
 
+- New duels hide four mana bottles in unoccupied cells on each side once dragon placement ends. Neither dueler sees them before an attack lands. Three bottles award 20 mana each and one awards 50. An attack shatters each fresh bottle in its footprint, leaves glass shards instead of a ground mark, and sends a wisp toward the caster, who receives the mana immediately. The save keeps the random seed so replay restores the same bottles and shards. Duels saved before the feature keep their original rules. [Issue #1](https://github.com/dlalande/wyverwager/issues/1)
+
 ## Placement, fog, and camera
 
 - The initial overview shows the full valley with equal-sized territories. **Start placement** is beside **New duel**. Starting placement zooms to the player's side with the whole grid accessible and all dragons randomized in position and rotation.

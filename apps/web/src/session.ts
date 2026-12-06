@@ -34,7 +34,10 @@ export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: nu
   if (event?.type !== "attack") return;
   // A later cast can cross previously revealed ground. Clip its art to the empty cells in its footprint.
   const defender = event.player === "challenger" ? "rival" : "challenger";
-  const occupied = new Set(Object.values(state.sides[defender].placements).flatMap(footprint).map(cellKey));
+  const side = state.sides[defender];
+  const occupied = new Set([
+    ...Object.values(side.placements).flatMap(footprint), ...side.bottles.map(({ cell }) => cell),
+  ].map(cellKey));
   const misses = event.cells.filter(cell => !occupied.has(cellKey(cell)));
   if (misses.length) {
     scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, misses });
@@ -42,7 +45,7 @@ export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: nu
 }
 
 export function startSession(): Session {
-  let state = createDuel();
+  let state = createDuel(RULES_VERSION, Math.floor(Math.random() * 2 ** 32));
   const turns: Turn[] = [];
   for (const move of computerSetup()) {
     const result = applyMove(state, "rival", move);
@@ -77,7 +80,7 @@ export function saveSession(session: Session): boolean {
   const version = session.state.rulesVersion;
   try {
     localStorage.setItem(SAVE_KEY_PREFIX + version, JSON.stringify({
-      version, turns: session.turns, placementStarted: session.placementStarted,
+      version, turns: session.turns, placementStarted: session.placementStarted, bottleSeed: session.state.bottleSeed,
       viewOptions: session.viewOptions, opponentName: session.opponentName,
     }));
     return true;
@@ -121,8 +124,8 @@ function readMove(value: unknown): Move | null {
   return null;
 }
 
-function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"]) {
-  let state = createDuel(rulesVersion);
+function replay(turns: Turn[], rulesVersion: Duel["rulesVersion"], bottleSeed?: number) {
+  let state = createDuel(rulesVersion, bottleSeed);
   const scorchCasts = createScorchCasts();
   for (const [cast, { player, move }] of turns.entries()) {
     const result = applyMove(state, player, move);
@@ -171,7 +174,9 @@ export function loadSession(): Session | null {
       if ((player !== "challenger" && player !== "rival") || !move) return null;
       turns.push({ player, move });
     }
-    const { state, scorchCasts } = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5);
+    const seed = data.bottleSeed;
+    const bottleSeed = typeof seed === "number" && Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32 ? seed : undefined;
+    const { state, scorchCasts } = replay(turns, version === RULES_VERSION ? RULES_VERSION : 5, bottleSeed);
     if (!state.sides.rival.ready) return null;
     const placementStarted = data.placementStarted === true || Object.keys(state.sides.challenger.placements).length > 0;
     const savedView = record(data.viewOptions);
