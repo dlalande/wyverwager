@@ -487,8 +487,8 @@ p, h1, h2, h3 { margin: 0; }
 .own .dragon-art-cell:where(.hit, .kill) .cell-mark { display: none; }
 .cell.mana .cell-mark {
   position: absolute;
-  width: 100%;
-  height: 108%;
+  width: 25%;
+  height: 27%;
   translate: 0 -8%;
   background: url("./assets/mana-bottle-shattered.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1px #160b19a0);
