@@ -35,7 +35,8 @@ export function recordScorchCast(scorchCasts: ScorchCasts, state: Duel, cast: nu
   // Use the entire cast footprint, including previously revealed ground.
   const defender = event.player === "challenger" ? "rival" : "challenger";
   const occupied = new Set(Object.values(state.sides[defender].placements).flatMap(footprint).map(cellKey));
-  const groundCells = event.spell === "explode" ? event.cells : event.cells.filter(cell => !occupied.has(cellKey(cell)));
+  const scorchesUnderDragons = event.spell === "explode" || event.spell === "verticalBlast";
+  const groundCells = scorchesUnderDragons ? event.cells : event.cells.filter(cell => !occupied.has(cellKey(cell)));
   if (groundCells.length) {
     scorchCasts[event.player].push({ index: cast, spell: event.spell, cells: event.cells, blasts: event.blasts, groundCells });
   }
