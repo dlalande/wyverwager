@@ -295,6 +295,7 @@ p, h1, h2, h3 { margin: 0; }
   pointer-events: none;
 }
 .terrain { background: var(--battlefield-art) center / 100% 100% no-repeat; }
+.territory-shadow { mask: center / 100% 100% no-repeat; }
 .mist-drift::before, .mist-drift::after { content: ""; }
 .valley-mist {
   position: absolute;

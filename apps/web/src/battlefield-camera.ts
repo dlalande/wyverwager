@@ -244,30 +244,28 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     return { side, crown, candidates };
   }));
 
-  // Keep the mask attached throughout the duel so a reveal never waits on a new image decode.
-  const maskBounds = { x: 0, y: 0, width: artWidth, height: artHeight };
-  for (const [id, stdDeviation] of [["mist-cell-feather", 4.5], ["mist-river-feather", 13]] as const) {
-    const feather = svgElement("filter", { id, filterUnits: "userSpaceOnUse", ...maskBounds });
-    feather.append(svgElement("feGaussianBlur", { stdDeviation }));
-    optics.append(feather);
+  // Safari can keep painting a stale CSS mask after an inline SVG path changes.
+  // Load a new mask image before swapping it onto the existing drifting fog.
+  const maskBounds = `x="0" y="0" width="${artWidth}" height="${artHeight}"`;
+  const river = mist.riverPath?.length
+    ? `d="M${mist.riverPath.map(point => point.join(" ")).join(" L")}" fill="none" stroke="black" stroke-opacity=".53" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"`
+    : "";
+  function mistMask(path: string) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${artWidth}" height="${artHeight}">
+      <defs>
+        <filter id="cell-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="4.5"/></filter>
+        <filter id="river-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="13"/></filter>
+        <mask id="mist" maskUnits="userSpaceOnUse" ${maskBounds}>
+          <rect ${maskBounds} fill="white"/>
+          ${river ? `<path ${river} filter="url(#river-feather)"/><path ${river}/>` : ""}
+          ${path ? `<path d="${path}" filter="url(#cell-feather)"/><path d="${path}"/>` : ""}
+        </mask>
+      </defs>
+      <rect ${maskBounds} fill="white" mask="url(#mist)"/>
+    </svg>`;
+    return "data:image/svg+xml," + encodeURIComponent(svg);
   }
-  const revealPaths = {} as Record<typeof sides[number], SVGPathElement>;
-  for (const side of sides) {
-    const id = side + "-mist-reveal";
-    const mask = svgElement("mask", { id, maskUnits: "userSpaceOnUse", ...maskBounds });
-    mask.append(svgElement("rect", { ...maskBounds, fill: "white" }));
-    if (mist.riverPath?.length) {
-      const d = "M" + mist.riverPath.map(point => point.join(" ")).join(" L");
-      const river = { d, fill: "none", stroke: "black", "stroke-opacity": .53, "stroke-width": 44,
-        "stroke-linejoin": "round", "stroke-linecap": "round" };
-      mask.append(svgElement("path", { ...river, filter: "url(#mist-river-feather)" }), svgElement("path", river));
-    }
-    const path = svgElement("path", { id: id + "-cells", fill: "black" });
-    mask.append(svgElement("use", { href: "#" + path.id, filter: "url(#mist-cell-feather)" }), path);
-    optics.append(mask);
-    shadows[side].style.maskImage = `url("#${id}")`;
-    revealPaths[side] = path;
-  }
+  const maskPoint = ({ x, y }: { x: number; y: number }) => x.toFixed(1) + " " + y.toFixed(1);
   const revealedKeys: Partial<Record<typeof sides[number], string>> = {};
 
   let current: CameraView | undefined;
@@ -392,6 +390,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       const ids = cells.map(revealCellKey);
       const key = ids.join(",");
       if (key === revealedKeys[side]) return;
+      const firstMask = revealedKeys[side] === undefined;
       revealedKeys[side] = key;
       const revealed = new Set(ids);
       const path: string[] = [];
@@ -406,11 +405,22 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
           const onVertical = groundPoint(side, row + dy - radius * neighborY, column + dx);
           const onHorizontal = groundPoint(side, row + dy, column + dx - radius * neighborX);
           const [start, end] = index % 2 ? [onHorizontal, onVertical] : [onVertical, onHorizontal];
-          path.push(`${index ? "L" : "M"}${start.x} ${start.y}Q${corner.x} ${corner.y} ${end.x} ${end.y}`);
+          path.push(`${index ? "L" : "M"}${maskPoint(start)}Q${maskPoint(corner)} ${maskPoint(end)}`);
         }
         path.push("Z");
       }
-      revealPaths[side].setAttribute("d", path.join(""));
+      const source = mistMask(path.join(""));
+      if (firstMask) {
+        shadows[side].style.maskImage = `url("${source}")`;
+        return;
+      }
+      const image = new Image();
+      image.src = source;
+      void image.decode().then(() => {
+        if (revealedKeys[side] === key) shadows[side].style.maskImage = `url("${source}")`;
+      }).catch(() => {
+        if (revealedKeys[side] === key) delete revealedKeys[side];
+      });
     },
     show(view: CameraView) {
       if (current === view) return;

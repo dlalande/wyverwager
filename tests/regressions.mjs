@@ -139,32 +139,76 @@ test("Targeting while zoomed keeps the glass rim fixed and the opponent grid rea
   });
 });
 
-test("Issue #14: incoming attacks add cutouts without replacing or hiding the fog", () => {
+async function fogAlpha(fog, ...cells) {
+  const image = new Image();
+  image.src = fog.style.maskImage.slice(5, -2);
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0);
+  const scene = fog.parentElement.getBoundingClientRect();
+  return cells.map(cell => {
+    const rect = cell.getBoundingClientRect();
+    const x = (rect.left + rect.width / 2 - scene.left) * canvas.width / scene.width;
+    const y = (rect.top + rect.height / 2 - scene.top) * canvas.height / scene.height;
+    return context.getImageData(x, y, 1, 1).data[3];
+  });
+}
+
+test("Issue #14: incoming attacks add cutouts without replacing or hiding the fog layer", () => {
   const duel = duelFixture({ zoom: true });
   duel.round();
   return inDuel(duel, async ({ doc, find, waitCamera }) => {
     await waitCamera("own");
     const fog = find(".own-shadow");
     const mask = fog.style.maskImage;
-    const path = find("#own-mist-reveal-cells");
-    const before = path.getAttribute("d");
     const mist = find(".own-shadow .mist-drift").getAnimations()[0];
-    assert(mask.includes("#own-mist-reveal") && mist, "Permanent fog mask or drift animation is missing");
+    assert(mask.includes("data:image/svg+xml,") && mist, "The fog mask image or drift animation is missing");
     const changes = [];
     const observer = new MutationObserver(records => changes.push(...records));
     observer.observe(fog, { attributes: true, attributeFilter: ["style", "hidden", "class"] });
     try {
       find("#meditate").click();
-      await waitFor(() => path.getAttribute("d") !== before, "Incoming attack did not reveal a cell");
-      assert(find("#own-mist-reveal-cells") === path && fog.style.maskImage === mask, "The mask changed during reveal");
+      await waitFor(() => fog.style.maskImage !== mask, "Incoming attack did not update the mask image");
+      assert(find(".own-shadow") === fog, "The fog layer was replaced during reveal");
       assert(!fog.hidden && doc().defaultView.getComputedStyle(fog).opacity === "1", "Fog disappeared at reveal");
-      assert(!changes.length, "The fog container changed while revealing the target");
+      assert(changes.length === 1 && changes[0].attributeName === "style", "Fog changed beyond swapping the decoded mask");
       assert(find(".own-shadow .mist-drift").getAnimations()[0] === mist, "The fog drift restarted at reveal");
+      const hit = find("#own-board .cell:is(.miss, .hit, .kill, .mana)");
+      assert(hit, "Incoming attack recorded no revealed cell");
+      const [hitAlpha] = await fogAlpha(fog, hit);
+      assert(hitAlpha === 0, "The incoming attack's mask pixel is still opaque");
     } finally {
       observer.disconnect();
     }
   });
 });
+
+test("Safari mist reveal clears outgoing hits, preserves other cells, and survives reload", () =>
+  inDuel(duelFixture(), async ({ find, reload }) => {
+    const targetCell = '#rival-board .cell[aria-label^="B9,"]';
+    const neighborCell = '#rival-board .cell[aria-label^="C9,"]';
+    const fog = find(".rival-shadow");
+    const target = find(targetCell);
+    const neighbor = find(neighborCell);
+    const originalMask = fog.style.maskImage;
+    assert((await fogAlpha(fog, target))[0] === 255, "The target started with a hole in the mist");
+    find("#firebolt").click();
+    target.click();
+    await waitFor(() => fog.style.maskImage !== originalMask, "The outgoing attack did not update the mask image");
+    const [hit, untouched] = await fogAlpha(fog, target, neighbor);
+    assert(hit === 0 && untouched === 255, "The mask failed to open just the attacked cell");
+    find("#reveal-territory").click();
+    assert(find(".own-shadow").hidden && !fog.hidden, "Reveal did not clear only the player's mist");
+    await reload();
+    assert(find(".own-shadow").hidden, "The Reveal setting did not survive reload");
+    find("#reveal-territory").click();
+    assert(!find(".own-shadow").hidden, "Turning Reveal off did not restore the player's mist");
+    const [savedHit, savedUntouched] = await fogAlpha(find(".rival-shadow"), find(targetCell), find(neighborCell));
+    assert(savedHit === 0 && savedUntouched === 255, "The cutout did not survive reload");
+  }));
 
 test("The opponent preserves the player's status while it is being written", () =>
   inDuel(duelFixture(), async ({ find }) => {
