@@ -446,7 +446,6 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
     card.setAttribute("aria-pressed", String(isSelected));
     card.setAttribute("aria-label", dragon.name + ", " + dragon.length + "-cell " + dragon.shape + (isPlaced ? ", placed" : ""));
     card.toggleAttribute("data-placed", isPlaced);
-    card.toggleAttribute("data-summoning", summoningDragons.has(dragon.id));
     if (orientation === direction) return;
     orientation = direction;
     const cells = footprint({ dragon: dragon.id, shape: dragon.shape, origin: { row: 0, column: 0 }, direction });

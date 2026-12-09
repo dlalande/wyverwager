@@ -787,8 +787,7 @@ p, h1, h2, h3 { margin: 0; }
   visibility: hidden;
 }
 .dragon-card[data-placed] .dragon-card-placed { visibility: visible; }
-.dragon-card[data-placed] .dragon-card-portrait { opacity: .52; }
-.dragon-card[data-summoning] .dragon-card-portrait,
+.dragon-card[data-placed] .dragon-card-portrait,
 .dragon-art-layer [data-summoning] { opacity: 0; }
 .dragon-card-rotate {
   position: absolute;
