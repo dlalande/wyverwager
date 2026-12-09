@@ -92,10 +92,24 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
         };
       };
       try {
+        const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
+        const floor = find(".throne-floor");
+        const table = find(".throne-table-view");
+        for (const openingFrame of [0, .27, .50]) {
+          seek(openingFrame);
+          assert(style(floor).opacity === "0" && style(table).opacity === "0",
+            "The original carpet and table should remain visible through the hatch opening");
+        }
+        seek(.58);
+        const floorBlend = Number(style(floor).opacity);
+        assert(floorBlend > 0 && floorBlend < 1 && Math.abs(floorBlend - Number(style(table).opacity)) < .001,
+          "The floor patch and table cutout should fade in together while the crystal settles");
         seek(.50);
         const hovering = measure();
         seek(.64);
         const landed = measure();
+        assert(style(floor).opacity === "1" && style(table).opacity === "1",
+          "The floor patch and table cutout should be ready when the camera starts moving");
         assert(hovering.windowView.width === landed.windowView.width && hovering.contact === landed.contact &&
           hovering.assembly.bottom < landed.assembly.bottom - 10,
           "The camera should hold still until the crystal lands");
@@ -111,7 +125,6 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
           Math.abs(close.floor.width / landed.floor.width - roomGrowth) < .005,
           "The floor should travel with the room behind the table");
         seek(.91);
-        const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
         assert(style(find(".throne-aligned-room")).opacity === "1" && style(home).opacity === "1",
           "The windows should reach the gameplay framing before daylight fades in");
       } finally {
