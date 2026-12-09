@@ -1,10 +1,7 @@
 .keep-stage {
   --summon-duration: 9000ms;
-  /* Fit the night painting to the full stage height at 3:2 and narrower.
-     Keep the original framing at 16:9 and interpolate between the two. */
-  --throne-room-width: clamp(1360px, calc(2896px - (96vw / var(--stage-scale, 1))), 1600px);
-  --throne-room-top-feather: calc((1600px - var(--throne-room-width)) * .225);
-  --throne-room-bottom-feather: calc((1600px - var(--throne-room-width)) * .191);
+  /* Cover the shared stage height and the available width with the 16:9 art. */
+  --throne-room-width: max(1600px, var(--stage-viewport-width));
   --inlay-top: .562;
   --inlay-height: .103;
   --inlay-center: calc(var(--inlay-top) + var(--inlay-height) / 2);
@@ -22,7 +19,8 @@
 .throne-room {
   position: absolute;
   z-index: 5;
-  inset: 0 -1200px;
+  inset: 0 calc((1200px - var(--stage-viewport-width)) / 2);
+  overflow: hidden;
   background: #100b08;
   --room-art: url("./assets/throne-room-night.jpg");
 }
@@ -33,7 +31,7 @@
   background:
     radial-gradient(ellipse 790px 500px at center, transparent 25%, #100b08e9 100%),
     linear-gradient(#100b08c2, #100b08c2),
-    var(--room-art) center / 1600px 900px no-repeat;
+    var(--room-art) center / var(--throne-room-width) auto no-repeat;
 }
 .throne-framing {
   position: absolute;
@@ -49,16 +47,6 @@
   overflow: hidden;
   background: var(--room-art) center / 100% 100% no-repeat;
   transform-origin: center calc(var(--inlay-center) * 100%);
-}
-.throne-camera::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(#100b08, transparent var(--throne-room-top-feather),
-      transparent calc(100% - var(--throne-room-bottom-feather)), #100b08),
-    linear-gradient(90deg, #100b08, transparent 4%, transparent 96%, #100b08);
 }
 /* Only fill the pixels exposed when the foreground table leaves its original
    position. The surrounding carpet always comes from the room image. */

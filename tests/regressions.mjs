@@ -59,18 +59,29 @@ async function waitForCameraMotion(find) {
   await Promise.all(scene.getAnimations().map(animation => animation.finished));
 }
 
-test("The night room fills the 4:3 stage and keeps its wide framing at 16:9", async () => {
-  await inDuel(null, async ({ find }) => {
-    const stage = find("#keep-stage").getBoundingClientRect();
-    const room = find(".throne-camera").getBoundingClientRect();
-    assert(Math.abs(room.top - stage.top) < 1 && Math.abs(room.bottom - stage.bottom) < 1,
-      "The night painting should meet both edges of the 4:3 stage");
-  }, { width: 1200, height: 900 });
-  await inDuel(null, async ({ find }) => {
-    const room = find(".throne-camera").getBoundingClientRect();
-    assert(Math.abs(room.width - 1360) < 1,
-      "The 16:9 home screen should keep the original night painting scale");
-  }, { width: 1600, height: 900 });
+test("Home and gameplay fill wide windows and have matching borders in narrow windows", async () => {
+  for (const viewport of [{ width: 2300, height: 900 }, { width: 1600, height: 900 },
+    { width: 1200, height: 900 }, { width: 1100, height: 900 }]) {
+    await inDuel(null, async ({ doc, find }) => {
+      const stage = find("#keep-stage");
+      const stageBounds = stage.getBoundingClientRect();
+      const nightBounds = find("#throne-room").getBoundingClientRect();
+      const nightPainting = find(".throne-camera").getBoundingClientRect();
+      const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
+      const day = style(stage, "::before");
+      const scale = stageBounds.width / stage.offsetWidth;
+      const border = Math.max(0, (viewport.height - viewport.width * 3 / 4) / 2);
+      assert(Math.abs(nightBounds.top - border) < 1 && Math.abs(viewport.height - nightBounds.bottom - border) < 1 &&
+        day.top === "0px" && day.bottom === "0px" && Math.abs(parseFloat(day.height) * scale - nightBounds.height) < 1,
+        "Both paintings should use the same top and bottom borders");
+      assert(Math.abs(nightBounds.width - viewport.width) < 1 && nightPainting.width >= nightBounds.width - 1 &&
+        nightPainting.height >= nightBounds.height - 1 && parseFloat(day.width) * scale >= viewport.width - 1,
+        "Both paintings should cover the visible stage across its full width");
+      if (border > 0) {
+        assert(style(stage).overflowY === "hidden", "Foreground art should stay out of the shared letterbox");
+      }
+    }, viewport);
+  }
 });
 
 test("Start opens clear placement from the throne room, then Begin Duel brings in mist", () =>
