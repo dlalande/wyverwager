@@ -94,32 +94,35 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       try {
         const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
         const floor = find(".throne-floor");
+        const tableArt = find(".throne-table-art");
         const tableView = find(".throne-table-view");
         const hatch = find(".throne-hatch");
         const panels = [...hatch.querySelectorAll(".throne-hatch-plane > span")];
         const { DOMMatrixReadOnly } = doc().defaultView;
         const panelTransforms = () => panels.map(panel => new DOMMatrixReadOnly(style(panel).transform));
         seek(0);
-        assert(style(floor).opacity === "0", "Pressing Start should leave the original carpet visible");
+        const floorClip = style(floor).clipPath;
+        const floorBounds = floor.getBoundingClientRect();
+        const tableBounds = tableArt.getBoundingClientRect();
+        assert(floorClip.includes("#throne-table-outline") && floorClip === style(tableArt).clipPath &&
+          ["left", "top", "width", "height"].every(key => Math.abs(floorBounds[key] - tableBounds[key]) < 1),
+          "The floor replacement must be confined to the original table's outline");
         seek(.20);
-        assert(style(floor).opacity === "0" && style(tableView).opacity === "1" && style(hatch).opacity === "1" &&
+        assert(style(tableView).opacity === "1" && style(hatch).opacity === "1" &&
           panelTransforms().every(matrix => matrix.b > 0 && matrix.b < 1) && style(find(".duel")).opacity === "0",
           "The hatch should be visible and turning before the crystal appears");
         seek(.34);
         const [far, near] = panelTransforms();
-        assert(style(floor).opacity === "0" && style(tableView).opacity === "1" && style(hatch).opacity === "1" &&
+        assert(style(tableView).opacity === "1" && style(hatch).opacity === "1" &&
           far.e > 0 && near.e < 0 && Math.abs(far.b - 1) < .001 && Math.abs(near.b - 1) < .001,
           "The rotated hatch panels should separate visibly while the original carpet remains in place");
-        seek(.58);
-        const floorBlend = Number(style(floor).opacity);
-        assert(floorBlend > 0 && floorBlend < 1 && style(tableView).opacity === "1",
-          "Only the floor patch should fade in while the crystal settles");
         seek(.50);
         const hovering = measure();
         seek(.64);
         const landed = measure();
-        assert(style(floor).opacity === "1" && style(tableView).opacity === "1",
-          "The floor patch and table cutout should be ready when the camera starts moving");
+        assert(style(floor).visibility === "visible" && style(floor).clipPath === floorClip &&
+          style(tableView).opacity === "1",
+          "The floor patch should remain beneath the original table footprint as the camera starts moving");
         assert(hovering.windowView.width === landed.windowView.width && hovering.contact === landed.contact &&
           hovering.assembly.bottom < landed.assembly.bottom - 10,
           "The camera should hold still until the crystal lands");
