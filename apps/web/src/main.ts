@@ -25,7 +25,8 @@ const rivalBoard = element("rival-board");
 const orb = element("orb");
 const orbCradle = orb.parentElement!;
 const spellDeck = element("battle-controls");
-const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, verdantValley);
+const dragonDeck = element("dragon-deck");
+const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, dragonDeck, verdantValley);
 const keepViewport = element("keep-viewport");
 const keepStage = element("keep-stage");
 const throneRoom = element("throne-room");
@@ -35,6 +36,8 @@ const openHome = element<HTMLButtonElement>("open-home");
 const confirmHome = element<HTMLDialogElement>("confirm-home");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
+const dragonCards = element("dragon-cards");
+const rotateCard = element<HTMLButtonElement>("rotate-card");
 const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
@@ -42,7 +45,7 @@ const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
 const PLACEMENT_OVERVIEW_MS = 2000;
-const placementPrompt = "Select a dragon to move or rotate it.";
+const placementPrompt = "Choose a dragon card, then select where to summon it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
   ArrowDown: { row: 1, column: 0 },
@@ -54,6 +57,8 @@ let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
 let mistArriving = false;
 let selected: DragonId | null = null;
+let unplacedDirection: Direction = "west";
+const summoningDragons = new Set<DragonId>();
 let armed: TargetedSpell | null = null;
 let pendingFury = false;
 let hoverCell: Cell | null = null;
@@ -74,6 +79,13 @@ function cellName(cell: Cell) {
 
 function selectedPlacement() {
   return view.placements.find(placement => placement.dragon === selected);
+}
+
+function placementAt(origin: Cell): Placement | undefined {
+  const placed = selectedPlacement();
+  if (placed) return { ...placed, origin };
+  const dragon = DRAGON_ROSTER.find(({ id }) => id === selected);
+  if (dragon) return { dragon: dragon.id, shape: dragon.shape, direction: unplacedDirection, origin };
 }
 
 function dragonName(id: DragonId) {
@@ -219,6 +231,10 @@ function rotationFromRival(shape: DragonShape, direction: Direction) {
 }
 
 function selectDragon(id: DragonId) {
+  if (selected !== id) {
+    const dragon = DRAGON_ROSTER.find(dragon => dragon.id === id)!;
+    unplacedDirection = rivalFacingDirection(dragon.shape);
+  }
   selected = id;
   hoverCell = null;
   setMessage(dragonName(id) + " selected.");
@@ -226,9 +242,12 @@ function selectDragon(id: DragonId) {
 }
 
 function changePlacement(placement: Placement, action: string) {
+  if (summoningDragons.has(placement.dragon)) return;
+  const firstPlacement = !view.placements.some(({ dragon }) => dragon === placement.dragon);
   if (commit("challenger", { type: "place", placement })) {
     hoverCell = null;
-    setMessage(dragonName(placement.dragon) + action);
+    setMessage(dragonName(placement.dragon) + (firstPlacement ? " summoned." : action));
+    if (firstPlacement && !reducedMotion.matches) summonDragon(placement.dragon);
   }
   render();
 }
@@ -248,8 +267,12 @@ function chooseCell(side: Player, cell: Cell) {
     const index = cellKey(cell);
     const occupant = view.placements.find(placement => footprint(placement).some(part => cellKey(part) === index));
     const placement = selectedPlacement();
-    if (occupant && (occupant.dragon !== selected || cellKey(occupant.origin) === index)) selectDragon(occupant.dragon);
-    else if (placement) changePlacement({ ...placement, origin: cell }, " moved.");
+    if (occupant && (!selected || placement && (occupant.dragon !== selected || cellKey(placement.origin) === index))) {
+      selectDragon(occupant.dragon);
+    } else {
+      const candidate = placementAt(cell);
+      if (candidate) changePlacement(candidate, " moved.");
+    }
   } else if (view.phase === "battle" && view.turn === "challenger" && side === "rival" && armed) {
     playMove({ type: armed, target: cell });
   }
@@ -387,6 +410,102 @@ const rivalDragonArt = addBoardArt(rivalBoard, "dragon-art-layer");
 let paintedBattlefield: PlayerView | undefined;
 let paintedOwnMist = false;
 
+function dragonSpriteSource(art: DragonSprite, direction: Direction) {
+  const filename = "source" in art ? (direction === "west" ? art.west ?? art.source : art.source) : art.views[direction];
+  return new URL("./assets/" + filename + ".webp", import.meta.url).href;
+}
+
+const cardViews = DRAGON_ROSTER.map(dragon => {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "dragon-card " + dragon.id;
+  card.value = dragon.id;
+  card.setAttribute("aria-label", dragon.name);
+  const portrait = document.createElement("img");
+  portrait.className = "dragon-card-portrait";
+  portrait.alt = "";
+  portrait.draggable = false;
+  portrait.src = dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
+  const name = document.createElement("strong");
+  name.textContent = dragon.name;
+  const shape = document.createElement("span");
+  shape.className = "dragon-card-shape";
+  shape.setAttribute("aria-hidden", "true");
+  const placed = document.createElement("span");
+  placed.className = "dragon-card-placed";
+  placed.setAttribute("aria-hidden", "true");
+  placed.textContent = "✓";
+  card.append(portrait, name, shape, placed);
+  card.addEventListener("click", event => {
+    selectDragon(dragon.id);
+    if (event.detail === 0) own.buttons[own.current()].focus({ preventScroll: true });
+  });
+  dragonCards.append(card);
+  let orientation: Direction | undefined;
+  return { id: dragon.id, portrait, update(isPlaced: boolean, isSelected: boolean, direction: Direction) {
+    card.setAttribute("aria-pressed", String(isSelected));
+    card.setAttribute("aria-label", dragon.name + ", " + dragon.length + "-cell " + dragon.shape + (isPlaced ? ", placed" : ""));
+    card.toggleAttribute("data-placed", isPlaced);
+    card.toggleAttribute("data-summoning", summoningDragons.has(dragon.id));
+    if (orientation === direction) return;
+    orientation = direction;
+    const cells = footprint({ dragon: dragon.id, shape: dragon.shape, origin: { row: 0, column: 0 }, direction });
+    const row = Math.min(...cells.map(cell => cell.row));
+    const column = Math.min(...cells.map(cell => cell.column));
+    shape.replaceChildren(...cells.map((cell, index) => {
+      const tile = document.createElement("i");
+      tile.style.gridArea = (1 + cell.row - row) + " / " + (1 + cell.column - column);
+      tile.classList.toggle("dragon-card-head", index === 0);
+      return tile;
+    }));
+  } };
+});
+
+function summonDragon(id: DragonId) {
+  const portrait = cardViews.find(card => card.id === id)!.portrait;
+  const flight = document.createElement("img");
+  flight.src = portrait.src;
+  flight.alt = "";
+  flight.className = "dragon-card-flight";
+  flight.setAttribute("aria-hidden", "true");
+  summoningDragons.add(id);
+  keepStage.append(flight);
+
+  const start = performance.now();
+  function fly(now: number) {
+    // Recompute the landing point so it follows the board during zoom or resize.
+    const sprite = ownDragonArt.querySelector<HTMLElement>(`[data-dragon="${id}"]`);
+    if (!flight.isConnected) return;
+    if (!sprite) {
+      flight.remove();
+      summoningDragons.delete(id);
+      render();
+      return;
+    }
+    const progress = Math.min(1, (now - start) / 760);
+    const path = 1 - (1 - progress) ** 2;
+    const stage = keepStage.getBoundingClientRect();
+    const scale = stage.width / keepStage.offsetWidth;
+    const from = portrait.getBoundingClientRect();
+    const to = sprite.getBoundingClientRect();
+    flight.style.left = ((from.left + from.width / 2) * (1 - path) + (to.left + to.width / 2) * path - stage.left) / scale + "px";
+    flight.style.top = ((from.top + from.height / 2) * (1 - path) + (to.top + to.height / 2) * path - stage.top) / scale -
+      Math.sin(Math.PI * progress) * 72 + "px";
+    flight.style.opacity = String(Math.min(1, (1 - progress) * 7));
+    flight.style.scale = String(1 + Math.sin(Math.PI * progress) * .5);
+    if (progress < 1) {
+      requestAnimationFrame(fly);
+      return;
+    }
+    flight.remove();
+    summoningDragons.delete(id);
+    sprite.removeAttribute("data-summoning");
+    sprite.classList.add("summoned-dragon");
+    render();
+  }
+  requestAnimationFrame(fly);
+}
+
 function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
   const cellPercent = 100 / BOARD_SIZE;
   const impacts = new Map(reveals.map(({ cell, impact }) => [cellKey(cell), impact]));
@@ -413,10 +532,10 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const sprite = document.createElement("img");
     const west = placement.direction === "west";
     const alternate = "source" in art && west ? art.west : undefined;
-    const filename = "source" in art ? (alternate ?? art.source) : art.views[placement.direction];
-    sprite.src = new URL("./assets/" + filename + ".webp", import.meta.url).href;
+    sprite.src = dragonSpriteSource(art, placement.direction);
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
+    sprite.toggleAttribute("data-summoning", layer === ownDragonArt && summoningDragons.has(placement.dragon));
     sprite.classList.toggle("fallen-dragon", fallen);
     const mirror = placement.shape === "straight" && west;
     const angle = "source" in art && !alternate && !mirror ? DIRECTIONS.indexOf(placement.direction) * 90 : 0;
@@ -581,9 +700,9 @@ function renderBoards() {
     : null;
   const placement = placing ? selectedPlacement() : undefined;
   const hovered = placing && hoverCell ? occupied.get(cellKey(hoverCell)) : undefined;
-  const hoverDragon = hovered?.dragon !== placement?.dragon ? hovered?.dragon : undefined;
-  const candidate = placement && hoverCell && cellKey(hoverCell) !== cellKey(placement.origin) &&
-    !hoverDragon ? { ...placement, origin: hoverCell } : null;
+  const hoverDragon = (!selected || placement) && hovered?.dragon !== selected ? hovered?.dragon : undefined;
+  const isOrigin = placement && hoverCell && cellKey(hoverCell) === cellKey(placement.origin);
+  const candidate = placing && hoverCell && !isOrigin && !hoverDragon ? placementAt(hoverCell) : undefined;
   const ghost = new Set(candidate ? footprint(candidate).filter(isBoardCell).map(cellKey) : []);
   const invalid = candidate && placementIssue(view.placements, candidate);
   const aim = new Set(targeting && armed && hoverCell && (!openTargets || openTargets.has(targetKey(hoverCell)))
@@ -639,6 +758,7 @@ function render() {
   const placement = placing ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = placing ? "placement" : "battle";
   begin.hidden = !placing;
+  dragonDeck.hidden = !placing;
   spellDeck.hidden = placing;
   element("duel-view-controls").hidden = placing;
   revealTerritory.setAttribute("aria-checked", String(territoryRevealed));
@@ -668,10 +788,20 @@ function render() {
   element("rival-name").textContent = session.opponentName;
   element("rival-count").textContent = String(DRAGON_ROSTER.length - view.rivalLosses);
 
-  rotate.hidden = !placement;
+  if (placing) {
+    for (const card of cardViews) {
+      const onBoard = view.placements.find(({ dragon }) => dragon === card.id);
+      const dragon = DRAGON_ROSTER.find(({ id }) => id === card.id)!;
+      const active = card.id === selected;
+      card.update(!!onBoard, active, onBoard?.direction ?? (active ? unplacedDirection : rivalFacingDirection(dragon.shape)));
+    }
+  }
+  rotateCard.hidden = !placing || !selected || !!placement;
+  if (!rotateCard.hidden) rotateCard.setAttribute("aria-label", "Rotate " + dragonName(selected!));
+  rotate.hidden = !placement || summoningDragons.has(placement.dragon);
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
-  begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
+  begin.disabled = view.placements.length !== DRAGON_ROSTER.length || summoningDragons.size > 0;
   openHome.disabled = mistArriving;
   revealTerritory.disabled = mistArriving;
   battleZoom.disabled = mistArriving;
@@ -693,6 +823,8 @@ function render() {
 function showHome() {
   window.clearTimeout(placementFocusTimer);
   placementFocused = false;
+  summoningDragons.clear();
+  for (const flight of keepStage.querySelectorAll(".dragon-card-flight")) flight.remove();
   keepStage.setAttribute("data-home", "");
   gameInterface.inert = true;
   throneRoom.hidden = false;
@@ -727,7 +859,12 @@ startDuel.addEventListener("click", async () => {
   gameInterface.inert = false;
   setMessage(placementPrompt);
   focusPlacementAfterOverview();
-  own.buttons[own.current()].focus({ preventScroll: true });
+  dragonCards.querySelector("button")?.focus({ preventScroll: true });
+});
+rotateCard.addEventListener("click", () => {
+  if (view.phase !== "placement" || !selected || selectedPlacement()) return;
+  unplacedDirection = DIRECTIONS[(DIRECTIONS.indexOf(unplacedDirection) + 1) % DIRECTIONS.length];
+  render();
 });
 rotate.addEventListener("click", () => {
   const placement = selectedPlacement();

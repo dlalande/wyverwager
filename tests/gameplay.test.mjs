@@ -14,7 +14,7 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { loadSession, saveSession } = await import("../apps/web/src/session.ts");
+const { loadSession, saveSession, startSession, startPlacementSession } = await import("../apps/web/src/session.ts");
 
 function useTestStorage(t, duel) {
   const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -28,6 +28,21 @@ function useTestStorage(t, duel) {
     else delete globalThis.localStorage;
   });
 }
+
+test("A new placement starts empty and a reload preserves only the dragons already placed", t => {
+  useTestStorage(t, duelFixture({ placement: true }));
+  const session = startPlacementSession(startSession());
+  assert.equal(session.placementStarted, true);
+  assert.deepEqual(session.state.sides.challenger.placements, {});
+  assert.equal(session.state.sides.rival.ready, true);
+  const move = { type: "place", placement: { dragon: "thorn", shape: "straight", direction: "west", origin: { row: 5, column: 5 } } };
+  const result = applyMove(session.state, "challenger", move);
+  assert.ok(result.ok);
+  session.state = result.state;
+  session.turns.push({ player: "challenger", move });
+  assert.ok(saveSession(session));
+  assert.deepEqual(loadSession().state.sides.challenger.placements, { thorn: move.placement });
+});
 
 test("Blood Storm and Ice Strike reject fully revealed lines and allow partial lines", t => {
   const duel = duelFixture();

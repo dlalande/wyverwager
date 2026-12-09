@@ -146,7 +146,7 @@ function createRefractionMap(width: number, height: number) {
   return map.toDataURL();
 }
 
-export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
+export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, dragonDeck: HTMLElement, location: BattlefieldLocation) {
   const lens = orb.querySelector<HTMLElement>(".orb-lens")!;
   const optics = lens.querySelector<SVGSVGElement>(".crystal-optics")!;
   const refraction = lens.querySelector<SVGFEImageElement>("#crystal-refraction-map")!;
@@ -318,7 +318,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     // Frame the focused grid in the portion of the lens inside the stage and above the deck.
     const visibleTop = -orb.offsetTop;
     const visibleHeight = height - visibleTop;
-    const playableHeight = spellDeck.hidden ? height : Math.min(height, spellDeck.offsetTop + visibleTop - 10);
+    const deck = dragonDeck.hidden ? spellDeck : dragonDeck;
+    const playableHeight = deck.hidden ? height : Math.min(height, deck.offsetTop + visibleTop - 10);
     const focus = current && current !== "both" ? current : null;
     let scale: number;
     let x: number;
@@ -349,7 +350,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     scene.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + scale + ")";
   }
 
-  new ResizeObserver(frame).observe(orb);
+  const resize = new ResizeObserver(frame);
+  for (const element of [orb, spellDeck, dragonDeck]) resize.observe(element);
 
   return {
     placeLightning(side: typeof sides[number], strikes: readonly { cell: Cell; cast: number }[], seed: number) {

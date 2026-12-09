@@ -61,18 +61,7 @@ export function startSession(): Session {
 
 export function startPlacementSession(session: Session): Session {
   if (session.state.phase !== "placement" || session.state.sides.challenger.ready) return session;
-
-  let state = session.state;
-  const turns = [...session.turns];
-  const existing = Object.values(state.sides.challenger.placements);
-  for (const placement of randomPlacements(existing)) {
-    const move = { type: "place", placement } as const;
-    const result = applyMove(state, "challenger", move);
-    if (!result.ok) throw new Error(result.reason);
-    state = result.state;
-    turns.push({ player: "challenger", move });
-  }
-  return { ...session, state, turns, placementStarted: true };
+  return { ...session, placementStarted: true };
 }
 
 export function saveSession(session: Session): boolean {
@@ -156,11 +145,11 @@ function upgradePlacement({ state, placementStarted, viewOptions, opponentName }
       if (placement.shape === shape) keep.push(placement);
       else reshape.push({ ...placement, shape });
     }
-    // Keep legal positions first. Only re-roll dragons whose fixed shape cannot fit there.
+    // Keep legal positions. Dragons that no longer fit can be placed from their cards.
     for (const candidate of reshape) {
       if (!placementIssue(keep, candidate)) keep.push(candidate);
     }
-    if (player === "rival" || placementStarted) keep.push(...randomPlacements(keep));
+    if (player === "rival") keep.push(...randomPlacements(keep));
     const moves = keep.map((placement): Turn => ({ player, move: { type: "place", placement } }));
     if (player === "rival") moves.push({ player, move: { type: "ready" } });
     return moves;
@@ -197,7 +186,7 @@ export function loadSession(): Session | null {
       ? data.opponentName : chooseOpponentName();
     const session = { state, turns, placementStarted, scorchCasts, viewOptions, opponentName };
     if (state.rulesVersion !== RULES_VERSION && state.phase === "placement") return upgradePlacement(session);
-    return placementStarted ? startPlacementSession(session) : session;
+    return session;
   } catch {
     return null;
   }

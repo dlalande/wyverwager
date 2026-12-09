@@ -14,7 +14,7 @@
 .game-interface { position: absolute; inset: 0; }
 .keep-stage[data-home] .game-interface { visibility: hidden; }
 .keep-stage[data-summoning] .game-interface { z-index: 6; }
-.keep-stage[data-summoning] :is(.masthead, .battle-note p) { visibility: hidden; }
+.keep-stage[data-summoning] :is(.masthead, .battle-note p, .dragon-deck) { visibility: hidden; }
 
 .throne-room {
   position: absolute;
