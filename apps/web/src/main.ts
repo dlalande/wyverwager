@@ -6,7 +6,7 @@ import type {
   AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
 } from "@wyverwager/game-core";
 import { BOARD_CELLS, cellKey, computerMove, DIRECTIONS } from "./computer.js";
-import { loadSession, recordScorchCast, saveSession, startPlacementSession, startSession } from "./session.js";
+import { clearSavedSession, loadSession, recordScorchCast, saveSession, startPlacementSession, startSession } from "./session.js";
 import type { ScorchCast } from "./session.js";
 import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
@@ -696,7 +696,7 @@ function showHome() {
 startDuel.addEventListener("click", async () => {
   if (startDuel.disabled) return;
   startDuel.disabled = true;
-  session = startPlacementSession(session.placementStarted ? startSession() : session);
+  session = startPlacementSession(session);
   view = getPlayerView(session.state, "challenger");
   save();
   keepStage.removeAttribute("data-home");
@@ -765,7 +765,9 @@ confirmHome.addEventListener("close", () => {
   window.clearTimeout(opponentTimer);
   window.clearTimeout(animationTimer);
   for (const animation of manaValue.getAnimations()) animation.cancel();
-  // Invalidate callbacks awaiting a turn or pan while keeping the last duel on disk until Start.
+  if (!clearSavedSession()) console.warn("Could not clear the saved duel.");
+  // Replace the view so callbacks awaiting a turn or pan cannot act on the discarded duel.
+  session = startSession();
   view = getPlayerView(session.state, "challenger");
   selected = null;
   hoverCell = null;

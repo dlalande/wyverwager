@@ -40,7 +40,7 @@ async function inDuel(duel, run, viewport = { width: 1200, height: 760 }) {
   };
   try {
     await waitFor(() => find("#own-board button"), "Test duel never initialized");
-    await run({ doc, find, camera, waitCamera, reload });
+    await run({ doc, find, camera, waitCamera, reload, storage: frame.regressionStorage });
   } finally {
     frame.remove();
   }
@@ -87,20 +87,27 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     await waitFor(() => !find("#firebolt").disabled, "The starting turn did not unlock after the mist settled");
   }));
 
-test("Home asks for confirmation in the game and keeps the duel on cancel", () =>
-  inDuel(duelFixture({ placement: true }), async ({ find }) => {
-    const home = find("#open-home");
+test("Cancel keeps the saved duel, and confirming Home clears it across reloads", () =>
+  inDuel(duelFixture({ placement: true }), async ({ find, reload, storage }) => {
+    const legacyKey = "wyverwager.local-duel.v5";
+    const legacySave = JSON.parse(storage.get(saveKey));
+    legacySave.version = 5;
+    storage.set(legacyKey, JSON.stringify(legacySave));
     const dialog = find("#confirm-home");
     const room = find("#throne-room");
-    home.click();
+    find("#open-home").click();
     assert(dialog.open && room.hidden, "Home opened before the player confirmed");
     dialog.querySelector('button[value="cancel"]').click();
     await waitFor(() => !dialog.open, "Cancel did not dismiss the confirmation");
     assert(room.hidden && !find("#game-interface").inert, "Cancel changed the current duel");
-    home.click();
-    dialog.querySelector('button[value="ok"]').click();
-    await waitFor(() => !room.hidden, "OK did not return to the throne room");
-    assert(find("#game-interface").inert && !dialog.open, "Game controls remained active on Home");
+    await reload();
+    assert(find("#throne-room").hidden && !find("#game-interface").inert, "Cancel did not preserve the duel after reload");
+    find("#open-home").click();
+    find('#confirm-home button[value="ok"]').click();
+    await waitFor(() => !find("#throne-room").hidden, "OK did not return to the throne room");
+    assert(!storage.has(saveKey) && !storage.has(legacyKey), "Home did not clear current and older playable saves");
+    await reload();
+    assert(!find("#throne-room").hidden && find("#game-interface").inert, "Reload returned to the discarded duel");
   }));
 
 test("Placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>

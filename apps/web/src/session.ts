@@ -3,6 +3,7 @@ import type { AttackSpell, Cell, Duel, Move, Placement, Player } from "@wyverwag
 import { cellKey, computerSetup, DIRECTIONS, randomPlacements } from "./computer.js";
 
 const SAVE_KEY_PREFIX = "wyverwager.local-duel.v";
+const SAVE_VERSIONS = [RULES_VERSION, 5, 4];
 const OPPONENT_NAMES = [
   "Aelric Thorn", "Maelis Ashwind", "Thessara Voss", "Orwyn Hollowmere",
   "Ilyra Moonveil", "Brennan Frostmere", "Serath Emberfall", "Veyra Duskmantle",
@@ -87,6 +88,16 @@ export function saveSession(session: Session): boolean {
   }
 }
 
+export function clearSavedSession(): boolean {
+  try {
+    // Remove older saves too, since the loader falls back to those versions.
+    for (const version of SAVE_VERSIONS) localStorage.removeItem(SAVE_KEY_PREFIX + version);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function record(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null ? value as Record<string, unknown> : null;
 }
@@ -159,7 +170,7 @@ function upgradePlacement({ state, placementStarted, viewOptions, opponentName }
 
 export function loadSession(): Session | null {
   try {
-    const version = [RULES_VERSION, 5, 4].find(value => localStorage.getItem(SAVE_KEY_PREFIX + value) !== null);
+    const version = SAVE_VERSIONS.find(value => localStorage.getItem(SAVE_KEY_PREFIX + value) !== null);
     const stored = version && localStorage.getItem(SAVE_KEY_PREFIX + version);
     if (!stored) return null;
     const data = record(JSON.parse(stored));
