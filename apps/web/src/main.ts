@@ -644,7 +644,8 @@ function render() {
   battlefieldCamera.showMist("own", ownMist);
   battlefieldCamera.showMist("rival", !placing);
   let camera: "both" | "own" | "rival" = "both";
-  if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
+  if (placing) camera = "own";
+  else if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
   else if (zoomEnabled && view.phase === "battle") {
     const openingTurn = view.turn === "challenger" && view.lastEvent === null;
     const playerAttack = writingPlayerAttack === view ||

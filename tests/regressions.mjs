@@ -183,13 +183,15 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       }
     }
     await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);
-    await waitCamera("both");
+    await waitCamera("own");
     assert(shadows().every(layer => layer.hidden), "Placement should show both territories clear of mist");
     assert(doc().querySelectorAll(".own .dragon-art-layer img").length === 5, "Start did not place all five dragons");
     await reload();
     assert(find("#throne-room").hidden && !find("#game-interface").inert, "Reload did not resume placement");
+    await waitCamera("own");
     assert(find("#begin").parentElement === find("#open-home").parentElement, "Begin Duel should share the Home controls");
     find("#begin").click();
+    await waitCamera("both");
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
     if (find("#orb").classList.contains("mist-arriving")) {
       assert(find("#firebolt").disabled, "A spell was available while mist was still rolling in");
@@ -220,9 +222,9 @@ test("Cancel keeps the saved duel, and confirming Home clears it across reloads"
     assert(!find("#throne-room").hidden && find("#game-interface").inert, "Reload returned to the discarded duel");
   }));
 
-test("Placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>
+test("Focused placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>
   inDuel(duelFixture({ placement: true }), async ({ doc, find, waitCamera }) => {
-    await waitCamera("both");
+    await waitCamera("own");
     await waitForCameraMotion(find);
     const cells = [...doc().querySelectorAll("#own-board button")];
     assert(cells.length === 196, "Expected a 14 × 14 placement grid");
