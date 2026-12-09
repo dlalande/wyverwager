@@ -59,6 +59,20 @@ async function waitForCameraMotion(find) {
   await Promise.all(scene.getAnimations().map(animation => animation.finished));
 }
 
+test("The night room fills the 4:3 stage and keeps its wide framing at 16:9", async () => {
+  await inDuel(null, async ({ find }) => {
+    const stage = find("#keep-stage").getBoundingClientRect();
+    const room = find(".throne-camera").getBoundingClientRect();
+    assert(Math.abs(room.top - stage.top) < 1 && Math.abs(room.bottom - stage.bottom) < 1,
+      "The night painting should meet both edges of the 4:3 stage");
+  }, { width: 1200, height: 900 });
+  await inDuel(null, async ({ find }) => {
+    const room = find(".throne-camera").getBoundingClientRect();
+    assert(Math.abs(room.width - 1360) < 1,
+      "The 16:9 home screen should keep the original night painting scale");
+  }, { width: 1600, height: 900 });
+});
+
 test("Start opens clear placement from the throne room, then Begin Duel brings in mist", () =>
   inDuel(null, async ({ doc, find, waitCamera, reload }) => {
     const home = find("#throne-room");

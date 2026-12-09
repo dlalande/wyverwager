@@ -1,6 +1,10 @@
 .keep-stage {
   --summon-duration: 9000ms;
-  --throne-room-width: 1360px;
+  /* Fit the night painting to the full stage height at 3:2 and narrower.
+     Keep the original framing at 16:9 and interpolate between the two. */
+  --throne-room-width: clamp(1360px, calc(2896px - (96vw / var(--stage-scale, 1))), 1600px);
+  --throne-room-top-feather: calc((1600px - var(--throne-room-width)) * .225);
+  --throne-room-bottom-feather: calc((1600px - var(--throne-room-width)) * .191);
   --inlay-top: .562;
   --inlay-height: .103;
   --inlay-center: calc(var(--inlay-top) + var(--inlay-height) / 2);
@@ -21,10 +25,6 @@
   inset: 0 -1200px;
   background: #100b08;
   --room-art: url("./assets/throne-room-night.jpg");
-}
-@media (max-aspect-ratio: 4/3) {
-  /* Cover the daylight plate above and below the stage until daybreak. */
-  .throne-room { box-shadow: 0 0 0 100vmax #100b08; }
 }
 .throne-room::before {
   position: absolute;
@@ -56,7 +56,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(#100b08, transparent 7%, transparent 94%, #100b08),
+    linear-gradient(#100b08, transparent var(--throne-room-top-feather),
+      transparent calc(100% - var(--throne-room-bottom-feather)), #100b08),
     linear-gradient(90deg, #100b08, transparent 4%, transparent 96%, #100b08);
 }
 /* Only fill the pixels exposed when the foreground table leaves its original
