@@ -41,7 +41,7 @@ const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
-const PLACEMENT_OVERVIEW_MS = 350;
+const PLACEMENT_OVERVIEW_MS = 2000;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
