@@ -94,10 +94,12 @@
 .throne-lantern {
   left: 92.65%;
   top: 18.9%;
-  width: 15%;
+  width: 27%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(ellipse, #f9af552a, #ec861b12 30%, #e4791805 52%, transparent 69%);
+  background:
+    radial-gradient(ellipse 15% 20% at center, #fff2bdba, #ffc16864 30%, #f4a14525 65%, transparent),
+    radial-gradient(ellipse, #ffb14d5c, #ed8a2c32 27%, #dc711817 45%, transparent 70%);
   mix-blend-mode: screen;
   animation: throne-flicker 2.4s ease-in-out infinite;
 }
@@ -188,12 +190,33 @@
   height: calc(var(--inlay-height) * 100%);
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(ellipse, #070508 40%, #1c1220 67%, #947043 97%);
-  box-shadow: inset 0 7px 18px #070505;
+  background: radial-gradient(ellipse, #202022, #080809 83%);
   animation: throne-hatch var(--summon-duration) both;
+}
+.throne-hatch::before, .throne-hatch::after {
+  position: absolute;
+  content: "";
+}
+.throne-hatch::before {
+  inset: -22%;
+  background: url("./assets/valley-mist.webp") center / cover no-repeat;
+  filter: grayscale(1) brightness(.48);
+  opacity: .76;
+  animation: throne-hatch-smoke 6s ease-in-out infinite alternate;
+}
+.throne-hatch::after {
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 62% 88% at 84% 15%, #e7b25c38, #a66a2717 42%, transparent 79%);
+  box-shadow: inset 0 5px 15px #050505dd;
+}
+@keyframes throne-hatch-smoke {
+  from { transform: translate(-8%, 5%) scale(1); }
+  to { transform: translate(7%, -5%) scale(1.17); }
 }
 .throne-hatch-plane {
   position: absolute;
+  z-index: 1;
   width: 100%;
   aspect-ratio: 1;
   top: 50%;
