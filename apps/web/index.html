@@ -22,6 +22,7 @@
       <section class="throne-room" id="throne-room" aria-label="Eldran Vale’s keep at night" hidden>
         <div class="throne-framing">
           <div class="throne-camera" aria-hidden="true">
+            <div class="throne-floor"></div>
             <span class="throne-lantern"></span>
             <span class="throne-flame" style="--x: 3.8%; --y: 32%; --delay: -.4s"></span>
             <span class="throne-flame" style="--x: 4.8%; --y: 30.7%; --delay: -1.2s"></span>
@@ -33,7 +34,45 @@
           </div>
           <button class="primary-button throne-start" id="throne-start" type="button">Start</button>
         </div>
+        <div class="throne-aligned-room" aria-hidden="true"></div>
         <div class="throne-table-view" aria-hidden="true">
+          <svg class="throne-table-clip" width="0" height="0">
+            <clipPath id="throne-table-outline" clipPathUnits="objectBoundingBox">
+              <path d="
+                M0.5000 0.5526
+                C0.5670 0.5526 0.6214 0.5770 0.6364 0.6057
+                C0.6459 0.6238 0.6447 0.6408 0.6382 0.6578
+                C0.6364 0.6684 0.6370 0.6780 0.6328 0.6876
+                C0.6196 0.7152 0.5664 0.7322 0.5335 0.7375
+                C0.5311 0.7471 0.5281 0.7535 0.5287 0.7651
+                L0.5257 0.7917
+                C0.5317 0.7970 0.5353 0.8023 0.5401 0.8130
+                C0.5455 0.8215 0.5538 0.8151 0.5616 0.8140
+                C0.5742 0.8119 0.5819 0.8257 0.5825 0.8427
+                C0.5867 0.8576 0.5789 0.8661 0.5688 0.8672
+                C0.5676 0.8714 0.5736 0.8820 0.5742 0.8980
+                L0.5772 0.9171
+                C0.5843 0.9267 0.5849 0.9384 0.5789 0.9426
+                C0.5682 0.9543 0.5532 0.9352 0.5467 0.9267
+                C0.5359 0.9044 0.5233 0.8884 0.5144 0.8842
+                C0.5036 0.8874 0.4928 0.8863 0.4833 0.8842
+                C0.4689 0.8937 0.4557 0.9129 0.4474 0.9309
+                C0.4396 0.9447 0.4276 0.9543 0.4217 0.9426
+                C0.4169 0.9330 0.4187 0.9214 0.4258 0.9150
+                C0.4240 0.8980 0.4318 0.8757 0.4354 0.8682
+                C0.4270 0.8704 0.4157 0.8597 0.4181 0.8480
+                C0.4199 0.8310 0.4240 0.8215 0.4306 0.8183
+                C0.4378 0.8087 0.4492 0.8172 0.4563 0.8193
+                C0.4599 0.8193 0.4617 0.8087 0.4647 0.8034
+                C0.4671 0.7981 0.4707 0.7949 0.4731 0.7917
+                C0.4713 0.7705 0.4731 0.7535 0.4671 0.7375
+                C0.4372 0.7365 0.3816 0.7152 0.3678 0.6886
+                C0.3612 0.6738 0.3642 0.6642 0.3606 0.6536
+                C0.3529 0.6312 0.3583 0.6153 0.3648 0.6036
+                C0.3822 0.5739 0.4360 0.5515 0.5000 0.5526
+                Z"/>
+            </clipPath>
+          </svg>
           <div class="throne-framing">
             <div class="throne-table-art"></div>
             <div class="throne-hatch">

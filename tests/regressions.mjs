@@ -85,6 +85,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
         const inlay = find(".throne-hatch").getBoundingClientRect();
         return {
           windowView: find(".throne-camera").getBoundingClientRect(),
+          floor: find(".throne-floor").getBoundingClientRect(),
           contact: inlay.top + inlay.height / 2,
           assembly: find(".duel").getBoundingClientRect(),
           inlayWidth: inlay.width,
@@ -104,6 +105,15 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
           Math.abs(close.assembly.width / close.inlayWidth - landed.assembly.width / landed.inlayWidth) < .005 &&
           Math.abs(close.contact - close.assembly.bottom) < 2,
           "The camera should enlarge the table and crystal together while the pedestal stays seated");
+        const foregroundGrowth = close.inlayWidth / landed.inlayWidth;
+        const roomGrowth = close.windowView.width / landed.windowView.width;
+        assert(foregroundGrowth > roomGrowth &&
+          Math.abs(close.floor.width / landed.floor.width - roomGrowth) < .005,
+          "The floor should travel with the room behind the table");
+        seek(.91);
+        const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
+        assert(style(find(".throne-aligned-room")).opacity === "1" && style(home).opacity === "1",
+          "The windows should reach the gameplay framing before daylight fades in");
       } finally {
         for (const animation of cameraSequence) {
           animation.currentTime = 0;

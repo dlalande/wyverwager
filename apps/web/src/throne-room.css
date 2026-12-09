@@ -46,7 +46,7 @@
   background: var(--room-art) center / 100% 100% no-repeat;
   transform-origin: center calc(var(--inlay-center) * 100%);
 }
-.throne-camera::after, .throne-table-art::after {
+.throne-camera::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -55,6 +55,32 @@
     linear-gradient(#100b08, transparent 7%, transparent 94%, #100b08),
     linear-gradient(90deg, #100b08, transparent 4%, transparent 96%, #100b08);
 }
+.throne-floor {
+  position: absolute;
+  left: 29.964%;
+  top: 52.71%;
+  width: 40.072%;
+  height: 47.29%;
+  background: url("./assets/throne-room-floor.jpg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(transparent, #000 4%);
+  mask-composite: intersect;
+  visibility: hidden;
+}
+.is-summoning .throne-floor { visibility: visible; }
+.throne-aligned-room { display: none; }
+.is-summoning .throne-aligned-room {
+  display: block;
+  animation: throne-room-align var(--summon-duration) both;
+}
+.throne-aligned-room::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background:
+    radial-gradient(ellipse 12% 33% at 22% 28%, #1a477896, transparent 100%),
+    radial-gradient(ellipse 12% 33% at 77% 28%, #1a477896, transparent 100%),
+    linear-gradient(#10192eb0, #14132083);
+}
 .throne-table-view {
   display: none;
   position: absolute;
@@ -62,11 +88,12 @@
   pointer-events: none;
   transform-origin: center var(--table-contact);
 }
-.is-summoning .throne-table-view { display: block; animation: throne-push var(--summon-duration) both; }
-.throne-table-art {
-  /* Blend into the rear room along the floor just behind the tabletop. */
-  mask-image: linear-gradient(transparent 51%, #000 55%);
+.is-summoning .throne-table-view {
+  display: block;
+  animation: throne-push var(--summon-duration) both, throne-table-dissolve var(--summon-duration) both;
 }
+.throne-table-clip { position: absolute; }
+.throne-table-art { clip-path: url("#throne-table-outline"); }
 .throne-camera > span {
   position: absolute;
   pointer-events: none;
@@ -220,8 +247,8 @@
 }
 .throne-room.is-summoning { animation: throne-daybreak var(--summon-duration) both; }
 .is-summoning .throne-camera { animation: throne-background-push var(--summon-duration) both; }
-/* The tabletop and landed crystal share one camera transform. The distant room
-   grows more slowly in the same push so the windows meet the daylight framing. */
+/* The table cutout and landed crystal share the foreground camera transform.
+   The floor and stairs travel with the distant room. */
 @keyframes throne-push {
   0%, 64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.45, 0, .26, 1); }
   100% { transform: translateY(var(--camera-rise)) scale(calc(var(--duel-display-scale) / var(--prop-scale))); }
@@ -229,6 +256,14 @@
 @keyframes throne-background-push {
   0%, 64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.45, 0, .26, 1); }
   100% { transform: translateY(128px) scale(1.62); }
+}
+@keyframes throne-room-align {
+  0%, 77% { opacity: 0; }
+  90%, 100% { opacity: 1; }
+}
+@keyframes throne-table-dissolve {
+  0%, 83% { opacity: 1; }
+  91%, 100% { opacity: 0; }
 }
 @keyframes throne-hatch {
   0%, 7%, 59%, 100% { opacity: 0; }
@@ -254,7 +289,7 @@
   to { transform: translate(6%, -4%); }
 }
 @keyframes throne-daybreak {
-  0%, 83% { opacity: 1; }
+  0%, 92% { opacity: 1; }
   100% { opacity: 0; }
 }
 
