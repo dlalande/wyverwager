@@ -22,6 +22,10 @@
   background: #100b08;
   --room-art: url("./assets/throne-room-night.jpg");
 }
+@media (max-aspect-ratio: 4/3) {
+  /* Cover the daylight plate above and below the stage until daybreak. */
+  .throne-room { box-shadow: 0 0 0 100vmax #100b08; }
+}
 .throne-room::before {
   position: absolute;
   content: "";
