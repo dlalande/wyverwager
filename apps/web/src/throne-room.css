@@ -21,8 +21,8 @@
     var(--room-art) center / 1600px 900px no-repeat;
 }
 .throne-framing {
-  --inlay-top: .63;
-  --inlay-height: .235;
+  --inlay-top: .562;
+  --inlay-height: .103;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -130,8 +130,8 @@
   top: calc((var(--inlay-top) + var(--inlay-height) / 2) * 100%);
   translate: -50% -50%;
   justify-content: center;
-  width: 194px;
-  min-height: 54px;
+  width: 144px;
+  min-height: 52px;
   font: 700 1.15rem var(--display-font);
   background: linear-gradient(#efcd8a, #b98446);
   box-shadow: 0 4px 14px #180a06c9, inset 0 0 0 2px #71461848;
@@ -139,7 +139,7 @@
 .throne-room.is-summoning .throne-start { visibility: hidden; }
 .throne-hatch, .summoning-mist { display: none; }
 .is-summoning .throne-hatch {
-  --inlay-width: .62;
+  --inlay-width: .239;
   --inlay-depth: calc(var(--inlay-height) * 9 / 16 / var(--inlay-width));
   display: block;
   position: absolute;
@@ -198,9 +198,11 @@
 .is-summoning .throne-camera { animation: throne-approach var(--summon-duration) both; }
 @keyframes throne-approach {
   0% { transform: scale(1); }
-  36% { transform: translateY(6px) scale(1.24); }
-  68% { transform: translateY(6px) scale(1.28); }
-  86%, 100% { transform: translateY(101px) scale(1.75); }
+  36% { transform: translateY(10px) scale(1.16); }
+  68% { transform: translateY(18px) scale(1.28); }
+  78% { transform: translateY(26px) scale(1.35); }
+  86% { transform: translateY(30px) scale(2.15); }
+  100% { transform: translateY(48px) scale(4.5); }
 }
 @keyframes throne-hatch {
   0%, 9%, 72%, 100% { opacity: 0; }
@@ -212,22 +214,25 @@
   41%, 56% { transform: translateX(var(--slide)) rotate(90deg); }
 }
 @keyframes throne-emergence {
-  0%, 33% { clip-path: inset(-120px -1000px 215px); }
-  56% { clip-path: inset(-120px -1000px 204px); }
+  0%, 33% { clip-path: inset(-120px -1000px 340px); }
+  56% { clip-path: inset(-120px -1000px 328px); }
   58%, 100% { clip-path: inset(-120px -1000px -120px); }
 }
 @keyframes throne-assembly {
-  0%, 32% { opacity: 0; transform: translateY(730px) scale(.72); }
-  33% { opacity: 1; transform: translateY(730px) scale(.72); }
-  55%, 68% { opacity: 1; transform: translateY(-88px) scale(.83); }
-  86%, 100% { opacity: 1; transform: none; }
+  0%, 32% { opacity: 0; translate: 0 570px; scale: .184; }
+  33% { opacity: 1; translate: 0 570px; scale: .184; }
+  55%, 68% { opacity: 1; translate: 0 402px; scale: .184; }
+  /* The crystal stays small through touchdown. The close-up grows around its table contact. */
+  78% { opacity: 1; translate: 0 452px; scale: .184; }
+  86% { opacity: 1; translate: 0 419px; scale: .32; }
+  100% { opacity: 1; translate: none; scale: 1.154; }
 }
 @keyframes throne-sphere-mist {
   from { transform: translate(-4%, 2%); }
   to { transform: translate(6%, -4%); }
 }
 @keyframes throne-daybreak {
-  0%, 86% { opacity: 1; }
+  0%, 83% { opacity: 1; }
   100% { opacity: 0; }
 }
 
