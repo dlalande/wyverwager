@@ -1,48 +1,72 @@
+.keep-stage { --summon-duration: 7400ms; }
 .game-interface { position: absolute; inset: 0; }
 .keep-stage[data-home] .game-interface { visibility: hidden; }
-.keep-stage[data-summoning] :is(.masthead, .battle-note, .controls) { visibility: hidden; }
+.keep-stage[data-summoning] .game-interface { z-index: 6; }
+.keep-stage[data-summoning] :is(.masthead, .battle-note p) { visibility: hidden; }
 
 .throne-room {
   position: absolute;
   z-index: 5;
   inset: 0 -1200px;
   background: #100b08;
-  --summon-duration: 5200ms;
+  --room-art: url("./assets/throne-room-night.jpg");
+}
+.throne-room::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background:
+    radial-gradient(ellipse 790px 500px at center, transparent 25%, #100b08e9 100%),
+    linear-gradient(#100b08c2, #100b08c2),
+    var(--room-art) center / 1600px 900px no-repeat;
 }
 .throne-framing {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1600px;
-  height: 900px;
+  width: 1360px;
+  aspect-ratio: 16 / 9;
   translate: -50% -50%;
-  scale: var(--throne-fit, 1);
 }
 .throne-camera {
-  --room-art: url("./assets/throne-room-night.jpg");
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: var(--room-art) center / 100% 100% no-repeat;
   transform-origin: center;
 }
+.throne-camera::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(#100b08, transparent 7%, transparent 94%, #100b08),
+    linear-gradient(90deg, #100b08, transparent 4%, transparent 96%, #100b08);
+}
 .throne-camera > span {
   position: absolute;
   pointer-events: none;
 }
 .throne-lantern {
-  inset: 3% 0 29% 73%;
-  background: radial-gradient(ellipse at 73% 26%, #ffc66b69, #e4791824 32%, transparent 65%);
+  left: 92.65%;
+  top: 18.9%;
+  width: 15%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #f9af552a, #ec861b12 30%, #e4791805 52%, transparent 69%);
   mix-blend-mode: screen;
   animation: throne-flicker 2.4s ease-in-out infinite;
 }
-.throne-candles {
-  inset: 22% 79% 37% 0;
-  background:
-    radial-gradient(ellipse at 22% 24%, #ffc16a78, #e470201f 35%, transparent 58%),
-    radial-gradient(ellipse at 43% 50%, #ffd17e68, #f3933024 36%, transparent 65%);
+.throne-flame {
+  left: var(--x);
+  top: var(--y);
+  width: 6%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffd18638, #e7a04f1a 25%, #f08a2306 48%, transparent 69%);
   mix-blend-mode: screen;
-  animation: throne-flicker 1.8s -.6s ease-in-out infinite;
+  animation: throne-flicker 1.8s var(--delay) ease-in-out infinite;
 }
 @keyframes throne-flicker {
   0%, 100% { opacity: .43; }
@@ -53,38 +77,20 @@
   55% { opacity: .38; }
   78% { opacity: .81; }
 }
-.throne-eyes {
-  inset: 20.4% auto auto 49.6%;
-  width: 1.9%;
-  height: 1.15%;
-  background:
-    radial-gradient(ellipse at 30% 54%, #e9fdff 3%, #75dfff 11%, #2678f962 35%, transparent 60%),
-    radial-gradient(ellipse at 76% 58%, #e9fdff 2%, #75dfff 10%, #2678f962 28%, transparent 52%);
-  filter: drop-shadow(0 0 4px #438aff);
-}
-.throne-eyes::after {
-  content: "";
-  position: absolute;
-  inset: 12% 4%;
-  background: #b1ebff;
-  clip-path: polygon(0 58%, 20% 42%, 29% 0, 43% 44%, 64% 48%, 72% 32%, 100% 60%, 73% 57%, 64% 68%, 41% 63%, 32% 28%, 25% 57%);
-}
 .throne-staff {
-  inset: 7% auto auto 53.8%;
-  width: 7.8%;
-  height: 49%;
-  background:
-    radial-gradient(ellipse 31% 11% at 44% 13%, #b0edffb5, #428cfa58 31%, transparent 95%),
-    radial-gradient(ellipse 29% 4% at 56% 92%, #6cbfff99, #3669e348 38%, transparent 95%);
+  left: 57.25%;
+  top: 13.5%;
+  width: 5.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #b0edff9c, #428cfa3b 26%, #346af312 45%, transparent 71%);
   mix-blend-mode: screen;
+  opacity: .32;
+  animation: throne-magic 10s ease-in-out infinite alternate;
 }
-.throne-eyes, .throne-staff { animation: throne-magic 5s linear infinite; }
 @keyframes throne-magic {
-  0%, 30%, 48%, 72%, 100% { opacity: .07; }
-  32%, 74% { opacity: .64; }
-  34%, 77% { opacity: .22; }
-  36% { opacity: .94; }
-  40%, 79% { opacity: .49; }
+  from { opacity: .14; }
+  to { opacity: .66; }
 }
 .throne-font {
   inset: 25% auto auto 32%;
@@ -121,7 +127,7 @@
   box-shadow: 0 4px 14px #180a06c9, inset 0 0 0 2px #71461848;
 }
 .throne-room.is-summoning .throne-start { visibility: hidden; }
-.throne-hatch, .throne-orb-well { display: none; }
+.throne-hatch, .summoning-mist { display: none; }
 .is-summoning .throne-hatch {
   display: block;
   position: absolute;
@@ -137,72 +143,61 @@
   inset: 0;
   background: var(--room-art) center 83.61% / 154.8% 386.85% no-repeat;
 }
-.throne-hatch-left { clip-path: inset(0 50% 0 0); --slide: -52%; }
-.throne-hatch-right { clip-path: inset(0 0 0 50%); --slide: 52%; }
+.throne-hatch-left { clip-path: inset(0 50% 0 0); --slide: 52%; }
+.throne-hatch-right { clip-path: inset(0 0 0 50%); --slide: -52%; }
 .is-summoning .throne-hatch > span { animation: throne-mechanism var(--summon-duration) both; }
-.is-summoning .throne-orb-well {
+.keep-stage[data-summoning] .layout { animation: throne-emergence var(--summon-duration) both; }
+.keep-stage[data-summoning] .duel { animation: throne-assembly var(--summon-duration) both; }
+.keep-stage[data-summoning] .summoning-mist {
   display: block;
   position: absolute;
-  inset: 0 0 25.2%;
-  overflow: hidden;
-}
-.throne-orb {
-  position: absolute;
-  width: 42.9%;
-  aspect-ratio: 1;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  overflow: hidden;
-  border-radius: 50%;
-  isolation: isolate;
+  inset: 0;
+  pointer-events: none;
   background: radial-gradient(circle at 48% 38%, #34313f, #15131b 71%, #0b0a0c 98%);
-  box-shadow: inset 0 0 18px #e6b67f69, 0 12px 25px #070509a8;
-  animation: throne-sphere var(--summon-duration) both;
+  animation: throne-daybreak var(--summon-duration) both;
 }
-.throne-orb::before, .throne-orb::after {
+.summoning-mist::before {
   content: "";
   position: absolute;
-  inset: 0;
-}
-.throne-orb::before {
   inset: -12%;
   background: url("./assets/valley-mist.webp") center / cover no-repeat;
   opacity: .67;
   animation: throne-sphere-mist 3.4s ease-in-out infinite alternate;
 }
-.throne-orb::after {
-  background: url("./assets/crystal-reflections.webp") center / 100% 100% no-repeat;
-}
 .throne-room.is-summoning { animation: throne-daybreak var(--summon-duration) both; }
 .is-summoning .throne-camera { animation: throne-approach var(--summon-duration) both; }
 @keyframes throne-approach {
   0% { transform: scale(1); }
-  35% { transform: translateY(calc(-28px / var(--throne-fit, 1))) scale(1.32); }
-  79% { transform: translateY(calc(-45px / var(--throne-fit, 1))) scale(1.44); }
-  /* Align the final glass and table contact with the live orb on the gameplay stage. */
-  100% { transform: translateY(calc(-53px / var(--throne-fit, 1))) scale(calc(1.58 / var(--throne-fit, 1))); }
+  36% { transform: translateY(6px) scale(1.24); }
+  68% { transform: translateY(6px) scale(1.28); }
+  86%, 100% { transform: translateY(101px) scale(1.75); }
 }
 @keyframes throne-hatch {
-  0%, 13%, 75%, 100% { opacity: 0; }
-  16%, 70% { opacity: 1; }
+  0%, 9%, 72%, 100% { opacity: 0; }
+  12%, 69% { opacity: 1; }
 }
 @keyframes throne-mechanism {
-  0%, 15%, 74%, 100% { transform: none; }
-  27%, 65% { transform: scaleY(.40) rotate(24deg) scaleY(2.5); }
-  40%, 54% { transform: translateX(var(--slide)) scaleY(.40) rotate(24deg) scaleY(2.5); }
+  0%, 10%, 72%, 100% { transform: translateX(0) scaleY(.40) rotate(0deg) scaleY(2.5); }
+  33%, 65% { transform: translateX(0) scaleY(.40) rotate(180deg) scaleY(2.5); }
+  41%, 56% { transform: translateX(var(--slide)) scaleY(.40) rotate(180deg) scaleY(2.5); }
 }
-@keyframes throne-sphere {
-  0%, 33% { transform: translateY(102%) scale(.68); }
-  55%, 68% { transform: translateY(-12%) scale(.96); }
-  84%, 100% { transform: translateY(29.6%) scale(1); }
+@keyframes throne-emergence {
+  0%, 33% { clip-path: inset(-120px -1000px 215px); }
+  56% { clip-path: inset(-120px -1000px 204px); }
+  58%, 100% { clip-path: inset(-120px -1000px -120px); }
+}
+@keyframes throne-assembly {
+  0%, 32% { opacity: 0; transform: translateY(730px) scale(.72); }
+  33% { opacity: 1; transform: translateY(730px) scale(.72); }
+  55%, 68% { opacity: 1; transform: translateY(-88px) scale(.83); }
+  86%, 100% { opacity: 1; transform: none; }
 }
 @keyframes throne-sphere-mist {
   from { transform: translate(-4%, 2%); }
   to { transform: translate(6%, -4%); }
 }
 @keyframes throne-daybreak {
-  0%, 84% { opacity: 1; }
+  0%, 86% { opacity: 1; }
   100% { opacity: 0; }
 }
 

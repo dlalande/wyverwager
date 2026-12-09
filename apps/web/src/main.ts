@@ -32,6 +32,7 @@ const throneRoom = element("throne-room");
 const startDuel = element<HTMLButtonElement>("throne-start");
 const gameInterface = element("game-interface");
 const openHome = element<HTMLButtonElement>("open-home");
+const confirmHome = element<HTMLDialogElement>("confirm-home");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
 const statusMessage = element("message");
@@ -345,7 +346,6 @@ function fitKeepStage() {
   if (!keepViewport.clientWidth || !keepViewport.clientHeight) return;
   const scale = Math.min(keepViewport.clientWidth / keepStage.offsetWidth, keepViewport.clientHeight / keepStage.offsetHeight);
   keepStage.style.setProperty("--stage-scale", String(scale));
-  keepStage.style.setProperty("--throne-fit", String(Math.min(1, keepViewport.clientWidth / (1600 * scale))));
   positionRotateButton();
 }
 
@@ -635,7 +635,7 @@ function render() {
   const rivalTurn = view.phase === "battle" && view.turn === "rival";
   const placement = placing ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = placing ? "placement" : "battle";
-  element("placement-controls").hidden = !placing;
+  begin.hidden = !placing;
   spellDeck.hidden = placing;
   element("duel-view-controls").hidden = placing;
   revealTerritory.setAttribute("aria-checked", String(territoryRevealed));
@@ -757,8 +757,11 @@ battleZoom.addEventListener("click", () => {
   render();
 });
 openHome.addEventListener("click", () => {
-  if ((view.phase === "battle" || (view.phase === "placement" && view.placements.length > 0)) &&
-      !window.confirm("Return to the keep? Starting another duel will replace your current save.")) return;
+  confirmHome.returnValue = "";
+  confirmHome.showModal();
+});
+confirmHome.addEventListener("close", () => {
+  if (confirmHome.returnValue !== "ok") return;
   window.clearTimeout(opponentTimer);
   window.clearTimeout(animationTimer);
   for (const animation of manaValue.getAnimations()) animation.cancel();

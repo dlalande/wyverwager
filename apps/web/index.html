@@ -23,15 +23,17 @@
         <div class="throne-framing" aria-hidden="true">
           <div class="throne-camera">
             <span class="throne-lantern"></span>
-            <span class="throne-candles"></span>
-            <span class="throne-eyes"></span>
+            <span class="throne-flame" style="--x: 3.8%; --y: 32%; --delay: -.4s"></span>
+            <span class="throne-flame" style="--x: 4.8%; --y: 30.7%; --delay: -1.2s"></span>
+            <span class="throne-flame" style="--x: 6.1%; --y: 34.5%; --delay: -.8s"></span>
+            <span class="throne-flame" style="--x: 9%; --y: 41.2%; --delay: -.6s"></span>
+            <span class="throne-flame" style="--x: 10.2%; --y: 42.7%; --delay: -1.6s"></span>
             <span class="throne-staff"></span>
             <span class="throne-font"></span>
             <div class="throne-hatch">
               <span class="throne-hatch-left"></span>
               <span class="throne-hatch-right"></span>
             </div>
-            <div class="throne-orb-well"><div class="throne-orb"></div></div>
           </div>
         </div>
         <button class="primary-button throne-start" id="throne-start" type="button">Start</button>
@@ -71,6 +73,7 @@
           <h1><img class="wordmark" src="./apps/web/src/assets/runic-title-banner.webp" width="1380" height="304" alt="Wyverwager: Dragon Duels"></h1>
           <div class="masthead-actions">
             <button class="quiet-button" id="open-home" type="button">Home</button>
+            <button class="quiet-button" id="begin" type="button" hidden>Begin Duel</button>
           </div>
         </div>
         <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Your opponent’s duel stats">
@@ -117,6 +120,7 @@
                     </section>
                   </div>
                 </div>
+                <div class="summoning-mist" aria-hidden="true"></div>
                 <div class="crystal-glass" aria-hidden="true"></div>
               </div>
             </div>
@@ -125,14 +129,20 @@
           </div>
           <div class="crystal-plinth">
             <div class="battle-note" role="status"><p id="message"></p></div>
-            <aside class="controls" id="placement-controls" aria-label="Placement" hidden>
-              <button class="primary-button" id="begin" type="button">Begin duel <span aria-hidden="true">→</span></button>
-            </aside>
           </div>
         </section>
       </main>
       </div>
     </div>
   </div>
+  <dialog id="confirm-home" class="confirm-home" aria-labelledby="confirm-home-title">
+    <form method="dialog">
+      <p id="confirm-home-title">Are you sure?</p>
+      <div class="confirm-home-actions">
+        <button class="quiet-button" value="ok">OK</button>
+        <button class="quiet-button" value="cancel" autofocus>Cancel</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

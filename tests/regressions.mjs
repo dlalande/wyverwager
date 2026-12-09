@@ -69,18 +69,35 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       "A fresh game must show only the throne room and its Start action");
     start.click();
     assert(game.inert || home.hidden, "The board became interactive during the summoning");
-    await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement");
+    await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);
     await waitCamera("both");
     assert(shadows().every(layer => layer.hidden), "Placement should show both territories clear of mist");
     assert(doc().querySelectorAll(".own .dragon-art-layer img").length === 5, "Start did not place all five dragons");
     await reload();
     assert(find("#throne-room").hidden && !find("#game-interface").inert, "Reload did not resume placement");
+    assert(find("#begin").parentElement === find("#open-home").parentElement, "Begin Duel should share the Home controls");
     find("#begin").click();
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
     if (find("#orb").classList.contains("mist-arriving")) {
       assert(find("#firebolt").disabled, "A spell was available while mist was still rolling in");
     }
     await waitFor(() => !find("#firebolt").disabled, "The starting turn did not unlock after the mist settled");
+  }));
+
+test("Home asks for confirmation in the game and keeps the duel on cancel", () =>
+  inDuel(duelFixture({ placement: true }), async ({ find }) => {
+    const home = find("#open-home");
+    const dialog = find("#confirm-home");
+    const room = find("#throne-room");
+    home.click();
+    assert(dialog.open && room.hidden, "Home opened before the player confirmed");
+    dialog.querySelector('button[value="cancel"]').click();
+    await waitFor(() => !dialog.open, "Cancel did not dismiss the confirmation");
+    assert(room.hidden && !find("#game-interface").inert, "Cancel changed the current duel");
+    home.click();
+    dialog.querySelector('button[value="ok"]').click();
+    await waitFor(() => !room.hidden, "OK did not return to the throne room");
+    assert(find("#game-interface").inert && !dialog.open, "Game controls remained active on Home");
   }));
 
 test("Placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>
