@@ -125,17 +125,17 @@
 .throne-staff {
   left: 57.25%;
   top: 13.5%;
-  width: 5.4%;
+  width: 6.2%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(circle, #b0edff9c, #428cfa3b 26%, #346af312 45%, transparent 71%);
+  background: radial-gradient(circle, #dcf8ffdb, #7dcfff8a 16%, #428cfa60 30%, #346af323 48%, transparent 71%);
   mix-blend-mode: screen;
-  opacity: .32;
-  animation: throne-magic 10s ease-in-out infinite alternate;
+  opacity: .48;
+  animation: throne-magic 4.5s ease-in-out infinite alternate;
 }
 @keyframes throne-magic {
-  from { opacity: .14; }
-  to { opacity: .66; }
+  from { opacity: .27; }
+  to { opacity: .9; }
 }
 .throne-font {
   inset: 25% auto auto 32%;
@@ -198,21 +198,28 @@
   content: "";
 }
 .throne-hatch::before {
-  inset: -22%;
-  background: url("./assets/valley-mist.webp") center / cover no-repeat;
-  filter: grayscale(1) brightness(.48);
-  opacity: .76;
-  animation: throne-hatch-smoke 6s ease-in-out infinite alternate;
+  top: 50%;
+  left: 50%;
+  width: 116%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Rotate in the circular tabletop plane before applying its perspective. */
+  scale: 1 var(--inlay-depth);
+  background: url("./assets/valley-mist.webp") 42% 58% / cover no-repeat;
+  filter: grayscale(1) brightness(.68);
+  mask-image: radial-gradient(circle, #000 48%, transparent 72%);
+  animation: throne-hatch-smoke 7s linear infinite;
 }
 .throne-hatch::after {
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(ellipse 62% 88% at 84% 15%, #e7b25c38, #a66a2717 42%, transparent 79%);
+  background:
+    radial-gradient(ellipse 30% 55% at 50% 52%, #ffe096b5, #ffac4c73 35%, #dc7b2a27 68%, transparent),
+    radial-gradient(ellipse 62% 91% at 76% 12%, #ffd07b63, #a66a2724 49%, transparent 80%);
   box-shadow: inset 0 5px 15px #050505dd;
 }
 @keyframes throne-hatch-smoke {
-  from { transform: translate(-8%, 5%) scale(1); }
-  to { transform: translate(7%, -5%) scale(1.17); }
+  to { transform: rotate(1turn); }
 }
 .throne-hatch-plane {
   position: absolute;
