@@ -6,7 +6,7 @@
   --inlay-center: calc(var(--inlay-top) + var(--inlay-height) / 2);
   --table-contact: calc(450px + (var(--inlay-center) - .5) * var(--throne-room-width) * 9 / 16);
   --assembly-height: 769px;
-  --prop-scale: .184;
+  --prop-scale: .145;
   --prop-contact: calc(var(--table-contact) - var(--assembly-height) * var(--prop-scale));
   --camera-rise: calc(var(--assembly-height) * var(--duel-display-scale) - var(--table-contact));
 }
