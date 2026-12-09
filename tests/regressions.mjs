@@ -67,6 +67,9 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     const shadows = () => [...doc().querySelectorAll(".territory-shadow")];
     assert(!home.hidden && game.inert && home.querySelectorAll("button").length === 1,
       "A fresh game must show only the throne room and its Start action");
+    const homeTitle = home.querySelector("h1 img");
+    assert(homeTitle?.src === find(".masthead h1 img").src && homeTitle.getBoundingClientRect().height > 0,
+      "The throne room should show the same banner as the gameplay screen");
     start.click();
     assert(game.inert || home.hidden, "The board became interactive during the summoning");
     await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);

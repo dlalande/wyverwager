@@ -114,6 +114,14 @@
   100% { opacity: 0; transform: translate(17%, -49%) scale(1.2); }
 }
 
+.throne-title {
+  position: absolute;
+  left: 50%;
+  top: 1.35%;
+  translate: -50% 0;
+}
+.is-summoning .throne-title { animation: throne-title-away .5s ease-out both; }
+@keyframes throne-title-away { to { opacity: 0; } }
 .throne-start {
   position: absolute;
   left: 50%;
@@ -129,23 +137,45 @@
 .throne-room.is-summoning .throne-start { visibility: hidden; }
 .throne-hatch, .summoning-mist { display: none; }
 .is-summoning .throne-hatch {
+  --inlay-width: .62;
+  --inlay-height: .235;
+  --inlay-top: .63;
+  --inlay-depth: calc(var(--inlay-height) * 9 / 16 / var(--inlay-width));
   display: block;
   position: absolute;
-  inset: 62% 17.7% 12.15%;
+  inset: calc(var(--inlay-top) * 100%) calc((1 - var(--inlay-width)) * 50%) auto;
+  height: calc(var(--inlay-height) * 100%);
   border-radius: 50%;
   overflow: hidden;
   background: radial-gradient(ellipse, #070508 40%, #1c1220 67%, #947043 97%);
   box-shadow: inset 0 7px 18px #070505;
   animation: throne-hatch var(--summon-duration) both;
 }
-.throne-hatch > span {
+.throne-hatch-plane {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: 50%;
+  translate: 0 -50%;
+  /* Rotate the circular inlay before foreshortening it to the tabletop's apparent depth. */
+  scale: 1 var(--inlay-depth);
+}
+.throne-hatch-plane > span {
   position: absolute;
   inset: 0;
-  background: var(--room-art) center 83.61% / 154.8% 386.85% no-repeat;
+  clip-path: circle(50%);
+  animation: throne-mechanism var(--summon-duration) both;
 }
-.throne-hatch-left { clip-path: inset(0 50% 0 0); --slide: 52%; }
-.throne-hatch-right { clip-path: inset(0 0 0 50%); --slide: -52%; }
-.is-summoning .throne-hatch > span { animation: throne-mechanism var(--summon-duration) both; }
+.throne-hatch-plane > span::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  clip-path: var(--half);
+  background: var(--room-art) center calc(100% * var(--inlay-top) / (1 - var(--inlay-height)))
+    / calc(100% / var(--inlay-width)) calc(100% / var(--inlay-height)) no-repeat;
+}
+.throne-hatch-far { --half: inset(0 0 50% 0); --slide: 52%; }
+.throne-hatch-near { --half: inset(50% 0 0 0); --slide: -52%; }
 .keep-stage[data-summoning] .layout { animation: throne-emergence var(--summon-duration) both; }
 .keep-stage[data-summoning] .duel { animation: throne-assembly var(--summon-duration) both; }
 .keep-stage[data-summoning] .summoning-mist {
@@ -177,9 +207,9 @@
   12%, 69% { opacity: 1; }
 }
 @keyframes throne-mechanism {
-  0%, 10%, 72%, 100% { transform: translateX(0) scaleY(.40) rotate(0deg) scaleY(2.5); }
-  33%, 65% { transform: translateX(0) scaleY(.40) rotate(180deg) scaleY(2.5); }
-  41%, 56% { transform: translateX(var(--slide)) scaleY(.40) rotate(180deg) scaleY(2.5); }
+  0%, 10%, 72%, 100% { transform: translateX(0) rotate(0deg); }
+  33%, 65% { transform: translateX(0) rotate(90deg); }
+  41%, 56% { transform: translateX(var(--slide)) rotate(90deg); }
 }
 @keyframes throne-emergence {
   0%, 33% { clip-path: inset(-120px -1000px 215px); }
