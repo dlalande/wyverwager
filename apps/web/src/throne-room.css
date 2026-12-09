@@ -21,6 +21,8 @@
     var(--room-art) center / 1600px 900px no-repeat;
 }
 .throne-framing {
+  --inlay-top: .63;
+  --inlay-height: .235;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -125,8 +127,8 @@
 .throne-start {
   position: absolute;
   left: 50%;
-  bottom: 4.5%;
-  translate: -50% 0;
+  top: calc((var(--inlay-top) + var(--inlay-height) / 2) * 100%);
+  translate: -50% -50%;
   justify-content: center;
   width: 194px;
   min-height: 54px;
@@ -138,8 +140,6 @@
 .throne-hatch, .summoning-mist { display: none; }
 .is-summoning .throne-hatch {
   --inlay-width: .62;
-  --inlay-height: .235;
-  --inlay-top: .63;
   --inlay-depth: calc(var(--inlay-height) * 9 / 16 / var(--inlay-width));
   display: block;
   position: absolute;
