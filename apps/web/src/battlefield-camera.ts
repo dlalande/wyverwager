@@ -165,17 +165,20 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   const valleyFade = "linear-gradient(transparent, #000 29% 83%, #000c)";
   const opponentMistLeft = mist.opponentLeft ?? mist.left;
   const opponentMistTop = mist.opponentTop ?? mist.top;
+  const mistOrigins = {
+    own: { x: artWidth - mist.left - mist.width, y: mist.top },
+    rival: { x: opponentMistLeft, y: opponentMistTop },
+  };
   const playerMist = shadows.own.querySelector<HTMLElement>(".valley-mist")!;
   const opponentMist = shadows.rival.querySelector<HTMLElement>(".valley-mist")!;
-  for (const veil of [playerMist, opponentMist]) {
-    veil.style.width = px(mist.width);
-    veil.style.height = px(mist.height);
+  for (const side of sides) {
+    const { x, y } = mistOrigins[side];
+    const shadow = shadows[side].style;
+    shadow.inset = `${px(y)} auto auto ${px(x)}`;
+    shadow.width = px(mist.width);
+    shadow.height = px(mist.height);
   }
-  playerMist.style.left = px(artWidth - mist.left - mist.width);
-  playerMist.style.top = px(mist.top);
   playerMist.style.maskImage = [riverFade, valleyFade].join(", ");
-  opponentMist.style.left = px(opponentMistLeft);
-  opponentMist.style.top = px(opponentMistTop);
   const opponentMasks = [
     valleyFade,
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
@@ -244,17 +247,19 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     return { side, crown, candidates };
   }));
 
-  // Safari can keep painting a stale CSS mask after an inline SVG path changes.
-  // Load a new mask image before swapping it onto the existing drifting fog.
-  const maskBounds = `x="0" y="0" width="${artWidth}" height="${artHeight}"`;
   const river = mist.riverPath?.length
     ? `d="M${mist.riverPath.map(point => point.join(" ")).join(" L")}" fill="none" stroke="black" stroke-opacity=".53" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"`
     : "";
-  function mistMask(path: string) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${artWidth}" height="${artHeight}">
+  function mistMask(side: typeof sides[number], path: string) {
+    const { x, y } = mistOrigins[side];
+    const maskBounds = `x="${x}" y="${y}" width="${mist.width}" height="${mist.height}"`;
+    const padding = 40;
+    const filterBounds = `x="${x - padding}" y="${y - padding}" width="${mist.width + 2 * padding}" height="${mist.height + 2 * padding}"`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${mist.width}" height="${mist.height}"
+      viewBox="${x} ${y} ${mist.width} ${mist.height}">
       <defs>
-        <filter id="cell-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="4.5"/></filter>
-        <filter id="river-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="13"/></filter>
+        <filter id="cell-feather" filterUnits="userSpaceOnUse" ${filterBounds}><feGaussianBlur stdDeviation="4.5"/></filter>
+        <filter id="river-feather" filterUnits="userSpaceOnUse" ${filterBounds}><feGaussianBlur stdDeviation="13"/></filter>
         <mask id="mist" maskUnits="userSpaceOnUse" ${maskBounds}>
           <rect ${maskBounds} fill="white"/>
           ${river ? `<path ${river} filter="url(#river-feather)"/><path ${river}/>` : ""}
@@ -267,6 +272,32 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   }
   const maskPoint = ({ x, y }: { x: number; y: number }) => x.toFixed(1) + " " + y.toFixed(1);
   const revealedKeys: Partial<Record<typeof sides[number], string>> = {};
+
+  async function paintMistMask(side: typeof sides[number], key: string, path: string) {
+    const vector = new Image();
+    vector.src = mistMask(side, path);
+    await vector.decode();
+    if (revealedKeys[side] !== key) return;
+
+    // Rasterize the feathered mask before handing it to the fog compositor.
+    let source = vector.src;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = mist.width;
+      canvas.height = mist.height;
+      const context = canvas.getContext("2d");
+      if (context) {
+        context.drawImage(vector, 0, 0);
+        const bitmap = new Image();
+        bitmap.src = canvas.toDataURL("image/png");
+        await bitmap.decode();
+        source = bitmap.src;
+      }
+    } catch {
+      // Retain the decoded SVG on browsers that cannot export the canvas.
+    }
+    if (revealedKeys[side] === key) shadows[side].style.maskImage = `url("${source}")`;
+  }
 
   let current: CameraView | undefined;
   let refractionInitialized = false;
@@ -390,7 +421,6 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
       const ids = cells.map(revealCellKey);
       const key = ids.join(",");
       if (key === revealedKeys[side]) return;
-      const firstMask = revealedKeys[side] === undefined;
       revealedKeys[side] = key;
       const revealed = new Set(ids);
       const path: string[] = [];
@@ -409,16 +439,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         }
         path.push("Z");
       }
-      const source = mistMask(path.join(""));
-      if (firstMask) {
-        shadows[side].style.maskImage = `url("${source}")`;
-        return;
-      }
-      const image = new Image();
-      image.src = source;
-      void image.decode().then(() => {
-        if (revealedKeys[side] === key) shadows[side].style.maskImage = `url("${source}")`;
-      }).catch(() => {
+      void paintMistMask(side, key, path.join("")).catch(() => {
         if (revealedKeys[side] === key) delete revealedKeys[side];
       });
     },

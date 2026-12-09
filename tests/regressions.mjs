@@ -317,43 +317,51 @@ async function fogAlpha(fog, ...cells) {
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d");
   context.drawImage(image, 0, 0);
-  const scene = fog.parentElement.getBoundingClientRect();
+  const bounds = fog.getBoundingClientRect();
   return cells.map(cell => {
     const rect = cell.getBoundingClientRect();
-    const x = (rect.left + rect.width / 2 - scene.left) * canvas.width / scene.width;
-    const y = (rect.top + rect.height / 2 - scene.top) * canvas.height / scene.height;
+    const x = (rect.left + rect.width / 2 - bounds.left) * canvas.width / bounds.width;
+    const y = (rect.top + rect.height / 2 - bounds.top) * canvas.height / bounds.height;
     return context.getImageData(x, y, 1, 1).data[3];
   });
 }
 
-test("Issue #14: incoming attacks add cutouts without replacing or hiding the fog layer", () => {
-  const duel = duelFixture({ zoom: true });
-  duel.round();
-  return inDuel(duel, async ({ doc, find, waitCamera }) => {
-    await waitCamera("own");
-    const fog = find(".own-shadow");
-    const mask = fog.style.maskImage;
-    const mist = find(".own-shadow .mist-drift").getAnimations()[0];
-    assert(mask.includes("data:image/svg+xml,") && mist, "The fog mask image or drift animation is missing");
-    const changes = [];
-    const observer = new MutationObserver(records => changes.push(...records));
-    observer.observe(fog, { attributes: true, attributeFilter: ["style", "hidden", "class"] });
-    try {
-      find("#meditate").click();
-      await waitFor(() => fog.style.maskImage !== mask, "Incoming attack did not update the mask image");
-      assert(find(".own-shadow") === fog, "The fog layer was replaced during reveal");
-      assert(!fog.hidden && doc().defaultView.getComputedStyle(fog).opacity === "1", "Fog disappeared at reveal");
-      assert(changes.length === 1 && changes[0].attributeName === "style", "Fog changed beyond swapping the decoded mask");
-      assert(find(".own-shadow .mist-drift").getAnimations()[0] === mist, "The fog drift restarted at reveal");
-      const hit = find("#own-board .cell:is(.miss, .hit, .kill, .mana)");
-      assert(hit, "Incoming attack recorded no revealed cell");
-      const [hitAlpha] = await fogAlpha(fog, hit);
-      assert(hitAlpha === 0, "The incoming attack's mask pixel is still opaque");
-    } finally {
-      observer.disconnect();
-    }
+for (const zoom of [true, false]) {
+  test("Incoming attacks preserve drifting fog with Zoom " + (zoom ? "on" : "off"), () => {
+    const duel = duelFixture({ zoom });
+    duel.round();
+    return inDuel(duel, async ({ doc, find, waitCamera }) => {
+      await waitCamera(zoom ? "own" : "both");
+      const fog = find(".own-shadow");
+      const rivalFog = find(".rival-shadow");
+      await waitFor(() => fog.style.maskImage && rivalFog.style.maskImage, "Initial fog masks did not load");
+      const mask = fog.style.maskImage;
+      const rivalMask = rivalFog.style.maskImage;
+      const mist = find(".own-shadow .mist-drift").getAnimations()[0];
+      assert(mask.includes("data:image/png;") && mist, "The raster fog mask or drift animation is missing");
+      const revealed = () => [...doc().querySelectorAll("#own-board .cell:is(.miss, .hit, .kill, .mana)")];
+      const previousHits = new Set(revealed());
+      const changes = [];
+      const observer = new MutationObserver(records => changes.push(...records));
+      observer.observe(fog, { attributes: true, attributeFilter: ["style", "hidden", "class"] });
+      try {
+        find("#meditate").click();
+        await waitFor(() => fog.style.maskImage !== mask, "Incoming attack did not update the mask image");
+        assert(find(".own-shadow") === fog, "The fog layer was replaced during reveal");
+        assert(!fog.hidden && doc().defaultView.getComputedStyle(fog).opacity === "1", "Fog disappeared at reveal");
+        assert(changes.length === 1 && changes[0].attributeName === "style", "Fog changed beyond swapping the decoded mask");
+        assert(rivalFog.style.maskImage === rivalMask, "An incoming attack changed the opponent’s fog mask");
+        assert(find(".own-shadow .mist-drift").getAnimations()[0] === mist, "The fog drift restarted at reveal");
+        const hit = revealed().find(cell => !previousHits.has(cell));
+        assert(hit, "Incoming attack recorded no revealed cell");
+        const [hitAlpha] = await fogAlpha(fog, hit);
+        assert(hitAlpha === 0, "The incoming attack's mask pixel is still opaque");
+      } finally {
+        observer.disconnect();
+      }
+    });
   });
-});
+}
 
 test("Safari mist reveal clears outgoing hits, preserves other cells, and survives reload", () =>
   inDuel(duelFixture(), async ({ find, reload }) => {
@@ -362,6 +370,7 @@ test("Safari mist reveal clears outgoing hits, preserves other cells, and surviv
     const fog = find(".rival-shadow");
     const target = find(targetCell);
     const neighbor = find(neighborCell);
+    await waitFor(() => fog.style.maskImage, "Initial opponent fog mask did not load");
     const originalMask = fog.style.maskImage;
     assert((await fogAlpha(fog, target))[0] === 255, "The target started with a hole in the mist");
     find("#firebolt").click();
@@ -375,7 +384,9 @@ test("Safari mist reveal clears outgoing hits, preserves other cells, and surviv
     assert(find(".own-shadow").hidden, "The Reveal setting did not survive reload");
     find("#reveal-territory").click();
     assert(!find(".own-shadow").hidden, "Turning Reveal off did not restore the player's mist");
-    const [savedHit, savedUntouched] = await fogAlpha(find(".rival-shadow"), find(targetCell), find(neighborCell));
+    const savedFog = find(".rival-shadow");
+    await waitFor(() => savedFog.style.maskImage, "Saved opponent fog mask did not load");
+    const [savedHit, savedUntouched] = await fogAlpha(savedFog, find(targetCell), find(neighborCell));
     assert(savedHit === 0 && savedUntouched === 255, "The cutout did not survive reload");
   }));
 

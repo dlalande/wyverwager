@@ -307,6 +307,7 @@ p, h1, h2, h3 { margin: 0; }
 .mist-drift::before, .mist-drift::after { content: ""; }
 .valley-mist {
   position: absolute;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(ellipse at 62% 58%, #0d0d10eb 10%, #19191cc9 53%, #24242880);
