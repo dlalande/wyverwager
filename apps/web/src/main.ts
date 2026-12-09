@@ -28,10 +28,12 @@ const spellDeck = element("battle-controls");
 const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, verdantValley);
 const keepViewport = element("keep-viewport");
 const keepStage = element("keep-stage");
-const startPlacement = element<HTMLButtonElement>("start-placement");
+const throneRoom = element("throne-room");
+const startDuel = element<HTMLButtonElement>("throne-start");
+const gameInterface = element("game-interface");
+const openHome = element<HTMLButtonElement>("open-home");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
-const reset = element<HTMLButtonElement>("reset");
 const statusMessage = element("message");
 const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
@@ -48,6 +50,7 @@ const arrows: Partial<Record<string, Cell>> = {
 
 let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
+let mistArriving = false;
 let selected: DragonId | null = null;
 let armed: TargetedSpell | null = null;
 let pendingFury = false;
@@ -342,6 +345,7 @@ function fitKeepStage() {
   if (!keepViewport.clientWidth || !keepViewport.clientHeight) return;
   const scale = Math.min(keepViewport.clientWidth / keepStage.offsetWidth, keepViewport.clientHeight / keepStage.offsetHeight);
   keepStage.style.setProperty("--stage-scale", String(scale));
+  keepStage.style.setProperty("--throne-fit", String(Math.min(1, keepViewport.clientWidth / (1600 * scale))));
   positionRotateButton();
 }
 
@@ -559,7 +563,6 @@ function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
   const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
-  ownBoard.classList.toggle("overview-grid", view.phase === "placement" && !placing);
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
   rivalBoard.classList.toggle("active-board", targeting);
@@ -627,23 +630,21 @@ function renderBoards() {
 function render() {
   const { territoryRevealed, zoomEnabled } = session.viewOptions;
   const placing = view.phase === "placement";
-  const overview = placing && !session.placementStarted;
   const finished = view.phase === "finished";
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
   const rivalTurn = view.phase === "battle" && view.turn === "rival";
-  const placement = placing && !overview ? selectedPlacement() : undefined;
-  element("game-layout").dataset.phase = overview ? "overview" : placing ? "placement" : "battle";
-  startPlacement.hidden = !overview;
-  element("placement-controls").hidden = !placing || overview;
+  const placement = placing ? selectedPlacement() : undefined;
+  element("game-layout").dataset.phase = placing ? "placement" : "battle";
+  element("placement-controls").hidden = !placing;
   spellDeck.hidden = placing;
   element("duel-view-controls").hidden = placing;
   revealTerritory.setAttribute("aria-checked", String(territoryRevealed));
   battleZoom.setAttribute("aria-checked", String(zoomEnabled));
   const ownMist = !placing && !territoryRevealed;
-  battlefieldCamera.showOwnMist(ownMist);
+  battlefieldCamera.showMist("own", ownMist);
+  battlefieldCamera.showMist("rival", !placing);
   let camera: "both" | "own" | "rival" = "both";
-  if (placing && !overview) camera = "own";
-  else if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
+  if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
   else if (zoomEnabled && view.phase === "battle") {
     const openingTurn = view.turn === "challenger" && view.lastEvent === null;
     const playerAttack = writingPlayerAttack === view ||
@@ -654,7 +655,7 @@ function render() {
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
   element("rival-dueler").classList.toggle("dueler--active", rivalTurn);
   const turnStatus = element("turn-status");
-  const turnAnnouncement = yourTurn ? "Your turn." : rivalTurn ? "Your opponent’s turn." : "";
+  const turnAnnouncement = yourTurn && !mistArriving ? "Your turn." : rivalTurn ? "Your opponent’s turn." : "";
   if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
   if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
   element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
@@ -667,8 +668,11 @@ function render() {
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
   begin.disabled = view.placements.length !== DRAGON_ROSTER.length;
+  openHome.disabled = mistArriving;
+  revealTerritory.disabled = mistArriving;
+  battleZoom.disabled = mistArriving;
   for (const { spell, button, cost } of spellButtons) {
-    button.disabled = !yourTurn || pendingFury || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
+    button.disabled = !yourTurn || mistArriving || pendingFury || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   manaValue.textContent = String(view.mana);
@@ -682,12 +686,32 @@ function render() {
   renderBoards();
 }
 
-startPlacement.addEventListener("click", () => {
-  session = startPlacementSession(session);
+function showHome() {
+  keepStage.setAttribute("data-home", "");
+  gameInterface.inert = true;
+  throneRoom.hidden = false;
+  startDuel.focus({ preventScroll: true });
+}
+
+startDuel.addEventListener("click", async () => {
+  if (startDuel.disabled) return;
+  startDuel.disabled = true;
+  session = startPlacementSession(session.placementStarted ? startSession() : session);
   view = getPlayerView(session.state, "challenger");
   save();
-  setMessage(placementPrompt);
+  keepStage.removeAttribute("data-home");
   render();
+  if (!reducedMotion.matches) {
+    keepStage.setAttribute("data-summoning", "");
+    throneRoom.classList.add("is-summoning");
+    await Promise.allSettled(throneRoom.getAnimations().map(animation => animation.finished));
+  }
+  throneRoom.hidden = true;
+  throneRoom.classList.remove("is-summoning");
+  keepStage.removeAttribute("data-summoning");
+  startDuel.disabled = false;
+  gameInterface.inert = false;
+  setMessage(placementPrompt);
   own.buttons[own.current()].focus({ preventScroll: true });
 });
 rotate.addEventListener("click", () => {
@@ -703,12 +727,23 @@ rotate.addEventListener("click", () => {
   }
   setMessage("Move " + dragonName(placement.dragon) + " to give it room to rotate.");
 });
-begin.addEventListener("click", () => {
+begin.addEventListener("click", async () => {
   if (!commit("challenger", { type: "ready" })) return;
   selected = null;
   hoverCell = null;
-  setMessage("All dragons are in place. You cast first.");
+  mistArriving = !reducedMotion.matches;
+  orb.classList.toggle("mist-arriving", mistArriving);
   render();
+  if (mistArriving) {
+    const mist = [...orb.querySelectorAll<HTMLElement>(".territory-shadow")];
+    await Promise.allSettled(mist.flatMap(layer => layer.getAnimations()
+      .filter(animation => animation instanceof CSSAnimation && animation.animationName === "territory-mist-arrival")
+      .map(animation => animation.finished)));
+    mistArriving = false;
+    orb.classList.remove("mist-arriving");
+    render();
+  }
+  setMessage("All dragons are in place. You cast first.");
   element("firebolt").focus({ preventScroll: true });
 });
 revealTerritory.addEventListener("click", () => {
@@ -721,13 +756,13 @@ battleZoom.addEventListener("click", () => {
   save();
   render();
 });
-reset.addEventListener("click", () => {
+openHome.addEventListener("click", () => {
   if ((view.phase === "battle" || (view.phase === "placement" && view.placements.length > 0)) &&
-      !window.confirm("Start a new duel? Your current progress will be replaced.")) return;
+      !window.confirm("Return to the keep? Starting another duel will replace your current save.")) return;
   window.clearTimeout(opponentTimer);
   window.clearTimeout(animationTimer);
   for (const animation of manaValue.getAnimations()) animation.cancel();
-  session = startSession();
+  // Invalidate callbacks awaiting a turn or pan while keeping the last duel on disk until Start.
   view = getPlayerView(session.state, "challenger");
   selected = null;
   hoverCell = null;
@@ -735,16 +770,20 @@ reset.addEventListener("click", () => {
   pendingFury = false;
   animatedEvent = null;
   writingPlayerAttack = null;
-  save();
-  setMessage(describe(null));
-  render();
-  startPlacement.focus({ preventScroll: true });
+  showHome();
 });
 
-save();
-const initialMessageWritten = setMessage(view.phase === "placement" && session.placementStarted ? placementPrompt : describe(view.lastEvent));
-scheduleOpponent(initialMessageWritten);
-render();
+if (session.placementStarted) {
+  gameInterface.inert = false;
+  save();
+  render();
+  const initialMessageWritten = setMessage(view.phase === "placement" ? placementPrompt :
+    view.phase === "finished" ? (view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent)
+      : describe(view.lastEvent));
+  scheduleOpponent(initialMessageWritten);
+} else {
+  showHome();
+}
 orb.classList.add("camera-motion");
 
 if (document.querySelector('meta[name="offline-build"]') && "serviceWorker" in navigator) {

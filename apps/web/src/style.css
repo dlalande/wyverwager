@@ -79,14 +79,6 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 .quiet-button:hover { background: #52391e; }
-.masthead-actions .primary-button {
-  width: auto;
-  min-height: 0;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: .72rem;
-  white-space: nowrap;
-}
 .dueler {
   --portrait-glow: #fbb54f80;
   --hud-icon-size: 26px;
@@ -400,7 +392,6 @@ p, h1, h2, h3 { margin: 0; }
   z-index: 2;
   outline-offset: -2px;
 }
-.overview-grid .cell { border-color: #e3e6b624; }
 .show-grid .cell { border-color: #e3e6b650; }
 .rival .show-grid .cell { border-color: #d9d9f443; }
 .show-grid .cell:hover:where(:not(.hovered-dragon, [aria-disabled="true"])) { background: #e8d58742; box-shadow: inset 0 0 0 1px #f5d99a; }

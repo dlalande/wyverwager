@@ -2,6 +2,16 @@
 
 Use this file for setting possibilities and changes to the fictional world. Label each entry as current direction, favored idea, exploration, or open question. Promote confirmed setting details or decisions as the world takes shape. Link to [GitHub Issues](https://github.com/dlalande/wyverwager/issues) only when an idea has a concrete build task.
 
+## 2026-12-09 — The wizard’s keep
+
+### Current direction
+
+- Eldran Vale’s home screen is his throne room at night. The table conceals the scrying crystal beneath an ornamental inlay. A marble font, library, and distant illuminated castle establish the keep and the wider valley in the opening scene. [Issue #6](https://github.com/dlalande/wyverwager/issues/6)
+
+### Exploration
+
+- A future home menu could open Saga, Instant Duel, or Multiplayer from the keep. In the Saga, a wizard at the old gate might wager passage into the next region. The castle’s name, allegiance, and role in the campaign remain open. [Issue #9](https://github.com/dlalande/wyverwager/issues/9)
+
 ## 2026-12-04 — Initial record
 
 ### Current direction

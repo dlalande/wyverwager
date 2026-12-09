@@ -383,8 +383,8 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         crown.style.top = px(point.y);
       }
     },
-    showOwnMist(visible: boolean) {
-      if (shadows.own.hidden === visible) shadows.own.hidden = !visible;
+    showMist(side: typeof sides[number], visible: boolean) {
+      if (shadows[side].hidden === visible) shadows[side].hidden = !visible;
     },
     revealCells(side: typeof sides[number], cells: Cell[]) {
       const ids = cells.map(revealCellKey);

@@ -25,7 +25,7 @@ async function inDuel(duel, run, viewport = { width: 1200, height: 760 }) {
   frame.title = "Disposable duel";
   frame.width = viewport.width;
   frame.height = viewport.height;
-  frame.regressionStorage = new Map([[saveKey, duel.save()]]);
+  frame.regressionStorage = new Map(duel ? [[saveKey, duel.save()]] : []);
   frame.src = "./regression-duel.html";
   fixture.append(frame);
   const doc = () => frame.contentDocument;
@@ -59,9 +59,33 @@ async function waitForCameraMotion(find) {
   await Promise.all(scene.getAnimations().map(animation => animation.finished));
 }
 
+test("Start opens clear placement from the throne room, then Begin Duel brings in mist", () =>
+  inDuel(null, async ({ doc, find, waitCamera, reload }) => {
+    const home = find("#throne-room");
+    const start = find("#throne-start");
+    const game = find("#game-interface");
+    const shadows = () => [...doc().querySelectorAll(".territory-shadow")];
+    assert(!home.hidden && game.inert && home.querySelectorAll("button").length === 1,
+      "A fresh game must show only the throne room and its Start action");
+    start.click();
+    assert(game.inert || home.hidden, "The board became interactive during the summoning");
+    await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement");
+    await waitCamera("both");
+    assert(shadows().every(layer => layer.hidden), "Placement should show both territories clear of mist");
+    assert(doc().querySelectorAll(".own .dragon-art-layer img").length === 5, "Start did not place all five dragons");
+    await reload();
+    assert(find("#throne-room").hidden && !find("#game-interface").inert, "Reload did not resume placement");
+    find("#begin").click();
+    assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
+    if (find("#orb").classList.contains("mist-arriving")) {
+      assert(find("#firebolt").disabled, "A spell was available while mist was still rolling in");
+    }
+    await waitFor(() => !find("#firebolt").disabled, "The starting turn did not unlock after the mist settled");
+  }));
+
 test("Placement shows all five dragons and keeps all 196 cells reachable on a 4:3 screen", () =>
   inDuel(duelFixture({ placement: true }), async ({ doc, find, waitCamera }) => {
-    await waitCamera("own");
+    await waitCamera("both");
     await waitForCameraMotion(find);
     const cells = [...doc().querySelectorAll("#own-board button")];
     assert(cells.length === 196, "Expected a 14 × 14 placement grid");
