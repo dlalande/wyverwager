@@ -21,6 +21,7 @@ body {
 }
 .keep-stage {
   /* The HUD and the table use the same 1200 × 900 coordinates at every aspect ratio. */
+  --duel-display-scale: 1.154;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -227,7 +228,7 @@ p, h1, h2, h3 { margin: 0; }
   position: relative;
   width: var(--pedestal-width);
   /* Bring the widest part of the base to the 1200px safe-area edges. */
-  scale: 1.154;
+  scale: var(--duel-display-scale);
   transform-origin: top center;
 }
 

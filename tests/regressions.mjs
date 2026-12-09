@@ -72,6 +72,45 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       "The throne room should show the same banner as the gameplay screen");
     start.click();
     assert(game.inert || home.hidden, "The board became interactive during the summoning");
+    const duration = home.getAnimations()[0]?.effect.getTiming().duration;
+    if (duration) {
+      const cameraSequence = doc().getAnimations().filter(animation => animation.effect.getTiming().duration === duration);
+      const seek = fraction => {
+        for (const animation of cameraSequence) {
+          animation.pause();
+          animation.currentTime = fraction * duration;
+        }
+      };
+      const measure = () => {
+        const inlay = find(".throne-hatch").getBoundingClientRect();
+        return {
+          windowView: find(".throne-camera").getBoundingClientRect(),
+          contact: inlay.top + inlay.height / 2,
+          assembly: find(".duel").getBoundingClientRect(),
+          inlayWidth: inlay.width,
+        };
+      };
+      try {
+        seek(.50);
+        const hovering = measure();
+        seek(.64);
+        const landed = measure();
+        assert(hovering.windowView.width === landed.windowView.width && hovering.contact === landed.contact &&
+          hovering.assembly.bottom < landed.assembly.bottom - 10,
+          "The camera should hold still until the crystal lands");
+        seek(.88);
+        const close = measure();
+        assert(close.inlayWidth > landed.inlayWidth &&
+          Math.abs(close.assembly.width / close.inlayWidth - landed.assembly.width / landed.inlayWidth) < .005 &&
+          Math.abs(close.contact - close.assembly.bottom) < 2,
+          "The camera should enlarge the table and crystal together while the pedestal stays seated");
+      } finally {
+        for (const animation of cameraSequence) {
+          animation.currentTime = 0;
+          animation.play();
+        }
+      }
+    }
     await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);
     await waitCamera("both");
     assert(shadows().every(layer => layer.hidden), "Placement should show both territories clear of mist");
