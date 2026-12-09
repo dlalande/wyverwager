@@ -282,7 +282,11 @@ p, h1, h2, h3 { margin: 0; }
   /* Fade the scene beneath the painted rim so no terrain shows outside the highlight. */
   mask-image: radial-gradient(circle var(--glass-curve), #000 99%, transparent 100%);
 }
-.orb-lens.refractive .orb-view { filter: url("#crystal-refraction"); }
+/* Keep the full-scene displacement pass off touch devices, where browser zoom
+   can increase the size of compositing surfaces. The painted glass still renders. */
+@media not (any-pointer: coarse) {
+  .orb-lens.refractive .orb-view { filter: url("#crystal-refraction"); }
+}
 .battlefield-scene {
   position: absolute;
   inset: 0 auto auto 0;
