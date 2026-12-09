@@ -261,15 +261,13 @@
   0%, 77% { opacity: 0; }
   90%, 100% { opacity: 1; }
 }
-/* Keep the original room through the hatch opening. Blend in the floor patch
-   and the matching table cutout together while the crystal settles. */
+/* Reveal the clean floor only as the crystal settles, before the table moves. */
 @keyframes throne-floor-reveal {
   0%, 52% { opacity: 0; animation-timing-function: ease-in-out; }
   64%, 100% { opacity: 1; }
 }
 @keyframes throne-table-dissolve {
-  0%, 52% { opacity: 0; animation-timing-function: ease-in-out; }
-  64%, 83% { opacity: 1; }
+  0%, 83% { opacity: 1; }
   91%, 100% { opacity: 0; }
 }
 @keyframes throne-hatch {
