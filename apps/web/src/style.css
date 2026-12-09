@@ -263,8 +263,7 @@ p, h1, h2, h3 { margin: 0; }
   clip-path: polygon(0 28%, 4% 17%, 9% 30%, 18% 39%, 82% 39%, 91% 30%, 96% 17%, 100% 28%, 100% 100%, 0 100%);
 }
 .orb {
-  --camera-duration: 700ms;
-  --camera-ease: var(--camera-duration) cubic-bezier(.22, .7, .24, 1);
+  --camera-ease: 1400ms cubic-bezier(.22, .7, .24, 1);
   /* Keep the bottom of the glass seated while its larger circle rises above the stage. */
   position: absolute;
   left: 50%;
@@ -274,7 +273,6 @@ p, h1, h2, h3 { margin: 0; }
   translate: -50% 0;
   isolation: isolate;
 }
-.layout[data-phase="battle"] .orb { --camera-duration: 1400ms; }
 .orb-lens {
   --glass-center: 50% var(--glass-radius);
   --glass-curve: var(--glass-radius) at var(--glass-center);
