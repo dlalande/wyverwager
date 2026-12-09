@@ -282,10 +282,13 @@ p, h1, h2, h3 { margin: 0; }
   /* Fade the scene beneath the painted rim so no terrain shows outside the highlight. */
   mask-image: radial-gradient(circle var(--glass-curve), #000 99%, transparent 100%);
 }
-/* Keep the full-scene displacement pass off touch devices, where browser zoom
-   can increase the size of compositing surfaces. The painted glass still renders. */
 @media not (any-pointer: coarse) {
   .orb-lens.refractive .orb-view { filter: url("#crystal-refraction"); }
+}
+/* Keep the circular clip, avoid a second full-orb mask and filtered layer on touch devices. */
+@media (any-pointer: coarse) {
+  .scrying-orb { filter: none; }
+  .orb-view { mask-image: none; }
 }
 .battlefield-scene {
   position: absolute;
@@ -303,6 +306,7 @@ p, h1, h2, h3 { margin: 0; }
 .mist-drift::before, .mist-drift::after { content: ""; }
 .valley-mist {
   position: absolute;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(ellipse at 62% 58%, #0d0d10eb 10%, #19191cc9 53%, #24242880);

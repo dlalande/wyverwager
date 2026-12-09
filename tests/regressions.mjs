@@ -143,16 +143,18 @@ async function fogAlpha(fog, ...cells) {
   const image = new Image();
   image.src = fog.style.maskImage.slice(5, -2);
   await image.decode();
+  assert(image.naturalWidth === fog.offsetWidth && image.naturalHeight === fog.offsetHeight,
+    "The mask image extends beyond its fog layer");
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d");
   context.drawImage(image, 0, 0);
-  const scene = fog.parentElement.getBoundingClientRect();
+  const bounds = fog.getBoundingClientRect();
   return cells.map(cell => {
     const rect = cell.getBoundingClientRect();
-    const x = (rect.left + rect.width / 2 - scene.left) * canvas.width / scene.width;
-    const y = (rect.top + rect.height / 2 - scene.top) * canvas.height / scene.height;
+    const x = (rect.left + rect.width / 2 - bounds.left) * canvas.width / bounds.width;
+    const y = (rect.top + rect.height / 2 - bounds.top) * canvas.height / bounds.height;
     return context.getImageData(x, y, 1, 1).data[3];
   });
 }
