@@ -85,7 +85,7 @@ test("Home and gameplay fill wide windows and have matching borders in narrow wi
 });
 
 test("Start opens clear placement from the throne room, then Begin Duel brings in mist", () =>
-  inDuel(null, async ({ doc, find, waitCamera, reload }) => {
+  inDuel(null, async ({ doc, find, camera, waitCamera, reload }) => {
     const home = find("#throne-room");
     const start = find("#throne-start");
     const game = find("#game-interface");
@@ -97,6 +97,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       "The throne room should show the same banner as the gameplay screen");
     start.click();
     assert(game.inert || home.hidden, "The board became interactive during the summoning");
+    assert(camera() === "both", "The battlefield should start in overview as the crystal clears");
     const duration = home.getAnimations()[0]?.effect.getTiming().duration;
     if (duration) {
       const cameraSequence = doc().getAnimations().filter(animation => animation.effect.getTiming().duration === duration);
@@ -183,7 +184,12 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       }
     }
     await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);
+    assert(camera() === "both", "Placement should briefly show both territories before zooming");
     await waitCamera("own");
+    if (duration) {
+      assert(find(".battlefield-scene").getAnimations().some(animation => animation.transitionProperty === "transform"),
+        "The camera should animate from overview to the player’s territory");
+    }
     assert(shadows().every(layer => layer.hidden), "Placement should show both territories clear of mist");
     assert(doc().querySelectorAll(".own .dragon-art-layer img").length === 5, "Start did not place all five dragons");
     await reload();

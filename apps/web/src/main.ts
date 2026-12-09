@@ -41,6 +41,7 @@ const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
+const PLACEMENT_OVERVIEW_MS = 350;
 const placementPrompt = "Select a dragon to move or rotate it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -58,6 +59,8 @@ let pendingFury = false;
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
+let placementFocusTimer: number | undefined;
+let placementFocused = false;
 let animatedEvent: BattleEvent | null = null;
 let writingPlayerAttack: PlayerView | null = null;
 
@@ -644,7 +647,7 @@ function render() {
   battlefieldCamera.showMist("own", ownMist);
   battlefieldCamera.showMist("rival", !placing);
   let camera: "both" | "own" | "rival" = "both";
-  if (placing) camera = "own";
+  if (placing && placementFocused) camera = "own";
   else if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
   else if (zoomEnabled && view.phase === "battle") {
     const openingTurn = view.turn === "challenger" && view.lastEvent === null;
@@ -688,10 +691,20 @@ function render() {
 }
 
 function showHome() {
+  window.clearTimeout(placementFocusTimer);
+  placementFocused = false;
   keepStage.setAttribute("data-home", "");
   gameInterface.inert = true;
   throneRoom.hidden = false;
   startDuel.focus({ preventScroll: true });
+}
+
+function focusPlacementAfterOverview() {
+  placementFocusTimer = window.setTimeout(() => {
+    if (view.phase !== "placement") return;
+    placementFocused = true;
+    render();
+  }, PLACEMENT_OVERVIEW_MS);
 }
 
 startDuel.addEventListener("click", async () => {
@@ -713,6 +726,7 @@ startDuel.addEventListener("click", async () => {
   startDuel.disabled = false;
   gameInterface.inert = false;
   setMessage(placementPrompt);
+  focusPlacementAfterOverview();
   own.buttons[own.current()].focus({ preventScroll: true });
 });
 rotate.addEventListener("click", () => {
@@ -783,6 +797,7 @@ if (session.placementStarted) {
   gameInterface.inert = false;
   save();
   render();
+  if (view.phase === "placement") focusPlacementAfterOverview();
   const initialMessageWritten = setMessage(view.phase === "placement" ? placementPrompt :
     view.phase === "finished" ? (view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent)
       : describe(view.lastEvent));
