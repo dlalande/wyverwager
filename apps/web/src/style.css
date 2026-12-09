@@ -34,8 +34,6 @@ body {
 .keep-stage::before {
   z-index: -1;
   content: "";
-}
-.keep-stage::before, .throne-aligned-room {
   position: absolute;
   inset: 0 auto 0 50%;
   width: 2160px;

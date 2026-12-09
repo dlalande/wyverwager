@@ -137,9 +137,19 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
         assert(foregroundGrowth > roomGrowth &&
           Math.abs(close.floor.width / landed.floor.width - roomGrowth) < .005,
           "The floor should travel with the room behind the table");
-        seek(.91);
-        assert(style(find(".throne-aligned-room")).opacity === "1" && style(home).opacity === "1",
-          "The windows should reach the gameplay framing before daylight fades in");
+        const roomDim = () => Number(doc().defaultView.getComputedStyle(home, "::after").opacity);
+        seek(.92);
+        assert(roomDim() > 0 && roomDim() < 1 && style(home).opacity === "1",
+          "The moving night room should dim before the daylight room becomes visible");
+        seek(.95);
+        const settledRoom = measure();
+        assert(roomDim() === 1 && style(home).opacity === "1",
+          "The night background should be fully covered at the handoff");
+        seek(.98);
+        const daylight = measure();
+        assert(roomDim() === 1 && Number(style(home).opacity) < 1 &&
+          settledRoom.windowView.width === daylight.windowView.width && settledRoom.contact === daylight.contact,
+          "Daylight should fade in from the covered night room after the camera has settled");
       } finally {
         for (const animation of cameraSequence) {
           animation.currentTime = 0;

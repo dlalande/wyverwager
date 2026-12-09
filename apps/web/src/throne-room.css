@@ -73,19 +73,13 @@
   background: url("./assets/throne-room-floor.jpg") center / 100% 100% no-repeat;
 }
 .is-summoning .throne-floor { visibility: visible; }
-.throne-aligned-room { display: none; }
-.is-summoning .throne-aligned-room {
-  display: block;
-  animation: throne-room-align var(--summon-duration) both;
-}
-.throne-aligned-room::after {
+.throne-room.is-summoning::after {
   position: absolute;
   content: "";
   inset: 0;
-  background:
-    radial-gradient(ellipse 12% 33% at 22% 28%, #1a477896, transparent 100%),
-    radial-gradient(ellipse 12% 33% at 77% 28%, #1a477896, transparent 100%),
-    linear-gradient(#10192eb0, #14132083);
+  background: #100b08;
+  pointer-events: none;
+  animation: throne-room-dim var(--summon-duration) both;
 }
 .throne-table-view {
   display: none;
@@ -96,7 +90,7 @@
 }
 .is-summoning .throne-table-view {
   display: block;
-  animation: throne-push var(--summon-duration) both, throne-table-dissolve var(--summon-duration) both;
+  animation: throne-push var(--summon-duration) both;
 }
 .throne-table-clip { position: absolute; }
 .throne-table-art { clip-path: url("#throne-table-outline"); }
@@ -257,19 +251,17 @@
    The floor and stairs travel with the distant room. */
 @keyframes throne-push {
   0%, 64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.45, 0, .26, 1); }
-  100% { transform: translateY(var(--camera-rise)) scale(calc(var(--duel-display-scale) / var(--prop-scale))); }
+  95%, 100% { transform: translateY(var(--camera-rise)) scale(calc(var(--duel-display-scale) / var(--prop-scale))); }
 }
 @keyframes throne-background-push {
   0%, 64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.45, 0, .26, 1); }
-  100% { transform: translateY(128px) scale(1.62); }
+  95%, 100% { transform: translateY(128px) scale(1.62); }
 }
-@keyframes throne-room-align {
-  0%, 77% { opacity: 0; }
-  90%, 100% { opacity: 1; }
-}
-@keyframes throne-table-dissolve {
-  0%, 83% { opacity: 1; }
-  91%, 100% { opacity: 0; }
+/* Cover the night painting before revealing the daylight room beneath it.
+   The crystal remains on its own layer in front of the room. */
+@keyframes throne-room-dim {
+  0%, 89% { opacity: 0; animation-timing-function: ease-in-out; }
+  95%, 100% { opacity: 1; }
 }
 @keyframes throne-hatch {
   0%, 7%, 59%, 100% { opacity: 0; }
@@ -295,7 +287,7 @@
   to { transform: translate(6%, -4%); }
 }
 @keyframes throne-daybreak {
-  0%, 92% { opacity: 1; }
+  0%, 95% { opacity: 1; animation-timing-function: ease-in-out; }
   100% { opacity: 0; }
 }
 
