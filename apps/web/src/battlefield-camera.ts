@@ -148,6 +148,7 @@ function createRefractionMap(width: number, height: number) {
 
 export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement, location: BattlefieldLocation) {
   const lens = orb.querySelector<HTMLElement>(".orb-lens")!;
+  const optics = lens.querySelector<SVGSVGElement>(".crystal-optics")!;
   const refraction = lens.querySelector<SVGFEImageElement>("#crystal-refraction-map")!;
   const scene = orb.querySelector<HTMLElement>(".battlefield-scene")!;
   const { artwork, width: artWidth, height: artHeight, fields, mist } = location;
@@ -166,18 +167,15 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   const opponentMistTop = mist.opponentTop ?? mist.top;
   const playerMist = shadows.own.querySelector<HTMLElement>(".valley-mist")!;
   const opponentMist = shadows.rival.querySelector<HTMLElement>(".valley-mist")!;
-  const mistOrigins = {
-    own: { x: artWidth - mist.left - mist.width, y: mist.top },
-    rival: { x: opponentMistLeft, y: opponentMistTop },
-  };
-  for (const side of sides) {
-    const { x, y } = mistOrigins[side];
-    const shadow = shadows[side].style;
-    shadow.inset = `${px(y)} auto auto ${px(x)}`;
-    shadow.width = px(mist.width);
-    shadow.height = px(mist.height);
+  for (const veil of [playerMist, opponentMist]) {
+    veil.style.width = px(mist.width);
+    veil.style.height = px(mist.height);
   }
+  playerMist.style.left = px(artWidth - mist.left - mist.width);
+  playerMist.style.top = px(mist.top);
   playerMist.style.maskImage = [riverFade, valleyFade].join(", ");
+  opponentMist.style.left = px(opponentMistLeft);
+  opponentMist.style.top = px(opponentMistTop);
   const opponentMasks = [
     valleyFade,
     ...mist.canopies.map(({ x, y, radiusX, radiusY }) =>
@@ -248,20 +246,15 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
   // Safari can keep painting a stale CSS mask after an inline SVG path changes.
   // Load a new mask image before swapping it onto the existing drifting fog.
+  const maskBounds = `x="0" y="0" width="${artWidth}" height="${artHeight}"`;
   const river = mist.riverPath?.length
     ? `d="M${mist.riverPath.map(point => point.join(" ")).join(" L")}" fill="none" stroke="black" stroke-opacity=".53" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"`
     : "";
-  function mistMask(side: typeof sides[number], path: string) {
-    // Keep paths in world coordinates but rasterize only the cloud's bounds.
-    const { x, y } = mistOrigins[side];
-    const size = `width="${mist.width}" height="${mist.height}"`;
-    const maskBounds = `x="${x}" y="${y}" ${size}`;
-    const filterPadding = 40;
-    const filterBounds = `x="${x - filterPadding}" y="${y - filterPadding}" width="${mist.width + 2 * filterPadding}" height="${mist.height + 2 * filterPadding}"`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="${x} ${y} ${mist.width} ${mist.height}">
+  function mistMask(path: string) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${artWidth}" height="${artHeight}">
       <defs>
-        <filter id="cell-feather" filterUnits="userSpaceOnUse" ${filterBounds}><feGaussianBlur stdDeviation="4.5"/></filter>
-        <filter id="river-feather" filterUnits="userSpaceOnUse" ${filterBounds}><feGaussianBlur stdDeviation="13"/></filter>
+        <filter id="cell-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="4.5"/></filter>
+        <filter id="river-feather" filterUnits="userSpaceOnUse" ${maskBounds}><feGaussianBlur stdDeviation="13"/></filter>
         <mask id="mist" maskUnits="userSpaceOnUse" ${maskBounds}>
           <rect ${maskBounds} fill="white"/>
           ${river ? `<path ${river} filter="url(#river-feather)"/><path ${river}/>` : ""}
@@ -284,7 +277,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     if (!width || !height) return;
     if (!refractionInitialized) {
       refractionInitialized = true;
-      const map = matchMedia("(any-pointer: coarse)").matches ? undefined : createRefractionMap(width, height);
+      const map = createRefractionMap(width, height);
       if (map) {
         refraction.setAttribute("href", map);
         lens.classList.add("refractive");
@@ -416,7 +409,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
         }
         path.push("Z");
       }
-      const source = mistMask(side, path.join(""));
+      const source = mistMask(path.join(""));
       if (firstMask) {
         shadows[side].style.maskImage = `url("${source}")`;
         return;
