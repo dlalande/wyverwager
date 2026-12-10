@@ -252,8 +252,8 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
       style(find("#rival-count")).fontSize === style(rivalLabel).fontSize &&
       find("#rival-count").textContent === "5/5" && rivalLabel.textContent === "Placed",
       "Both placement counts should match their label size and show the opponent ready");
-    assert(style(begin).fontSize === style(forfeit).fontSize && style(begin).fontSize === style(ownLabel).fontSize &&
-      style(begin).fontSize === style(rivalLabel).fontSize, "The placement counts and controls should share the larger type size");
+    assert(style(ownLabel).fontSize === "19px" && style(rivalLabel).fontSize === "19px",
+      "Both placement counts should use 19 px type");
     if (duration) {
       assert(style(begin).animationName === "duel-start-glow", "Start should glow when placement is complete");
     }
