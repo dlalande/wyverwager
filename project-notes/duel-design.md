@@ -14,7 +14,7 @@ Each side has a 14 × 14 grid and five dragons. A dragon is killed when every ce
 | Elderwyrm | 4 | 2 × 2 square |
 | Duskfang | 5 | U shape |
 
-The roster has fixed shapes. The placement controls allow movement and rotation in 90° steps. The default artwork orientation should look toward the opponent. Duskfang starts with three cells across the top and two below, matching the card. The C# layouts supplied footprint references. The computer opponent generates its own randomized placements.
+The roster has fixed shapes. The placement controls allow movement and rotation in 90° steps. The default artwork orientation should look toward the opponent. Duskfang starts with three cells across the top and two below, matching the card footprint and portrait. The C# layouts supplied footprint references. The computer opponent generates its own randomized placements.
 
 ## Spells and battlefield feedback
 

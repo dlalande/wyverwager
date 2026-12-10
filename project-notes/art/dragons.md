@@ -1,6 +1,6 @@
 # Dragon ImageGen prompts
 
-These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. All five portraits face right. Thornwing and Frostscale are mirrored for their cards and their summoning flights. The cards draw their footprints from the same rules as the board.
+These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
 

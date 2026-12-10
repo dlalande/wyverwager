@@ -765,6 +765,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dragon-card-portrait[data-mirrored],
 .dragon-card-flight[data-mirrored] { transform: scaleX(-1); }
+.dragon-card-portrait[data-quarter-turn] { width: 62px; }
 .dragon-card-shape {
   display: grid;
   grid-auto-columns: 7px;

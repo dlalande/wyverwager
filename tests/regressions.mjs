@@ -208,6 +208,8 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const duskTiles = [...cards()[4].querySelectorAll(".dragon-card-shape i")];
     assert(duskTiles.filter(tile => tile.style.gridRowStart === "1").length === 3,
       "Duskfang’s card should show three cells in the top row");
+    assert(cards()[4].querySelector("img").style.rotate === "180deg",
+      "Duskfang’s portrait should match its starting footprint");
     cards()[0].click();
     cell("A1").click();
     assert(ownDragonCount() === 0 && !find(".dragon-card-flight"), "An invalid placement summoned a dragon");

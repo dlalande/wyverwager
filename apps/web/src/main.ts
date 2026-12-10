@@ -447,6 +447,11 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
     card.toggleAttribute("data-placed", isPlaced);
     if (orientation === direction) return;
     orientation = direction;
+    if (dragon.id === "dusk") {
+      const angle = DIRECTIONS.indexOf(direction) * 90;
+      portrait.style.rotate = angle + "deg";
+      portrait.toggleAttribute("data-quarter-turn", angle % 180 !== 0);
+    }
     const cells = footprint({ dragon: dragon.id, shape: dragon.shape, origin: { row: 0, column: 0 }, direction });
     const row = Math.min(...cells.map(cell => cell.row));
     const column = Math.min(...cells.map(cell => cell.column));
