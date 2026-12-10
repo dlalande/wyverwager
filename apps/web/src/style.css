@@ -877,6 +877,7 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dial-switch { font-size: .72rem; }
 .hud-action { font-size: var(--hud-control-size); line-height: 1; }
+.keep-stage:not([data-placement]) #forfeit { font-size: .8rem; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }

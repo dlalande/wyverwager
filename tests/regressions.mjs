@@ -268,6 +268,8 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     assert(begin.hidden, "Start should disappear during the duel");
     assert(find("#rival-count").textContent === "5" && rivalLabel.textContent === "Dragons left",
       "The opponent HUD should switch to a remaining-dragon count when the duel begins");
+    assert(style(forfeit).fontSize === style(rivalLabel).fontSize,
+      "Forfeit should match the Dragons left label size during the duel");
     assert(find("#dragon-deck").hidden && !find("#battle-controls").hidden, "Battle should swap the cards for the spell scrolls");
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
     if (find("#orb").classList.contains("mist-arriving")) {
