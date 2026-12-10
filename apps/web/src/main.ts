@@ -426,6 +426,7 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
   portrait.alt = "";
   portrait.draggable = false;
   portrait.src = dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
+  portrait.toggleAttribute("data-mirrored", dragon.id === "thorn" || dragon.id === "frost");
   const name = document.createElement("strong");
   name.textContent = dragon.name;
   const shape = document.createElement("span");
@@ -462,9 +463,7 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
 
 function summonDragon(id: DragonId) {
   const portrait = cardViews.find(card => card.id === id)!.portrait;
-  const flight = document.createElement("img");
-  flight.src = portrait.src;
-  flight.alt = "";
+  const flight = portrait.cloneNode() as HTMLImageElement;
   flight.className = "dragon-card-flight";
   flight.setAttribute("aria-hidden", "true");
   summoningDragons.add(id);
