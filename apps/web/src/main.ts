@@ -45,6 +45,7 @@ const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
 const PLACEMENT_OVERVIEW_MS = 2000;
+const DEFAULT_PLACEMENT_DIRECTION: Direction = "west";
 const placementPrompt = "Choose a dragon card, then select where to summon it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -57,7 +58,7 @@ let session = loadSession() ?? startSession();
 let view = getPlayerView(session.state, "challenger");
 let mistArriving = false;
 let selected: DragonId | null = null;
-let unplacedDirection: Direction = "west";
+let unplacedDirection: Direction = DEFAULT_PLACEMENT_DIRECTION;
 const summoningDragons = new Set<DragonId>();
 let armed: TargetedSpell | null = null;
 let pendingFury = false;
@@ -231,10 +232,7 @@ function rotationFromRival(shape: DragonShape, direction: Direction) {
 }
 
 function selectDragon(id: DragonId) {
-  if (selected !== id) {
-    const dragon = DRAGON_ROSTER.find(dragon => dragon.id === id)!;
-    unplacedDirection = rivalFacingDirection(dragon.shape);
-  }
+  if (selected !== id) unplacedDirection = DEFAULT_PLACEMENT_DIRECTION;
   selected = id;
   hoverCell = null;
   setMessage(dragonName(id) + " selected.");
@@ -791,9 +789,8 @@ function render() {
   if (placing) {
     for (const card of cardViews) {
       const onBoard = view.placements.find(({ dragon }) => dragon === card.id);
-      const dragon = DRAGON_ROSTER.find(({ id }) => id === card.id)!;
       const active = card.id === selected;
-      card.update(!!onBoard, active, onBoard?.direction ?? (active ? unplacedDirection : rivalFacingDirection(dragon.shape)));
+      card.update(!!onBoard, active, onBoard?.direction ?? (active ? unplacedDirection : DEFAULT_PLACEMENT_DIRECTION));
     }
   }
   rotateCard.hidden = !placing || !selected || !!placement;

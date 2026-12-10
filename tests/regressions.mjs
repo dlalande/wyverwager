@@ -205,6 +205,9 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
       "Placement should start with five cards, an empty board, and a disabled Start button");
     assert(cards().map(card => card.querySelectorAll(".dragon-card-shape i").length).join() === "2,3,3,4,5",
       "Each card should show its complete footprint");
+    const duskTiles = [...cards()[4].querySelectorAll(".dragon-card-shape i")];
+    assert(duskTiles.filter(tile => tile.style.gridRowStart === "1").length === 3,
+      "Duskfang’s card should show three cells in the top row");
     cards()[0].click();
     cell("A1").click();
     assert(ownDragonCount() === 0 && !find(".dragon-card-flight"), "An invalid placement summoned a dragon");
@@ -230,6 +233,8 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const begin = find("#begin");
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
+    const duskCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
+    assert(duskCells.join() === "H7,I7,J7,H8,J8", "Duskfang should land with the same three-across-top footprint");
     const startIcon = begin.querySelector("img");
     const forfeit = find("#forfeit");
     const forfeitIcon = forfeit.querySelector("img");
