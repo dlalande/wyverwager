@@ -217,7 +217,7 @@ p, h1, h2, h3 { margin: 0; }
 .dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
 .dueler-meters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
-.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
+.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 16px; font-variant-numeric: tabular-nums; }
 .keep-stage[data-placement] :is(#player-dueler, .dueler--rival .dragon-tally) { --hud-row-gap: 3px; }
 .keep-stage[data-placement] .dragon-tally { font-size: 19px; }
 .keep-stage[data-placement] .dragon-tally strong { font-size: inherit; }
