@@ -140,8 +140,7 @@ function describe(event: BattleEvent | null) {
   if (!event) return "Your opponent has placed their dragons.";
   const who = event.player === "challenger" ? "You" : "Your opponent";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
-  const cast = who + " cast " + ATTACK_SPELLS[event.spell].name +
-    (event.player === "challenger" ? " in your opponent’s territory" : "");
+  const cast = who + " cast " + ATTACK_SPELLS[event.spell].name;
   const hit = event.revealed.some(({ impact }) => impact === "hit");
   if (!event.revealed.length) return cast + " and revealed no new cells.";
   const outcomes: string[] = [];
@@ -677,7 +676,7 @@ async function selectSpell(spell: AttackSpell) {
   }
   armed = armed === spell ? null : spell;
   hoverCell = null;
-  setMessage(armed === "firebolt" ? "Select an unrevealed cell in your opponent’s territory."
+  setMessage(armed === "firebolt" ? "Select an unrevealed cell."
     : armed ? "Select a cell to cast " + ATTACK_SPELLS[armed].name + "." : describe(view.lastEvent));
   render();
   if (armed) rival.buttons.find(button => !button.hasAttribute("aria-disabled"))?.focus({ preventScroll: true });
