@@ -245,20 +245,30 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const tally = find("#player-dueler .dragon-emblem").getBoundingClientRect();
     const rivalTally = find("#rival-dueler .dragon-emblem").getBoundingClientRect();
     const flag = forfeitIcon.getBoundingClientRect();
-    const matchesLabel = (button, label) => {
-      const buttonStyle = doc().defaultView.getComputedStyle(button);
-      const labelStyle = doc().defaultView.getComputedStyle(label);
-      return buttonStyle.fontSize === labelStyle.fontSize && buttonStyle.fontWeight === labelStyle.fontWeight;
-    };
+    const style = doc().defaultView.getComputedStyle.bind(doc().defaultView);
+    const ownLabel = find("#own-count-label");
+    const rivalLabel = find("#rival-count-label");
+    assert(style(find("#own-count")).fontSize === style(ownLabel).fontSize &&
+      style(find("#rival-count")).fontSize === style(rivalLabel).fontSize &&
+      find("#rival-count").textContent === "5/5" && rivalLabel.textContent === "Dragons placed",
+      "Both placement counts should match their label size and show the opponent ready");
+    assert(style(begin).fontSize === style(forfeit).fontSize &&
+      parseFloat(style(begin).fontSize) > parseFloat(style(ownLabel).fontSize),
+      "Both HUD controls should use the same larger text");
+    if (duration) {
+      assert(style(begin).animationName === "duel-start-glow", "Start should glow when placement is complete");
+    }
     assert(begin.closest("#player-dueler") && Math.abs(emblem.width - tally.width) < 1 &&
-      Math.abs(emblem.left - tally.left) < 1 && emblem.top > tally.bottom &&
-      matchesLabel(begin, find("#own-count-label")), "Start should match Placed and align under its emblem");
+      Math.abs(emblem.left - tally.left) < 1 && emblem.top > tally.bottom,
+      "Start should align under the player’s dragon count emblem");
     assert(forfeit.closest("#rival-dueler") && Math.abs(flag.width - rivalTally.width) < 1 &&
-      Math.abs(flag.left - rivalTally.left) < 1 && flag.top > rivalTally.bottom &&
-      matchesLabel(forfeit, find("#rival-count").parentElement), "Forfeit should match Dragons left and align under its emblem");
+      Math.abs(flag.left - rivalTally.left) < 1 && flag.top > rivalTally.bottom,
+      "Forfeit should align under the opponent’s dragon count emblem");
     begin.click();
     await waitCamera("both");
     assert(begin.hidden, "Start should disappear during the duel");
+    assert(find("#rival-count").textContent === "5" && rivalLabel.textContent === "Dragons left",
+      "The opponent HUD should switch to a remaining-dragon count when the duel begins");
     assert(find("#dragon-deck").hidden && !find("#battle-controls").hidden, "Battle should swap the cards for the spell scrolls");
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
     if (find("#orb").classList.contains("mist-arriving")) {

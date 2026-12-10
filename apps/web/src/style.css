@@ -197,7 +197,8 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dueler--rival .dueler-stats { justify-self: end; }
 .dueler--rival :is(.dragon-tally, .hud-action) { flex-direction: row-reverse; }
-.dueler--rival .hud-action { justify-self: end; }
+.dueler--rival :is(.dragon-tally, .hud-action) { justify-self: end; }
+.dueler--rival .dragon-tally { width: max-content; }
 .dueler--rival .dragon-emblem { scale: -1 1; }
 .dueler-name {
   position: relative;
@@ -213,9 +214,10 @@ p, h1, h2, h3 { margin: 0; }
   background: radial-gradient(ellipse, #150c07af 5%, #150c074a 53%, transparent 73%);
 }
 .dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
-.dueler-meters { display: grid; gap: 1px; }
-.dragon-tally, .mana-status, .hud-action { font-size: .8rem; color: #f5dfb6; }
+.dueler-meters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
+.keep-stage[data-placement] .dragon-tally strong { font-size: inherit; }
 .orientation-notice { display: none; }
 
 .layout {
@@ -871,6 +873,7 @@ p, h1, h2, h3 { margin: 0; }
   text-shadow: 0 2px 4px #130a05;
 }
 .dial-switch { font-size: .72rem; }
+.hud-action { font-size: 1.25rem; line-height: 1; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }
@@ -897,6 +900,25 @@ p, h1, h2, h3 { margin: 0; }
   width: var(--hud-icon-size);
   height: var(--hud-icon-size);
   object-fit: contain;
+}
+#begin:enabled:not(:hover, :focus-visible) {
+  color: #ffe4a1;
+  text-shadow: 0 0 6px #ffba5880;
+}
+#begin:enabled:not(:hover, :focus-visible) img {
+  filter: drop-shadow(0 0 3px #f8b555a0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #begin:enabled:not(:hover, :focus-visible) {
+    animation: duel-start-glow 1.55s ease-in-out 3;
+  }
+}
+@keyframes duel-start-glow {
+  50% {
+    color: #fff2cd;
+    text-shadow: 0 0 4px #ffd181, 0 0 12px #ffae57;
+    box-shadow: 0 0 12px #d98b3980, inset 0 0 10px #e2aa3a35;
+  }
 }
 .stone-dial {
   background: var(--dial-art) left center / 200% 100% no-repeat;

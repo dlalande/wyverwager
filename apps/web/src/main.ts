@@ -757,6 +757,7 @@ function render() {
   const yourTurn = view.phase === "battle" && view.turn === "challenger";
   const rivalTurn = view.phase === "battle" && view.turn === "rival";
   const placement = placing ? selectedPlacement() : undefined;
+  keepStage.toggleAttribute("data-placement", placing);
   element("game-layout").dataset.phase = placing ? "placement" : "battle";
   const canBegin = placing && view.placements.length === DRAGON_ROSTER.length && summoningDragons.size === 0;
   begin.hidden = !placing;
@@ -789,7 +790,9 @@ function render() {
     : String(DRAGON_ROSTER.length - view.ownLosses);
   element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
   element("rival-name").textContent = session.opponentName;
-  element("rival-count").textContent = String(DRAGON_ROSTER.length - view.rivalLosses);
+  element("rival-count").textContent = placing ? DRAGON_ROSTER.length + "/" + DRAGON_ROSTER.length
+    : String(DRAGON_ROSTER.length - view.rivalLosses);
+  element("rival-count-label").textContent = placing ? "Dragons placed" : "Dragons left";
 
   if (placing) {
     for (const card of cardViews) {
