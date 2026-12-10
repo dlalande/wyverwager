@@ -248,8 +248,7 @@
 .throne-hatch-far { --half: inset(0 0 50% 0); --slide: 52%; }
 .throne-hatch-near { --half: inset(50% 0 0 0); --slide: -52%; }
 .keep-stage[data-summoning] .layout {
-  transform-origin: center var(--table-contact);
-  animation: throne-emergence var(--summon-duration) both, throne-push var(--summon-duration) both;
+  animation: throne-emergence var(--summon-duration) both;
 }
 .keep-stage[data-summoning] .duel { animation: throne-assembly var(--summon-duration) both; }
 .keep-stage[data-summoning] .summoning-mist {
@@ -270,7 +269,7 @@
 }
 .throne-room.is-summoning { animation: throne-daybreak var(--summon-duration) both; }
 .is-summoning .throne-camera { animation: throne-background-push var(--summon-duration) both; }
-/* The table cutout and landed crystal share the foreground camera transform.
+/* The table cutout and crystal use the same easing during the foreground push.
    The floor and stairs travel with the distant room. */
 @keyframes throne-push {
   0%, 64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.45, 0, .26, 1); }
@@ -303,7 +302,14 @@
   0%, 26% { opacity: 0; translate: 0 var(--table-contact); scale: var(--prop-scale); }
   27% { opacity: 1; translate: 0 var(--table-contact); scale: var(--prop-scale); }
   45%, 55% { opacity: 1; translate: 0 calc(var(--prop-contact) - 40px); scale: var(--prop-scale); }
-  64%, 100% { opacity: 1; translate: 0 var(--prop-contact); scale: var(--prop-scale); }
+  64% {
+    opacity: 1;
+    translate: 0 var(--prop-contact);
+    scale: var(--prop-scale);
+    animation-timing-function: cubic-bezier(.45, 0, .26, 1);
+  }
+  /* Finish in the same frame as gameplay before the night room fades. */
+  95%, 100% { opacity: 1; translate: none; scale: var(--duel-display-scale); }
 }
 @keyframes throne-sphere-mist {
   from { transform: translate(-4%, 2%); }

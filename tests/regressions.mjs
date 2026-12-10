@@ -98,6 +98,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     start.click();
     assert(game.inert || home.hidden, "The board became interactive during the summoning");
     assert(camera() === "both", "The battlefield should start in overview as the crystal clears");
+    let daybreakGlass;
     const duration = home.getAnimations()[0]?.effect.getTiming().duration;
     if (duration) {
       const cameraSequence = doc().getAnimations().filter(animation => animation.effect.getTiming().duration === duration);
@@ -173,6 +174,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
           "The night background should be fully covered at the handoff");
         seek(.98);
         const daylight = measure();
+        daybreakGlass = find(".orb-lens").getBoundingClientRect();
         assert(roomDim() === 1 && Number(style(home).opacity) < 1 &&
           settledRoom.windowView.width === daylight.windowView.width && settledRoom.contact === daylight.contact,
           "Daylight should fade in from the covered night room after the camera has settled");
@@ -184,6 +186,11 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       }
     }
     await waitFor(() => home.hidden && !game.inert, "The summoning did not reach placement", 12000);
+    if (daybreakGlass) {
+      const placementGlass = find(".orb-lens").getBoundingClientRect();
+      assert(["left", "top", "width", "height"].every(key => Math.abs(daybreakGlass[key] - placementGlass[key]) < .1),
+        "The crystal glass moved or resized when the intro animation ended");
+    }
     assert(camera() === "both", "Placement should briefly show both territories before zooming");
     await waitCamera("own");
     if (duration) {
