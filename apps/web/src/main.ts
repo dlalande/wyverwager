@@ -140,8 +140,8 @@ function describe(event: BattleEvent | null) {
   if (!event) return "Your opponent has placed their dragons.";
   const who = event.player === "challenger" ? "You" : "Your opponent";
   if (event.type === "meditate") return who + " meditated and passed the turn.";
-  const place = event.player === "challenger" ? " in your opponent’s territory" : " in your territory";
-  const cast = who + " cast " + ATTACK_SPELLS[event.spell].name + place;
+  const cast = who + " cast " + ATTACK_SPELLS[event.spell].name +
+    (event.player === "challenger" ? " in your opponent’s territory" : "");
   const hit = event.revealed.some(({ impact }) => impact === "hit");
   if (!event.revealed.length) return cast + " and revealed no new cells.";
   const outcomes: string[] = [];
