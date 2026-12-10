@@ -250,11 +250,10 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const rivalLabel = find("#rival-count-label");
     assert(style(find("#own-count")).fontSize === style(ownLabel).fontSize &&
       style(find("#rival-count")).fontSize === style(rivalLabel).fontSize &&
-      find("#rival-count").textContent === "5/5" && rivalLabel.textContent === "Dragons placed",
+      find("#rival-count").textContent === "5/5" && rivalLabel.textContent === "Placed",
       "Both placement counts should match their label size and show the opponent ready");
-    assert(style(begin).fontSize === style(forfeit).fontSize &&
-      parseFloat(style(begin).fontSize) > parseFloat(style(ownLabel).fontSize),
-      "Both HUD controls should use the same larger text");
+    assert(style(begin).fontSize === style(forfeit).fontSize && style(begin).fontSize === style(ownLabel).fontSize &&
+      style(begin).fontSize === style(rivalLabel).fontSize, "The placement counts and controls should share the larger type size");
     if (duration) {
       assert(style(begin).animationName === "duel-start-glow", "Start should glow when placement is complete");
     }

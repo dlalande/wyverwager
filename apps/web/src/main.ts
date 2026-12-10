@@ -786,13 +786,13 @@ function render() {
   const turnAnnouncement = yourTurn && !mistArriving ? "Your turn." : rivalTurn ? "Your opponent’s turn." : "";
   if (turnStatus.textContent !== turnAnnouncement) turnStatus.textContent = turnAnnouncement;
   if (finished) setMessage((view.winner === "challenger" ? "Victory. " : "Defeat. ") + describe(view.lastEvent));
-  element("own-count").textContent = placing ? view.placements.length + " / " + DRAGON_ROSTER.length
+  element("own-count").textContent = placing ? view.placements.length + "/" + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.ownLosses);
   element("own-count-label").textContent = placing ? "Placed" : "Dragons left";
   element("rival-name").textContent = session.opponentName;
   element("rival-count").textContent = placing ? DRAGON_ROSTER.length + "/" + DRAGON_ROSTER.length
     : String(DRAGON_ROSTER.length - view.rivalLosses);
-  element("rival-count-label").textContent = placing ? "Dragons placed" : "Dragons left";
+  element("rival-count-label").textContent = placing ? "Placed" : "Dragons left";
 
   if (placing) {
     for (const card of cardViews) {

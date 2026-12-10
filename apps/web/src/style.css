@@ -99,6 +99,7 @@ p, h1, h2, h3 { margin: 0; }
 .dueler {
   --portrait-glow: #fbb54f80;
   --hud-icon-size: 26px;
+  --hud-control-size: 1.25rem;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
   --hud-tip-extension: 36px;
@@ -217,6 +218,7 @@ p, h1, h2, h3 { margin: 0; }
 .dueler-meters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
 .dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
+.keep-stage[data-placement] .dragon-tally { font-size: var(--hud-control-size); }
 .keep-stage[data-placement] .dragon-tally strong { font-size: inherit; }
 .orientation-notice { display: none; }
 
@@ -873,7 +875,7 @@ p, h1, h2, h3 { margin: 0; }
   text-shadow: 0 2px 4px #130a05;
 }
 .dial-switch { font-size: .72rem; }
-.hud-action { font-size: 1.25rem; line-height: 1; }
+.hud-action { font-size: var(--hud-control-size); line-height: 1; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }
