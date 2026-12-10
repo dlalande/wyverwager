@@ -99,6 +99,7 @@ p, h1, h2, h3 { margin: 0; }
 .dueler {
   --portrait-glow: #fbb54f80;
   --hud-icon-size: 26px;
+  --hud-count-size: 1.008rem;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
   --hud-tip-extension: 36px;
@@ -196,7 +197,8 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 .dueler--rival .dueler-stats { justify-self: end; }
-.dueler--rival .dragon-tally { flex-direction: row-reverse; }
+.dueler--rival :is(.dragon-tally, .hud-action) { flex-direction: row-reverse; }
+.dueler--rival .hud-action { justify-self: end; }
 .dueler--rival .dragon-emblem { scale: -1 1; }
 .dueler-name {
   position: relative;
@@ -214,7 +216,7 @@ p, h1, h2, h3 { margin: 0; }
 .dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
 .dueler-meters { display: grid; gap: 1px; }
 .dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
-.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
+.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: var(--hud-count-size); font-variant-numeric: tabular-nums; }
 .orientation-notice { display: none; }
 
 .layout {
@@ -872,6 +874,11 @@ p, h1, h2, h3 { margin: 0; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }
+.hud-action {
+  font-size: var(--hud-count-size);
+  font-weight: 700;
+}
+.hud-action:disabled { color: #bfa582; }
 :is(.dial-switch, .hud-action):enabled:is(:hover, :focus-visible) {
   color: #e5fbff;
   text-shadow: 0 1px 2px #130a05, 0 0 3px #8bd6ffbd, 0 0 8px #71caff85;
@@ -889,12 +896,12 @@ p, h1, h2, h3 { margin: 0; }
   flex: 0 0 var(--hud-icon-size);
   aspect-ratio: 1;
 }
-.hud-action:disabled { opacity: .48; }
-.forfeit-button {
-  justify-self: end;
-  margin-inline-end: calc(var(--hud-icon-size) + var(--hud-row-gap));
+.hud-action img {
+  display: block;
+  width: var(--hud-icon-size);
+  height: var(--hud-icon-size);
+  object-fit: contain;
 }
-.start-duel-emblem { background: url("./assets/start-duel-emblem.png") center / contain no-repeat; }
 .stone-dial {
   background: var(--dial-art) left center / 200% 100% no-repeat;
 }

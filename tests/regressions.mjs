@@ -230,11 +230,21 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const begin = find("#begin");
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
-    const emblem = begin.querySelector(".hud-icon").getBoundingClientRect();
+    const startIcon = begin.querySelector("img");
+    const forfeit = find("#forfeit");
+    const forfeitIcon = forfeit.querySelector("img");
+    await Promise.all([startIcon.decode(), forfeitIcon.decode()]);
+    const emblem = startIcon.getBoundingClientRect();
     const tally = find("#player-dueler .dragon-emblem").getBoundingClientRect();
+    const rivalTally = find("#rival-dueler .dragon-emblem").getBoundingClientRect();
+    const flag = forfeitIcon.getBoundingClientRect();
     assert(begin.closest("#player-dueler") && Math.abs(emblem.width - tally.width) < 1 &&
-      Math.abs(emblem.height - tally.height) < 1, "Start and the dragon count should use matching icon sizes in the player HUD");
-    assert(find("#forfeit").closest("#rival-dueler"), "Forfeit should be in the opponent HUD");
+      Math.abs(emblem.left - tally.left) < 1 && emblem.top > tally.bottom &&
+      doc().defaultView.getComputedStyle(begin).fontSize === doc().defaultView.getComputedStyle(find("#own-count")).fontSize,
+      "Start should match the count’s type size and align under its emblem");
+    assert(forfeit.closest("#rival-dueler") && Math.abs(flag.width - rivalTally.width) < 1 &&
+      Math.abs(flag.left - rivalTally.left) < 1 && flag.top > rivalTally.bottom,
+      "Forfeit should align under the opponent’s dragon count emblem");
     begin.click();
     await waitCamera("both");
     assert(begin.hidden, "Start should disappear during the duel");
