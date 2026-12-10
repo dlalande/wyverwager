@@ -1,6 +1,6 @@
 import {
   applyMove, ATTACK_SPELLS, BOARD_SIZE, DRAGON_ROSTER, footprint, getPlayerView, isBoardCell,
-  placementIssue, spellFootprint,
+  MANA_PER_OPPONENT_MOVE, placementIssue, spellFootprint,
 } from "@wyverwager/game-core";
 import type {
   AttackSpell, BattleEvent, Cell, Direction, DragonId, DragonShape, Move, Placement, Player, PlayerView, TargetedSpell,
@@ -589,7 +589,8 @@ function renderBattlefieldArt(ownMist: boolean) {
 
 type SpellChoice = AttackSpell | "meditate";
 const spellDetails: Record<SpellChoice, { rune: string; description: string }> = {
-  meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain the usual mana after your opponent acts." },
+  meditate: { rune: "ᛟ", description: "Pass your turn without attacking or spending mana. You gain " +
+    MANA_PER_OPPONENT_MOVE + " mana after your opponent acts." },
   firebolt: { rune: "ᛋ", description: "Strike one unrevealed cell of your choice in your opponent’s territory." },
   explode: { rune: "ᚲ", description: "Blast a 2 × 2 area around the chosen cell. If you target the bottom or right edge, the blast extends inward to stay on the board." },
   verticalBlast: { rune: "ᚺ", description: "Strike a column in your opponent’s territory that still has an unrevealed cell." },
@@ -610,7 +611,7 @@ const spellButtons = (Object.keys(spellDetails) as SpellChoice[]).map(spell => {
 
   const mana = document.createElement("span");
   mana.className = "spell-mana";
-  mana.textContent = String(cost);
+  mana.textContent = spell === "meditate" ? "+" + MANA_PER_OPPONENT_MOVE : String(cost);
   mana.setAttribute("aria-hidden", "true");
   const icon = document.createElement("span");
   icon.className = "spell-icon";

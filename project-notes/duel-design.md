@@ -27,6 +27,8 @@ The roster has fixed shapes. The placement controls allow movement and rotation 
 | Dragon Fury | 60 | Casts immediately when ready. Every surviving caster dragon contributes a random 2 × 2 Fireball-style blast. Overlapping cells take one hit. |
 | Meditate | 0 | Passes the turn. |
 
+Attack scrolls show their mana costs in blood red. Meditate shows **+10** in emerald to indicate the mana gained after the opponent acts. Its tooltip gives the actual casting cost of 0 mana and explains when the gain occurs.
+
 Fireball scorches its full 2 × 2 footprint, and Blood Storm leaves a continuous trench down the targeted column. Both ground effects extend beneath hit dragons. Other spells apply ground marks to misses and revealed mana bottle cells. Dragon hits show localized physical wounds in the struck cell. A killed dragon reveals its whole fallen pose. Keep the battle damage readable as char, torn wings, and occasional dry bone detail. Spell geometry remains clear through the separate ground effects, wound art, fallen poses, and brief impact animation.
 
 - New duels hide four mana bottles in unoccupied cells on each side once dragon placement ends. Neither dueler sees them before an attack lands. Three bottles award 20 mana each and one awards 50. Once struck, a bottle cell shows the spell's usual ground mark and a small glowing pool with continuous vapor and occasional rising sparks. Reduced motion shows the pool and a stationary glow. The caster receives the mana immediately. The save keeps the random seed so replay restores the bottle locations, ground marks, and effects on revealed cells. Duels saved before the feature keep their original rules. [Issue #1](https://github.com/dlalande/wyverwager/issues/1)

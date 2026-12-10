@@ -1131,10 +1131,11 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   top: 22px;
   right: 16%;
-  color: #183951;
+  color: #791c20;
   font: 800 14px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
+#meditate .spell-mana { color: #006442; }
 .spell-rune { color: #523116; font: 700 12px/1 serif; }
 .spell-name {
   width: 100%;
