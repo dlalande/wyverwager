@@ -725,14 +725,38 @@ p, h1, h2, h3 { margin: 0; }
   gap: 3px;
 }
 .dragon-deck {
+  --card-gap: 8px;
+  --duel-start-height: 34px;
   position: absolute;
   z-index: 3;
   inset: auto 15% -3px;
+  display: grid;
+  grid-template-rows: var(--duel-start-height) auto;
+}
+.dragon-deck, .dragon-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--card-gap);
 }
 .dragon-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.dragon-card, .dragon-deck-start {
+  min-width: 0;
+  border: 1px solid #ad8248;
+  border-radius: 9px;
+  color: #f5deb2;
+  background:
+    radial-gradient(ellipse at 50% 33%, color-mix(in srgb, var(--dragon-color, #e7ac69) 23%, transparent), transparent 68%),
+    linear-gradient(#2e2923, #171311 75%);
+  box-shadow: inset 0 0 0 3px #170f0b, inset 0 0 0 4px #9d743652, 0 3px 6px #0c0808c9;
+  font: 700 .85rem var(--display-font);
+  touch-action: manipulation;
+}
+.dragon-deck-start {
+  grid-column: 3;
+  grid-row: 1;
 }
 .dragon-card {
   position: relative;
@@ -741,19 +765,9 @@ p, h1, h2, h3 { margin: 0; }
   justify-items: center;
   align-items: center;
   gap: 4px;
-  min-width: 0;
   padding: 7px 5px 6px;
-  border: 1px solid #ad8248;
-  border-radius: 9px;
-  color: #f5deb2;
-  background:
-    radial-gradient(ellipse at 50% 33%, color-mix(in srgb, var(--dragon-color) 23%, transparent), transparent 68%),
-    linear-gradient(#2e2923, #171311 75%);
-  box-shadow: inset 0 0 0 3px #170f0b, inset 0 0 0 4px #9d743652, 0 3px 6px #0c0808c9;
-  font: 700 .85rem var(--display-font);
-  touch-action: manipulation;
 }
-.dragon-card:hover, .dragon-card[aria-pressed="true"] {
+.dragon-card:hover, .dragon-card[aria-pressed="true"], .dragon-deck-start:hover {
   border-color: #ffcf80;
   box-shadow: inset 0 0 0 3px #23190f, inset 0 0 0 4px #e7ac6980, 0 0 14px #e6a75e87;
 }
@@ -794,7 +808,7 @@ p, h1, h2, h3 { margin: 0; }
 .dragon-card-rotate {
   position: absolute;
   right: -9px;
-  top: 50%;
+  top: calc(50% + (var(--duel-start-height) + var(--card-gap)) / 2);
   translate: 100% -50%;
   white-space: nowrap;
 }

@@ -201,7 +201,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     const cards = () => [...doc().querySelectorAll(".dragon-card")];
     const ownDragonCount = () => doc().querySelectorAll(".own .dragon-art-layer img").length;
     const cell = label => find(`#own-board button[aria-label="${label}"]`);
-    assert(cards().length === 5 && ownDragonCount() === 0 && find("#begin").disabled, "Placement should start with five cards and an empty board");
+    assert(cards().length === 5 && ownDragonCount() === 0 && find("#begin").hidden, "Placement should start with five cards, an empty board, and no Begin Duel button");
     assert(cards().map(card => card.querySelectorAll(".dragon-card-shape i").length).join() === "2,3,3,4,5",
       "Each card should show its complete footprint");
     cards()[0].click();
@@ -226,10 +226,16 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       cards()[index + 1].click();
       cell(target).click();
     }
-    await waitFor(() => !find("#begin").disabled, "Placing all five dragons did not unlock Begin Duel");
+    const begin = find("#begin");
+    await waitFor(() => !begin.hidden && !begin.disabled, "Placing all five dragons did not reveal Begin Duel");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
-    assert(find("#begin").parentElement === find("#open-home").parentElement, "Begin Duel should share the Home controls");
-    find("#begin").click();
+    const button = begin.getBoundingClientRect();
+    const centerCard = cards()[2].getBoundingClientRect();
+    const grid = find("#own-board").getBoundingClientRect();
+    assert(Math.abs(button.left - centerCard.left) < 1 && Math.abs(button.width - centerCard.width) < 1 &&
+      button.bottom < centerCard.top && button.top > grid.bottom,
+      "Begin Duel should fit between the grid and the center card and match the card's width");
+    begin.click();
     await waitCamera("both");
     assert(find("#dragon-deck").hidden && !find("#battle-controls").hidden, "Battle should swap the cards for the spell scrolls");
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");

@@ -119,7 +119,6 @@
           <h1><img class="wordmark" src="./apps/web/src/assets/runic-title-banner.webp" width="1380" height="304" alt="Wyverwager: Dragon Duels"></h1>
           <div class="masthead-actions">
             <button class="quiet-button" id="open-home" type="button">Home</button>
-            <button class="quiet-button" id="begin" type="button" hidden>Begin Duel</button>
           </div>
         </div>
         <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Your opponent’s duel stats">
@@ -172,6 +171,7 @@
             </div>
             <button class="rotate-button" id="rotate" type="button" hidden><span aria-hidden="true">↻</span> Rotate</button>
             <div class="dragon-deck" id="dragon-deck" role="group" aria-label="Dragon placement cards" hidden>
+              <button class="dragon-deck-start" id="begin" type="button" hidden disabled>Begin Duel</button>
               <div class="dragon-cards" id="dragon-cards"></div>
               <button class="quiet-button dragon-card-rotate" id="rotate-card" type="button" hidden><span aria-hidden="true">↻</span> Rotate</button>
             </div>

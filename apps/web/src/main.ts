@@ -755,7 +755,9 @@ function render() {
   const rivalTurn = view.phase === "battle" && view.turn === "rival";
   const placement = placing ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = placing ? "placement" : "battle";
-  begin.hidden = !placing;
+  const canBegin = placing && view.placements.length === DRAGON_ROSTER.length && summoningDragons.size === 0;
+  begin.hidden = !canBegin;
+  begin.disabled = !canBegin;
   dragonDeck.hidden = !placing;
   spellDeck.hidden = placing;
   element("duel-view-controls").hidden = placing;
@@ -799,7 +801,6 @@ function render() {
   rotate.hidden = !placement || summoningDragons.has(placement.dragon);
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
-  begin.disabled = view.placements.length !== DRAGON_ROSTER.length || summoningDragons.size > 0;
   openHome.disabled = mistArriving;
   revealTerritory.disabled = mistArriving;
   battleZoom.disabled = mistArriving;
