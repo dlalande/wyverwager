@@ -97,7 +97,7 @@ p, h1, h2, h3 { margin: 0; }
 .confirm-home-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 .confirm-home-actions button { min-width: 70px; min-height: 40px; font-size: .9rem; }
 .dueler {
-  --portrait-glow: #fbb54f80;
+  --portrait-glow: #ffbe61c4;
   --hud-icon-size: 26px;
   --hud-control-size: 1.25rem;
   --hud-row-gap: 7px;
@@ -121,7 +121,7 @@ p, h1, h2, h3 { margin: 0; }
   text-shadow: 0 2px 4px #130a05;
 }
 .dueler--rival {
-  --portrait-glow: #df9afa87;
+  --portrait-glow: #e9acffc4;
   grid-template-columns: 1fr var(--portrait-column);
   grid-template-areas: "stats portrait" ". name";
   justify-self: end;
@@ -136,7 +136,7 @@ p, h1, h2, h3 { margin: 0; }
   width: 224px;
   height: 220px;
   translate: -50% -50%;
-  background: radial-gradient(ellipse closest-side, var(--portrait-glow), transparent 94%);
+  background: radial-gradient(ellipse closest-side, var(--portrait-glow) 42%, transparent 100%);
   opacity: 0;
   pointer-events: none;
 }
@@ -159,6 +159,9 @@ p, h1, h2, h3 { margin: 0; }
   background: #241611;
 }
 .dueler--rival .dueler-avatar { left: auto; right: 10px; scale: -1 1; }
+.dueler--active .dueler-avatar {
+  box-shadow: 0 0 0 2px var(--portrait-glow), 0 0 16px var(--portrait-glow);
+}
 .dueler-frame {
   position: absolute;
   inset: 0 calc(-1 * var(--hud-tip-extension)) auto 0;
@@ -185,7 +188,8 @@ p, h1, h2, h3 { margin: 0; }
   background-size: 200% 100%;
 }
 .dueler--active .dueler-frame {
-  filter: drop-shadow(0 0 7px var(--portrait-glow)) drop-shadow(0 3px 3px #100803ab);
+  filter: drop-shadow(0 0 4px var(--portrait-glow)) drop-shadow(0 0 12px var(--portrait-glow))
+    drop-shadow(0 3px 3px #100803ab);
 }
 .dueler--rival .dueler-frame { left: calc(-1 * var(--hud-tip-extension)); right: 0; scale: -1 1; }
 .dueler-stats {
