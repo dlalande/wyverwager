@@ -1,5 +1,11 @@
 # Dragon ImageGen prompts
 
+## Direction for the next roster pass
+
+The December 10 pose studies were rejected. Review one footprint at a time with David and agree on the look before making its rotation set. Vary the wing poses across the player roster, including some fully open wings. For Embercrest's three-cell L, put the shoulders in one end cell, the rib cage at the bend, and the hips and a planted hind foot in the other end cell. The tail trails from the hips.
+
+Create a distinct opponent dragon for each footprint and give each design a range of color variants. Randomize the colors so a visible scale color cannot identify the underlying footprint. The variant count and exact palettes are open.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
