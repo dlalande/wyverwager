@@ -907,11 +907,11 @@ p, h1, h2, h3 { margin: 0; }
   object-fit: contain;
 }
 #begin:enabled:not(:hover, :focus-visible) {
-  color: #ffe4a1;
-  text-shadow: 0 0 6px #ffba5880;
+  color: #bce9ff;
+  text-shadow: 0 0 6px #428fff9c;
 }
 #begin:enabled:not(:hover, :focus-visible) img {
-  filter: drop-shadow(0 0 3px #f8b555a0);
+  filter: drop-shadow(0 0 3px #60bdffbc);
 }
 @media (prefers-reduced-motion: no-preference) {
   #begin:enabled {
@@ -920,9 +920,9 @@ p, h1, h2, h3 { margin: 0; }
 }
 @keyframes duel-start-glow {
   50% {
-    color: #fff2cd;
-    text-shadow: 0 0 4px #ffd181, 0 0 12px #ffae57;
-    box-shadow: 0 0 12px #d98b3980, inset 0 0 10px #e2aa3a35;
+    color: #edfaff;
+    text-shadow: 0 0 4px #9bddff, 0 0 12px #4498ff;
+    box-shadow: 0 0 12px #358bff85, inset 0 0 10px #64b7ff37;
   }
 }
 .stone-dial {
