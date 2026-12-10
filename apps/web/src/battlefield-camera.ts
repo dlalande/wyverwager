@@ -354,6 +354,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
   for (const element of [orb, spellDeck, dragonDeck]) resize.observe(element);
 
   return {
+    groundPoint,
     placeLightning(side: typeof sides[number], strikes: readonly { cell: Cell; cast: number }[], seed: number) {
       const field = fields[side];
       const remnants = lightningRemnants[side];

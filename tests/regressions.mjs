@@ -1,4 +1,4 @@
-import { bolt, duelFixture, finalHitFixture, saveKey } from "./duel-fixture.js";
+import { bolt, duelFixture, finalHitFixture, footprint, meditate, saveKey } from "./duel-fixture.js";
 
 const summary = document.querySelector("#summary");
 const results = document.querySelector("#results");
@@ -464,11 +464,47 @@ test("Safari mist reveal clears outgoing hits, preserves other cells, and surviv
     assert(savedHit === 0 && savedUntouched === 255, "The cutout did not survive reload");
   }));
 
+test("Spellcasting animates the caster before revealing impacts and keeps opponent casters hidden", () =>
+  inDuel(duelFixture(), async ({ find, doc }) => {
+    if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = find('#rival-board button[aria-label="A1, unrevealed"]');
+    find("#firebolt").click();
+    target.click();
+    await waitFor(() => find("#player-dueler[data-casting=firebolt]"), "Player portrait did not animate");
+    assert(find(".casting-dragon-art img"), "The player's casting dragon was hidden by mist");
+    assert(find(".cast-lightning"), "The casting dragon did not launch lightning");
+    assert(target.getAttribute("aria-label").endsWith("unrevealed"), "Impact appeared before the spell landed");
+    await waitFor(() => !target.getAttribute("aria-label").endsWith("unrevealed"), "Lightning never resolved");
+    await waitFor(() => find("#rival-dueler[data-casting]"), "Opponent portrait did not animate");
+    assert(!find(".cast-effect, .casting-dragon-art img"), "The opponent exposed a dragon while casting");
+  }));
+
+test("Dragon Fury launches from each surviving dragon and Meditate animates only the avatar", async () => {
+  const duel = duelFixture();
+  const fallen = footprint(duel.state.sides.challenger.placements.thorn);
+  for (const { row, column } of fallen) duel.round(meditate, bolt(row, column));
+  while (duel.state.sides.challenger.mana < 60) duel.round();
+  await inDuel(duel, async ({ find, doc }) => {
+    if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    find("#dragonFury").click();
+    await waitFor(() => find("#player-dueler[data-casting=dragonFury]"), "Dragon Fury did not start");
+    assert(doc.querySelectorAll(".cast-fireball").length === 4, "Dragon Fury did not launch from each living dragon");
+    assert(!find('.casting-dragon-art [data-dragon="thorn"]'), "A fallen dragon cast Dragon Fury");
+  });
+  await inDuel(duelFixture(), async ({ find, doc }) => {
+    if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    find("#meditate").click();
+    await waitFor(() => find("#player-dueler[data-casting=meditate]"), "Meditate did not animate the avatar");
+    assert(!find(".cast-effect, .casting-dragon-art img"), "Meditate created a battlefield attack effect");
+  });
+});
+
 test("The opponent preserves the player's status while it is being written", () =>
   inDuel(duelFixture(), async ({ find }) => {
     find("#firebolt").click();
     find('#rival-board button[aria-label="A1, unrevealed"]').click();
     const message = find("#message");
+    await waitFor(() => message.textContent.includes("You cast"), "The player's cast never finished");
     const original = message.textContent;
     const writing = message.getAnimations()[0];
     assert(original.includes("You cast") && writing, "Expected the player's attack message and handwriting");

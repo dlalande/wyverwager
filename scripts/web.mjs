@@ -43,7 +43,7 @@ function readPreviewAsset(file, asset) {
     return readFileSync(file);
   } catch (error) {
     // An open preview can request its first copy of a sprite after a new build replaces dist.
-    const staleArtwork = asset.match(/^build\/[0-9a-f]{16}\/(apps\/web\/src\/assets\/[\w/-]+\.webp)$/);
+    const staleArtwork = asset.match(/^build\/[0-9a-f]{16}\/(apps\/web\/src\/assets\/[\w/-]+\.(?:webp|png))$/);
     if (error?.code !== "ENOENT" || !staleArtwork) throw error;
     const worker = readFileSync(join(output, "sw.js"), "utf8");
     const currentVersion = worker.match(/^const BUILD = "([0-9a-f]{16})";/)?.[1];

@@ -1,0 +1,94 @@
+.cast-effects { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.cast-effect {
+  position: absolute;
+  translate: -50% -50%;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+.cast-charge {
+  background: radial-gradient(circle, #fff9dc 5%, var(--cast-color) 20%, transparent 66%);
+  mix-blend-mode: screen;
+}
+.cast-fireball {
+  width: 68px;
+  height: 29px;
+  background:
+    radial-gradient(circle at 72% 48%, #fffce2 4%, #ffd16a 15%, #f36d27b8 24%, transparent 40%),
+    radial-gradient(ellipse at 58% 52%, #fd9d55 8%, #d75224a6 23%, #8b220530 51%, transparent 72%);
+  filter: drop-shadow(0 0 8px #ff702dc9);
+}
+.cast-lightning {
+  width: 62px;
+  height: 25px;
+  background: linear-gradient(100deg, #5292ff10, #82baff, #effcff 76%, #327de3a0);
+  clip-path: polygon(0 81%, 34% 42%, 41% 51%, 68% 19%, 100% 2%, 73% 42%, 58% 42%, 43% 72%, 34% 64%);
+  filter: drop-shadow(0 0 6px #8ad9ff);
+}
+.cast-storm {
+  width: 116px;
+  height: 86px;
+  isolation: isolate;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--cast-color) 55%, #212130), transparent 72%);
+}
+.cast-storm::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 20deg, transparent, var(--cast-color), transparent, var(--cast-color), transparent),
+    url("./assets/valley-mist.webp") center / cover;
+  background-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, #000 12%, #000a 40%, transparent 68%);
+  animation: casting-vortex .82s linear infinite;
+}
+.cast-storm-line { height: 108px; }
+@keyframes casting-vortex { to { transform: rotate(1turn); } }
+
+.dueler[data-casting] .dueler-medallion::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--portrait-column);
+  aspect-ratio: 1;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 47%, var(--cast-color) 62%, transparent 73%);
+  mix-blend-mode: screen;
+  animation: casting-avatar-ring .46s ease-out both;
+}
+.dueler--rival[data-casting] .dueler-medallion::after { inset: 0 0 auto auto; }
+.dueler[data-casting="meditate"] .dueler-medallion::after { animation: casting-avatar-meditate .72s ease-in-out both; }
+@keyframes casting-avatar-ring {
+  0%, 100% { opacity: 0; transform: scale(.88); }
+  42% { opacity: .83; transform: scale(1.1); }
+}
+@keyframes casting-avatar-meditate {
+  0%, 100% { opacity: 0; transform: scale(.9); }
+  55% { opacity: .65; transform: scale(1.16); }
+}
+
+.casting-dragon-art img { filter: brightness(1.2) drop-shadow(0 0 8px #f8b66c) drop-shadow(1px 2px 3px #17100a); }
+.keep-stage[data-placement] .own .show-grid .cell.dragon-art-cell:where(:not(.ghost, .invalid-ghost, .selected-dragon, .hovered-dragon)) {
+  border-color: color-mix(in srgb, var(--dragon-color) 68%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .keep-stage:not([data-placement]) .dragon-art-layer img.living-dragon:where(:not(.dragon-wound-flinch)) {
+    animation: dragon-idle 4.8s ease-in-out var(--dragon-idle-offset) infinite;
+  }
+  .keep-stage .dragon-art-layer img.dragon-wound-flinch {
+    animation: dragon-wound-flinch .42s ease-out;
+  }
+  .dragon-art-layer canvas.dragon-wound-flinch { animation: dragon-wound-glint .42s ease-out; }
+}
+@keyframes dragon-idle {
+  0%, 100% { transform: none; }
+  47% { transform: translateY(-.8px) scale(1.012, 1.025); }
+}
+@keyframes dragon-wound-flinch {
+  0%, 100% { transform: none; }
+  24% { transform: translate(-2px, 2px) skewX(-2deg); filter: brightness(1.7); }
+  55% { transform: translate(1px, -1px); }
+}
+@keyframes dragon-wound-glint { 28% { filter: brightness(1.5); } }

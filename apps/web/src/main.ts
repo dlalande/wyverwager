@@ -13,6 +13,8 @@ import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
 import { createScorchLayer } from "./scorch-marks.js";
+import { createSpellCasting } from "./spell-casting.js";
+import { standingDragon } from "./dragon-poses.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -29,6 +31,7 @@ const dragonDeck = element("dragon-deck");
 const battlefieldCamera = createBattlefieldCamera(orb, spellDeck, dragonDeck, verdantValley);
 const keepViewport = element("keep-viewport");
 const keepStage = element("keep-stage");
+const spellCasting = createSpellCasting(element("cast-effects"), element("player-dueler"), element("rival-dueler"));
 const throneRoom = element("throne-room");
 const startDuel = element<HTMLButtonElement>("throne-start");
 const gameInterface = element("game-interface");
@@ -61,7 +64,7 @@ let selected: DragonId | null = null;
 let unplacedDirection: Direction = DEFAULT_PLACEMENT_DIRECTION;
 const summoningDragons = new Set<DragonId>();
 let armed: TargetedSpell | null = null;
-let pendingFury = false;
+let castingEvent: BattleEvent | null = null;
 let hoverCell: Cell | null = null;
 let opponentTimer: number | undefined;
 let animationTimer: number | undefined;
@@ -165,8 +168,7 @@ function highlightManaGain() {
   void glow.finished.then(clearSparkles, clearSparkles);
 }
 
-function commit(player: Player, move: Move) {
-  const result = applyMove(session.state, player, move);
+function commit(player: Player, move: Move, result = applyMove(session.state, player, move)) {
   if (!result.ok) {
     setMessage(result.reason);
     return false;
@@ -203,7 +205,7 @@ function scheduleOpponent(messageWritten?: Promise<unknown>) {
     if (view !== pendingTurn) return;
     await battlefieldCamera.waitForPan();
     if (view !== pendingTurn) return;
-    if (commit("rival", computerMove(getPlayerView(session.state, "rival")))) {
+    if (await castMove("rival", computerMove(getPlayerView(session.state, "rival")))) {
       setMessage(describe(view.lastEvent));
       animateLastEvent();
       render();
@@ -249,8 +251,30 @@ function changePlacement(placement: Placement, action: string) {
   render();
 }
 
-function playMove(move: Move) {
-  if (!commit("challenger", move)) return;
+async function castMove(player: Player, move: Move) {
+  if (castingEvent) return false;
+  const result = applyMove(session.state, player, move);
+  const event = result.ok ? result.state.lastEvent : null;
+  if (!event || reducedMotion.matches) return commit(player, move, result);
+
+  const before = view;
+  castingEvent = event;
+  armed = null;
+  hoverCell = null;
+  render();
+  if (player === "challenger" && event.type === "attack") await battlefieldCamera.waitForPan();
+  if (view !== before) return false;
+
+  const trajectories = event.type === "attack" && player === "challenger" ? playerTrajectories(event) : [];
+  await spellCasting.play(event, trajectories);
+  if (view !== before) return false;
+  castingDragonArt.replaceChildren();
+  castingEvent = null;
+  return commit(player, move, result);
+}
+
+async function playMove(move: Move) {
+  if (!await castMove("challenger", move)) return;
   armed = null;
   hoverCell = null;
   const messageWritten = setMessage(describe(view.lastEvent));
@@ -404,6 +428,7 @@ const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = 
 };
 const ownDragonArt = addBoardArt(ownBoard, "dragon-art-layer");
 const rivalDragonArt = addBoardArt(rivalBoard, "dragon-art-layer");
+const castingDragonArt = addBoardArt(ownBoard, "dragon-art-layer casting-dragon-art");
 let paintedBattlefield: PlayerView | undefined;
 let paintedOwnMist = false;
 
@@ -506,9 +531,38 @@ function summonDragon(id: DragonId) {
   requestAnimationFrame(fly);
 }
 
+function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }>) {
+  const wounded = new Set(view.incoming.filter(({ impact }) => impact === "hit" || impact === "kill")
+    .map(({ cell }) => cellKey(cell)));
+  const living = view.placements.filter(dragon => footprint(dragon).some(cell => !wounded.has(cellKey(cell))));
+  if (!living.length) return [];
+  const casters = event.spell === "dragonFury" ? living : [living[Math.floor(Math.random() * living.length)]];
+  const casterArt = session.viewOptions.territoryRevealed ? ownDragonArt : castingDragonArt;
+  if (casterArt === castingDragonArt) renderDragonArt(casterArt, casters, view.incoming, battleArtSeed());
+  const center = (cells: Cell[]) => {
+    const points = cells.map(({ row, column }) => battlefieldCamera.groundPoint("rival", row + .5, column + .5));
+    return {
+      x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+      y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+    };
+  };
+  const span = event.spell === "verticalBlast" || event.spell === "horizontalBlast"
+    ? { first: center(event.cells.slice(0, 1)), last: center(event.cells.slice(-1)) } : undefined;
+  return casters.map(({ dragon, origin }, index) => {
+    const sprite = casterArt.querySelector<HTMLElement>(`[data-dragon="${dragon}"]`);
+    const row = sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY);
+    const column = sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX);
+    return { from: battlefieldCamera.groundPoint("own", row, column), to: center(event.blasts?.[index] ?? event.cells), span };
+  });
+}
+
 function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
   const cellPercent = 100 / BOARD_SIZE;
   const impacts = new Map(reveals.map(({ cell, impact }) => [cellKey(cell), impact]));
+  const event = animatedEvent;
+  const attacking = event?.type === "attack" && (event.player === "rival" ? layer === ownDragonArt : layer === rivalDragonArt);
+  const freshWounds = new Set(attacking ? event.revealed
+    .filter(({ impact }) => impact === "hit" || impact === "kill").map(({ cell }) => cellKey(cell)) : []);
   const artwork = placements.flatMap<Node>(placement => {
     const cells = footprint(placement);
     const wounds = cells.filter(cell => {
@@ -522,6 +576,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const art: DragonSprite | undefined = fallen ? { source: placement.dragon + fallenSuffix }
       : dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
+    const standing = fallen ? undefined : standingDragon(placement);
 
     const rows = cells.map(cell => cell.row);
     const columns = cells.map(cell => cell.column);
@@ -532,16 +587,20 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const sprite = document.createElement("img");
     const west = placement.direction === "west";
     const alternate = "source" in art && west ? art.west : undefined;
-    sprite.src = dragonSpriteSource(art, placement.direction);
+    sprite.src = standing?.source ?? dragonSpriteSource(art, placement.direction);
     sprite.alt = "";
     sprite.dataset.dragon = placement.dragon;
     sprite.toggleAttribute("data-summoning", layer === ownDragonArt && summoningDragons.has(placement.dragon));
     sprite.classList.toggle("fallen-dragon", fallen);
-    const mirror = placement.shape === "straight" && west;
-    const angle = "source" in art && !alternate && !mirror ? DIRECTIONS.indexOf(placement.direction) * 90 : 0;
+    const flinching = wounds.some(cell => freshWounds.has(cellKey(cell)));
+    sprite.classList.toggle("living-dragon", !fallen && layer === ownDragonArt);
+    if (!fallen) sprite.style.setProperty("--dragon-idle-offset", -(DRAGON_ROSTER.findIndex(({ id }) => id === placement.dragon) * .81) + "s");
+    sprite.classList.toggle("dragon-wound-flinch", flinching);
+    const mirror = !standing && placement.shape === "straight" && west;
+    const angle = !standing && "source" in art && !alternate && !mirror ? DIRECTIONS.indexOf(placement.direction) * 90 : 0;
     const quarterTurn = angle % 180 !== 0;
     // Angled views rise above the head and body cells while their feet stay grounded.
-    const rise = "views" in art ? 0.55 : 0;
+    const rise = standing ? .85 : "views" in art ? .55 : 0;
     const pose: DragonPose = {
       x: left + width / 2,
       y: top + (height - rise) / 2,
@@ -554,11 +613,17 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";
     sprite.style.height = pose.height * cellPercent + "%";
+    if (standing) {
+      const [mouthX, mouthY] = standing.mouth;
+      sprite.dataset.mouthX = String(pose.x + (mouthX - .5) * pose.width);
+      sprite.dataset.mouthY = String(pose.y + (mouthY - .5) * pose.height);
+    }
     if (angle) sprite.style.rotate = angle + "deg";
     if (mirror) sprite.style.scale = "-1 1";
 
     if (!wounds.length || fallen) return [sprite];
     const woundLayer = createDragonWounds(placement.dragon, sprite, pose, wounds, seed, concealed);
+    woundLayer.classList.toggle("dragon-wound-flinch", flinching);
     return concealed ? [woundLayer] : [sprite, woundLayer];
   });
   layer.replaceChildren(...artwork);
@@ -659,19 +724,9 @@ document.addEventListener("keydown", event => {
   }
 });
 
-async function selectSpell(spell: AttackSpell) {
+function selectSpell(spell: AttackSpell) {
   if (spell === "dragonFury") {
-    if (session.viewOptions.zoomEnabled) {
-      const castingTurn = view;
-      armed = null;
-      hoverCell = null;
-      pendingFury = true;
-      render();
-      await battlefieldCamera.waitForPan();
-      if (view !== castingTurn) return;
-      pendingFury = false;
-    }
-    playMove({ type: spell, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
+    void playMove({ type: spell, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
     return;
   }
   armed = armed === spell ? null : spell;
@@ -684,7 +739,7 @@ async function selectSpell(spell: AttackSpell) {
 
 function renderBoards() {
   const placing = view.phase === "placement" && session.placementStarted;
-  const targeting = armed !== null && view.phase === "battle" && view.turn === "challenger";
+  const targeting = armed !== null && !castingEvent && view.phase === "battle" && view.turn === "challenger";
   ownBoard.classList.toggle("show-grid", placing);
   rivalBoard.classList.toggle("show-grid", targeting);
   ownBoard.classList.toggle("active-board", placing);
@@ -773,11 +828,11 @@ function render() {
   let camera: "both" | "own" | "rival" = "both";
   if (placing && placementFocused) camera = "own";
   else if (zoomEnabled && finished) camera = view.winner === "challenger" ? "rival" : "own";
-  else if (zoomEnabled && view.phase === "battle") {
+  else if (zoomEnabled && view.phase === "battle" && !(castingEvent?.type === "attack" && castingEvent.player === "challenger")) {
     const openingTurn = view.turn === "challenger" && view.lastEvent === null;
     const playerAttack = writingPlayerAttack === view ||
       (animatedEvent?.type === "attack" && animatedEvent.player === "challenger");
-    camera = openingTurn || armed || pendingFury || playerAttack ? "rival" : "own";
+    camera = openingTurn || armed || playerAttack ? "rival" : "own";
   }
   battlefieldCamera.show(camera);
   element("player-dueler").classList.toggle("dueler--active", yourTurn);
@@ -807,10 +862,10 @@ function render() {
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
   forfeit.disabled = mistArriving;
-  revealTerritory.disabled = mistArriving;
-  battleZoom.disabled = mistArriving;
+  revealTerritory.disabled = mistArriving || !!castingEvent;
+  battleZoom.disabled = mistArriving || !!castingEvent;
   for (const { spell, button, cost } of spellButtons) {
-    button.disabled = !yourTurn || mistArriving || pendingFury || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
+    button.disabled = !yourTurn || mistArriving || !!castingEvent || (zoomEnabled && animatedEvent?.player === "rival") || view.mana < cost;
     if (spell !== "meditate" && spell !== "dragonFury") button.setAttribute("aria-pressed", String(armed === spell));
   }
   manaValue.textContent = String(view.mana);
@@ -928,7 +983,9 @@ confirmHome.addEventListener("close", () => {
   selected = null;
   hoverCell = null;
   armed = null;
-  pendingFury = false;
+  castingEvent = null;
+  spellCasting.clear();
+  castingDragonArt.replaceChildren();
   animatedEvent = null;
   writingPlayerAttack = null;
   showHome();

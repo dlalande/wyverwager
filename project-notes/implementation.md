@@ -30,3 +30,6 @@ Offline single-player is a project requirement. Optional cross-device saves and 
 - Build before calling an iteration complete. Use the existing local preview when possible and avoid overwriting David's active test save.
 - The local preview reads built assets from disk on each request, so a refresh picks up a rebuilt game. Restart the preview when scripts/web.mjs changes, including when it adds a new image format.
 - When a local preview tab requests a removed build's artwork after a rebuild, the preview serves the corresponding image from the current build. Deployed service worker updates let open duels finish with their current cached build before replacing it.
+## Cast sequencing
+
+`castMove` prepares the move once, including the exact Dragon Fury blast groups. The UI locks targeting and view toggles while the pre-impact animation plays. The prepared result is then committed and saved, and the existing impact and handwriting timing takes over. Reduced motion applies the result directly. Leaving a duel cancels the animations and discards the pending result. The opponent's visual event never receives dragon positions.
