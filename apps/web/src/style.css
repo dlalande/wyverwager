@@ -876,7 +876,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 .hud-action {
   font-size: var(--hud-count-size);
-  font-weight: 700;
 }
 .hud-action:disabled { color: #bfa582; }
 :is(.dial-switch, .hud-action):enabled:is(:hover, :focus-visible) {
