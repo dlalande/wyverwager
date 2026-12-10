@@ -74,7 +74,6 @@ p, h1, h2, h3 { margin: 0; }
 }
 .masthead-center { display: grid; align-self: start; justify-items: center; gap: 4px; }
 .wordmark { display: block; width: 460px; height: auto; }
-.masthead-actions { display: flex; align-items: center; gap: 10px; }
 .quiet-button {
   background: linear-gradient(#3f2b16, #21180f);
   border: 1px solid var(--line);
@@ -725,40 +724,26 @@ p, h1, h2, h3 { margin: 0; }
   gap: 3px;
 }
 .dragon-deck {
-  --card-gap: 8px;
-  --duel-start-height: 34px;
   position: absolute;
   z-index: 3;
   inset: auto 15% -3px;
-  display: grid;
-  grid-template-rows: var(--duel-start-height) auto;
-}
-.dragon-deck, .dragon-cards {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--card-gap);
 }
 .dragon-cards {
   display: grid;
-  grid-column: 1 / -1;
-  grid-row: 2;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
-.dragon-card, .dragon-deck-start {
+.dragon-card {
   min-width: 0;
   border: 1px solid #ad8248;
   border-radius: 9px;
   color: #f5deb2;
   background:
-    radial-gradient(ellipse at 50% 33%, color-mix(in srgb, var(--dragon-color, #e7ac69) 23%, transparent), transparent 68%),
+    radial-gradient(ellipse at 50% 33%, color-mix(in srgb, var(--dragon-color) 23%, transparent), transparent 68%),
     linear-gradient(#2e2923, #171311 75%);
   box-shadow: inset 0 0 0 3px #170f0b, inset 0 0 0 4px #9d743652, 0 3px 6px #0c0808c9;
   font: 700 .85rem var(--display-font);
   touch-action: manipulation;
-}
-.dragon-deck-start {
-  grid-column: 3;
-  grid-row: 1;
-}
-.dragon-card {
   position: relative;
   display: grid;
   grid-template-rows: 62px auto 20px;
@@ -767,7 +752,7 @@ p, h1, h2, h3 { margin: 0; }
   gap: 4px;
   padding: 7px 5px 6px;
 }
-.dragon-card:hover, .dragon-card[aria-pressed="true"], .dragon-deck-start:hover {
+.dragon-card:hover, .dragon-card[aria-pressed="true"] {
   border-color: #ffcf80;
   box-shadow: inset 0 0 0 3px #23190f, inset 0 0 0 4px #e7ac6980, 0 0 14px #e6a75e87;
 }
@@ -808,7 +793,7 @@ p, h1, h2, h3 { margin: 0; }
 .dragon-card-rotate {
   position: absolute;
   right: -9px;
-  top: calc(50% + (var(--duel-start-height) + var(--card-gap)) / 2);
+  top: 50%;
   translate: 100% -50%;
   white-space: nowrap;
 }
@@ -868,7 +853,7 @@ p, h1, h2, h3 { margin: 0; }
   display: grid;
   gap: 1px;
 }
-.hud-stat, .dial-switch {
+.hud-stat, .dial-switch, .hud-action {
   display: flex;
   align-items: center;
   gap: var(--hud-row-gap);
@@ -877,7 +862,7 @@ p, h1, h2, h3 { margin: 0; }
   border: 1px solid transparent;
   border-radius: 5px;
 }
-.dial-switch {
+.dial-switch, .hud-action {
   width: fit-content;
   background: transparent;
   color: #f5dfb6;
@@ -887,11 +872,11 @@ p, h1, h2, h3 { margin: 0; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
 }
-.dial-switch:is(:hover, :focus-visible) {
+:is(.dial-switch, .hud-action):enabled:is(:hover, :focus-visible) {
   color: #e5fbff;
   text-shadow: 0 1px 2px #130a05, 0 0 3px #8bd6ffbd, 0 0 8px #71caff85;
 }
-.dial-switch:is(:hover, :focus-visible) .stone-dial {
+:is(.dial-switch, .hud-action):enabled:is(:hover, :focus-visible) :is(.stone-dial, .hud-icon) {
   filter: drop-shadow(0 0 2px #a4e1ffe0) drop-shadow(0 0 4px #71caff9e);
 }
 @media (forced-colors: none) {
@@ -904,6 +889,12 @@ p, h1, h2, h3 { margin: 0; }
   flex: 0 0 var(--hud-icon-size);
   aspect-ratio: 1;
 }
+.hud-action:disabled { opacity: .48; }
+.forfeit-button {
+  justify-self: end;
+  margin-inline-end: calc(var(--hud-icon-size) + var(--hud-row-gap));
+}
+.start-duel-emblem { background: url("./assets/start-duel-emblem.png") center / contain no-repeat; }
 .stone-dial {
   background: var(--dial-art) left center / 200% 100% no-repeat;
 }

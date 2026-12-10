@@ -2,6 +2,12 @@
 
 The Verdant Enchantment keep surrounds the crystal ball. UI text, highlight state, and control behavior are rendered by the game. The artwork here is tied to committed production assets. Early keep and portrait prompts were recovered from local art notes.
 
+## Start duel emblem
+
+Current [start-duel-emblem.png](../../apps/web/src/assets/start-duel-emblem.png). Built-in ImageGen used the existing bronze dragon tally emblem as a material and lighting reference. The output was cropped to a 1056 × 1056 square and exported as a 104 × 104 PNG with transparency. It shares the tally emblem’s 26 px HUD slot.
+
+> Use case: stylized-concept. Generate a single isolated small HUD emblem for the Start Duel control of Wyverwager. The attached bronze dragon emblem is a reference only for sculpted aged bronze, warm edge highlights, and legibility against a dark fantasy portrait frame. Make two short medieval swords crossed diagonally in a compact symmetrical X, points upward, both blades distinct, with slightly flared guards below the crossing and small dark aged-bronze grips. Front-on view. Physical relief and warm gold highlights like the reference, with dark recesses between the swords. Bold, legible silhouette at a 26 pixel display size. Fill a square frame with modest equal padding. True transparent background. No enclosing medallion, scene, ground shadow, text, sparks, extra objects, or decorative flourishes.
+
 ## Runic title banner
 
 Current [runic-title-banner.webp](../../apps/web/src/assets/runic-title-banner.webp). Built-in ImageGen used the original fantasy game mockup for the initial title design. The next pass transferred the color and patina of the Bronze Wings concept to the Runic Inscription design. The final pass removed the blue light from the two W runes. The chosen banner was trimmed to its alpha bounds and exported as a 1380 × 304 WebP for the 460 px masthead slot. It replaces the live text wordmark and standalone rune badge. The heading exposes the full title through the image's alternative text.

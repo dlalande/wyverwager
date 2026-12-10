@@ -14,7 +14,7 @@ Use Node.js 24 or newer. The build requires no dependency installation.
 - To playtest on a device on the same local network, set `WYVERWAGER_LAN_ADDRESS` when starting the preview. For example, run `WYVERWAGER_LAN_ADDRESS=192.168.1.88 npm run preview` if that is your machine's LAN address. The preview listens on both loopback and the specified address.
 - `npm test` runs the Node regression tests. `npm run test:browser` serves the browser regression page. See the [bug log](project-notes/bug-log.md#running-the-checks) for coverage and run instructions.
 
-The current playtest uses a 14 × 14 board and five dragons for each wizard. Select **Start** in the throne room to summon the crystal ball and place your dragons. The game saves the current duel in the browser so you can resume on refresh. Confirming **Home** clears the save.
+The current playtest uses a 14 × 14 board and five dragons for each wizard. Select **Start** in the throne room to summon the crystal ball and place your dragons. The game saves the current duel in the browser so you can resume on refresh. Confirming **Forfeit** from the opponent HUD clears the save and takes you back to the throne room.
 
 During placement, rotate any footprint in 90° steps. Embercrest has a bent three-cell footprint and Frostscale has a straight one.
 

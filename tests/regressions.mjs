@@ -84,7 +84,7 @@ test("Home and gameplay fill wide windows and have matching borders in narrow wi
   }
 });
 
-test("Start opens clear placement from the throne room, then Begin Duel brings in mist", () =>
+test("The throne room opens clear placement, then the player HUD’s Start brings in mist", () =>
   inDuel(null, async ({ doc, find, camera, waitCamera, reload }) => {
     const home = find("#throne-room");
     const start = find("#throne-start");
@@ -201,7 +201,8 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     const cards = () => [...doc().querySelectorAll(".dragon-card")];
     const ownDragonCount = () => doc().querySelectorAll(".own .dragon-art-layer img").length;
     const cell = label => find(`#own-board button[aria-label="${label}"]`);
-    assert(cards().length === 5 && ownDragonCount() === 0 && find("#begin").hidden, "Placement should start with five cards, an empty board, and no Begin Duel button");
+    assert(cards().length === 5 && ownDragonCount() === 0 && !find("#begin").hidden && find("#begin").disabled,
+      "Placement should start with five cards, an empty board, and a disabled Start button");
     assert(cards().map(card => card.querySelectorAll(".dragon-card-shape i").length).join() === "2,3,3,4,5",
       "Each card should show its complete footprint");
     cards()[0].click();
@@ -227,16 +228,16 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
       cell(target).click();
     }
     const begin = find("#begin");
-    await waitFor(() => !begin.hidden && !begin.disabled, "Placing all five dragons did not reveal Begin Duel");
+    await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
-    const button = begin.getBoundingClientRect();
-    const centerCard = cards()[2].getBoundingClientRect();
-    const grid = find("#own-board").getBoundingClientRect();
-    assert(Math.abs(button.left - centerCard.left) < 1 && Math.abs(button.width - centerCard.width) < 1 &&
-      button.bottom < centerCard.top && button.top > grid.bottom,
-      "Begin Duel should fit between the grid and the center card and match the card's width");
+    const emblem = begin.querySelector(".hud-icon").getBoundingClientRect();
+    const tally = find("#player-dueler .dragon-emblem").getBoundingClientRect();
+    assert(begin.closest("#player-dueler") && Math.abs(emblem.width - tally.width) < 1 &&
+      Math.abs(emblem.height - tally.height) < 1, "Start and the dragon count should use matching icon sizes in the player HUD");
+    assert(find("#forfeit").closest("#rival-dueler"), "Forfeit should be in the opponent HUD");
     begin.click();
     await waitCamera("both");
+    assert(begin.hidden, "Start should disappear during the duel");
     assert(find("#dragon-deck").hidden && !find("#battle-controls").hidden, "Battle should swap the cards for the spell scrolls");
     assert(shadows().every(layer => !layer.hidden), "Beginning the duel did not show fog on both territories");
     if (find("#orb").classList.contains("mist-arriving")) {
@@ -245,7 +246,7 @@ test("Start opens clear placement from the throne room, then Begin Duel brings i
     await waitFor(() => !find("#firebolt").disabled, "The starting turn did not unlock after the mist settled");
   }));
 
-test("Cancel keeps the saved duel, and confirming Home clears it across reloads", () =>
+test("Cancel keeps the saved duel, and confirming Forfeit clears it across reloads", () =>
   inDuel(duelFixture({ placement: true }), async ({ find, reload, storage }) => {
     const legacyKey = "wyverwager.local-duel.v5";
     const legacySave = JSON.parse(storage.get(saveKey));
@@ -253,14 +254,14 @@ test("Cancel keeps the saved duel, and confirming Home clears it across reloads"
     storage.set(legacyKey, JSON.stringify(legacySave));
     const dialog = find("#confirm-home");
     const room = find("#throne-room");
-    find("#open-home").click();
+    find("#forfeit").click();
     assert(dialog.open && room.hidden, "Home opened before the player confirmed");
     dialog.querySelector('button[value="cancel"]').click();
     await waitFor(() => !dialog.open, "Cancel did not dismiss the confirmation");
     assert(room.hidden && !find("#game-interface").inert, "Cancel changed the current duel");
     await reload();
     assert(find("#throne-room").hidden && !find("#game-interface").inert, "Cancel did not preserve the duel after reload");
-    find("#open-home").click();
+    find("#forfeit").click();
     find('#confirm-home button[value="ok"]').click();
     await waitFor(() => !find("#throne-room").hidden, "OK did not return to the throne room");
     assert(!storage.has(saveKey) && !storage.has(legacyKey), "Home did not clear current and older playable saves");

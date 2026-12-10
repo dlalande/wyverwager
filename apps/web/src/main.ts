@@ -32,7 +32,7 @@ const keepStage = element("keep-stage");
 const throneRoom = element("throne-room");
 const startDuel = element<HTMLButtonElement>("throne-start");
 const gameInterface = element("game-interface");
-const openHome = element<HTMLButtonElement>("open-home");
+const forfeit = element<HTMLButtonElement>("forfeit");
 const confirmHome = element<HTMLDialogElement>("confirm-home");
 const begin = element<HTMLButtonElement>("begin");
 const rotate = element<HTMLButtonElement>("rotate");
@@ -756,7 +756,7 @@ function render() {
   const placement = placing ? selectedPlacement() : undefined;
   element("game-layout").dataset.phase = placing ? "placement" : "battle";
   const canBegin = placing && view.placements.length === DRAGON_ROSTER.length && summoningDragons.size === 0;
-  begin.hidden = !canBegin;
+  begin.hidden = !placing;
   begin.disabled = !canBegin;
   dragonDeck.hidden = !placing;
   spellDeck.hidden = placing;
@@ -801,7 +801,7 @@ function render() {
   rotate.hidden = !placement || summoningDragons.has(placement.dragon);
   if (placement) rotate.setAttribute("aria-label", "Rotate " + dragonName(placement.dragon));
   positionRotateButton();
-  openHome.disabled = mistArriving;
+  forfeit.disabled = mistArriving;
   revealTerritory.disabled = mistArriving;
   battleZoom.disabled = mistArriving;
   for (const { spell, button, cost } of spellButtons) {
@@ -907,7 +907,7 @@ battleZoom.addEventListener("click", () => {
   save();
   render();
 });
-openHome.addEventListener("click", () => {
+forfeit.addEventListener("click", () => {
   confirmHome.returnValue = "";
   confirmHome.showModal();
 });

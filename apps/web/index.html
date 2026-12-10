@@ -98,6 +98,9 @@
                 <span class="hud-icon dragon-emblem" aria-hidden="true"><span class="dragon-breath"></span></span>
                 <span><strong id="own-count"></strong> <span id="own-count-label">Placed</span></span>
               </span>
+              <button class="hud-action" id="begin" type="button" hidden disabled>
+                <span class="hud-icon start-duel-emblem" aria-hidden="true"></span>Start
+              </button>
               <div class="duel-view-controls" id="duel-view-controls" hidden>
                 <span class="mana-status hud-stat">
                   <span class="mana-potion hud-icon" id="mana-potion" aria-hidden="true">
@@ -117,9 +120,6 @@
         </div>
         <div class="masthead-center">
           <h1><img class="wordmark" src="./apps/web/src/assets/runic-title-banner.webp" width="1380" height="304" alt="Wyverwager: Dragon Duels"></h1>
-          <div class="masthead-actions">
-            <button class="quiet-button" id="open-home" type="button">Home</button>
-          </div>
         </div>
         <div class="dueler dueler--rival" id="rival-dueler" role="group" aria-label="Your opponent’s duel stats">
           <span class="dueler-frame" aria-hidden="true"></span>
@@ -127,11 +127,12 @@
             <img class="dueler-avatar" src="./apps/web/src/assets/rival-wizard.webp" alt="">
           </div>
           <p class="dueler-name" id="rival-name"></p>
-          <div class="dueler-stats">
+          <div class="dueler-stats dueler-meters">
             <span class="dragon-tally hud-stat">
               <span class="hud-icon dragon-emblem" aria-hidden="true"><span class="dragon-breath"></span></span>
               <span><strong id="rival-count"></strong> Dragons left</span>
             </span>
+            <button class="hud-action forfeit-button" id="forfeit" type="button">Forfeit</button>
           </div>
         </div>
       </header>
@@ -171,7 +172,6 @@
             </div>
             <button class="rotate-button" id="rotate" type="button" hidden><span aria-hidden="true">↻</span> Rotate</button>
             <div class="dragon-deck" id="dragon-deck" role="group" aria-label="Dragon placement cards" hidden>
-              <button class="dragon-deck-start" id="begin" type="button" hidden disabled>Begin Duel</button>
               <div class="dragon-cards" id="dragon-cards"></div>
               <button class="quiet-button dragon-card-rotate" id="rotate-card" type="button" hidden><span aria-hidden="true">↻</span> Rotate</button>
             </div>
