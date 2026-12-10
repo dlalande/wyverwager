@@ -255,7 +255,8 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     assert(style(ownLabel).fontSize === "19px" && style(rivalLabel).fontSize === "19px",
       "Both placement counts should use 19 px type");
     if (duration) {
-      assert(style(begin).animationName === "duel-start-glow", "Start should glow when placement is complete");
+      assert(style(begin).animationName === "duel-start-glow" && style(begin).animationIterationCount === "infinite",
+        "Start should keep pulsing until the duel begins");
     }
     assert(begin.closest("#player-dueler") && Math.abs(emblem.width - tally.width) < 1 &&
       Math.abs(emblem.left - tally.left) < 1 && emblem.top > tally.bottom,

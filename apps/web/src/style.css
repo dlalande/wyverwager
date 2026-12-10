@@ -914,8 +914,8 @@ p, h1, h2, h3 { margin: 0; }
   filter: drop-shadow(0 0 3px #f8b555a0);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #begin:enabled:not(:hover, :focus-visible) {
-    animation: duel-start-glow 1.55s ease-in-out 3;
+  #begin:enabled {
+    animation: duel-start-glow 1.55s ease-in-out infinite;
   }
 }
 @keyframes duel-start-glow {
