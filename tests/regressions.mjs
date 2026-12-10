@@ -238,13 +238,17 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const tally = find("#player-dueler .dragon-emblem").getBoundingClientRect();
     const rivalTally = find("#rival-dueler .dragon-emblem").getBoundingClientRect();
     const flag = forfeitIcon.getBoundingClientRect();
+    const matchesLabel = (button, label) => {
+      const buttonStyle = doc().defaultView.getComputedStyle(button);
+      const labelStyle = doc().defaultView.getComputedStyle(label);
+      return buttonStyle.fontSize === labelStyle.fontSize && buttonStyle.fontWeight === labelStyle.fontWeight;
+    };
     assert(begin.closest("#player-dueler") && Math.abs(emblem.width - tally.width) < 1 &&
       Math.abs(emblem.left - tally.left) < 1 && emblem.top > tally.bottom &&
-      doc().defaultView.getComputedStyle(begin).fontSize === doc().defaultView.getComputedStyle(find("#own-count")).fontSize,
-      "Start should match the count’s type size and align under its emblem");
+      matchesLabel(begin, find("#own-count-label")), "Start should match Placed and align under its emblem");
     assert(forfeit.closest("#rival-dueler") && Math.abs(flag.width - rivalTally.width) < 1 &&
-      Math.abs(flag.left - rivalTally.left) < 1 && flag.top > rivalTally.bottom,
-      "Forfeit should align under the opponent’s dragon count emblem");
+      Math.abs(flag.left - rivalTally.left) < 1 && flag.top > rivalTally.bottom &&
+      matchesLabel(forfeit, find("#rival-count").parentElement), "Forfeit should match Dragons left and align under its emblem");
     begin.click();
     await waitCamera("both");
     assert(begin.hidden, "Start should disappear during the duel");

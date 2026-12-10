@@ -99,7 +99,6 @@ p, h1, h2, h3 { margin: 0; }
 .dueler {
   --portrait-glow: #fbb54f80;
   --hud-icon-size: 26px;
-  --hud-count-size: 1.008rem;
   --hud-row-gap: 7px;
   --hud-frame-width: 320px;
   --hud-tip-extension: 36px;
@@ -215,8 +214,8 @@ p, h1, h2, h3 { margin: 0; }
 }
 .dueler--rival .dueler-name { color: #f4c9b1; width: max-content; min-width: 100%; justify-self: center; }
 .dueler-meters { display: grid; gap: 1px; }
-.dragon-tally, .mana-status { font-size: .8rem; color: #f5dfb6; }
-.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: var(--hud-count-size); font-variant-numeric: tabular-nums; }
+.dragon-tally, .mana-status, .hud-action { font-size: .8rem; color: #f5dfb6; }
+.dragon-tally strong, .mana-status strong { color: #ffe3a5; font-size: 1.26em; font-variant-numeric: tabular-nums; }
 .orientation-notice { display: none; }
 
 .layout {
@@ -868,14 +867,11 @@ p, h1, h2, h3 { margin: 0; }
   width: fit-content;
   background: transparent;
   color: #f5dfb6;
-  font-size: .72rem;
   text-shadow: 0 2px 4px #130a05;
 }
+.dial-switch { font-size: .72rem; }
 .dial-switch[aria-checked="true"] {
   color: #ffe7ae;
-}
-.hud-action {
-  font-size: var(--hud-count-size);
 }
 .hud-action:disabled { color: #bfa582; }
 :is(.dial-switch, .hud-action):enabled:is(:hover, :focus-visible) {
