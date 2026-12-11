@@ -12,6 +12,8 @@ For the player's dragons, all four poses look toward the opponent on screen righ
 
 Start the next review with Thornwing alone. Size the roster progressively from the two-cell dragon to the five-cell dragon. Thornwing's front and rear paws must fit inside their respective cells in every rotation. For the scale proof, place transparent art on the projected gameplay grid and position the paw contacts explicitly. Use the current larger dragons as scale references while their new designs are pending.
 
+Keep the approved Coppercrest proportions for Thornwing and reduce the entire sprite uniformly on the board. The short-legged scale study and its Left pose were rejected. The two straight player dragons need just Right and Down artwork for new placement. For Down, turn the head toward screen right while keeping the body aligned to its column.
+
 ### Thornwing selection
 
 On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.

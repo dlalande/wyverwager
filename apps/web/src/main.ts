@@ -49,6 +49,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const OVERVIEW_STATUS_READ_MS = 1000;
 const PLACEMENT_OVERVIEW_MS = 2000;
 const DEFAULT_PLACEMENT_DIRECTION: Direction = "west";
+const STRAIGHT_PLACEMENT_DIRECTIONS: Direction[] = ["west", "north"];
 const placementPrompt = "Choose a dragon card, then select where to summon it.";
 const arrows: Partial<Record<string, Cell>> = {
   ArrowUp: { row: -1, column: 0 },
@@ -230,6 +231,10 @@ function rivalFacingDirection(shape: DragonShape): Direction {
 function rotationFromRival(shape: DragonShape, direction: Direction) {
   const base = DIRECTIONS.indexOf(rivalFacingDirection(shape));
   return (DIRECTIONS.indexOf(direction) - base + DIRECTIONS.length) % DIRECTIONS.length;
+}
+
+function placementRotations(shape: DragonShape) {
+  return shape === "straight" ? STRAIGHT_PLACEMENT_DIRECTIONS : DIRECTIONS;
 }
 
 function selectDragon(id: DragonId) {
@@ -922,16 +927,20 @@ startDuel.addEventListener("click", async () => {
 });
 rotateCard.addEventListener("click", () => {
   if (view.phase !== "placement" || !selected || selectedPlacement()) return;
-  unplacedDirection = DIRECTIONS[(DIRECTIONS.indexOf(unplacedDirection) + 1) % DIRECTIONS.length];
+  const dragon = DRAGON_ROSTER.find(({ id }) => id === selected);
+  if (!dragon) return;
+  const directions = placementRotations(dragon.shape);
+  unplacedDirection = directions[(directions.indexOf(unplacedDirection) + 1) % directions.length];
   render();
 });
 rotate.addEventListener("click", () => {
   const placement = selectedPlacement();
   if (!placement) return;
 
-  const current = DIRECTIONS.indexOf(placement.direction);
-  for (let step = 1; step < DIRECTIONS.length; step++) {
-    const candidate = { ...placement, direction: DIRECTIONS[(current + step) % DIRECTIONS.length] };
+  const directions = placementRotations(placement.shape);
+  const current = directions.indexOf(placement.direction);
+  for (const direction of [...directions.slice(current + 1), ...directions.slice(0, Math.max(0, current))]) {
+    const candidate = { ...placement, direction };
     if (placementIssue(view.placements, candidate)) continue;
     changePlacement(candidate, " rotated.");
     return;

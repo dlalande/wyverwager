@@ -216,6 +216,9 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const shapeBefore = cards()[0].querySelector(".dragon-card-shape").innerHTML;
     find("#rotate-card").click();
     assert(cards()[0].querySelector(".dragon-card-shape").innerHTML !== shapeBefore, "Card rotation did not update the footprint");
+    find("#rotate-card").click();
+    assert(cards()[0].querySelector(".dragon-card-shape").innerHTML === shapeBefore, "Thornwing should toggle through two orientations");
+    find("#rotate-card").click();
     cell("C3").click();
     if (duration) {
       assert(find(".dragon-card-flight") && find('.own [data-dragon="thorn"][data-summoning]'),
@@ -223,6 +226,12 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     }
     await waitFor(() => !find(".dragon-card-flight"), "The summoning portrait did not land");
     assert(ownDragonCount() === 1 && cards()[0].hasAttribute("data-placed"), "The summoned dragon did not appear");
+    const thornCells = () => [...doc().querySelectorAll("#own-board button.thorn")].map(tile => tile.getAttribute("aria-label").split(",")[0]).join();
+    assert(thornCells() === "C2,C3", "Down should place Thornwing in one column");
+    find("#rotate").click();
+    assert(thornCells() === "B3,C3", "Placed Thornwing should toggle from Down to Right");
+    find("#rotate").click();
+    assert(thornCells() === "C2,C3", "Placed Thornwing should toggle from Right to Down");
     await reload();
     assert(find("#throne-room").hidden && !find("#game-interface").inert, "Reload did not resume placement");
     await waitCamera("own");
@@ -230,6 +239,14 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
       "Resuming placement should preserve the existing dragon and leave the other cards available");
     for (const [index, target] of ["F3", "J3", "C8", "J8"].entries()) {
       cards()[index + 1].click();
+      if (index === 1) {
+        const frostShape = cards()[2].querySelector(".dragon-card-shape");
+        const right = frostShape.innerHTML;
+        find("#rotate-card").click();
+        assert(frostShape.innerHTML !== right, "Frostscale should rotate to Down");
+        find("#rotate-card").click();
+        assert(frostShape.innerHTML === right, "Frostscale should toggle back to Right");
+      }
       cell(target).click();
     }
     const begin = find("#begin");
