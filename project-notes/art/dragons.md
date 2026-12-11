@@ -46,6 +46,8 @@ Run `node scripts/art/render-embercrest.mjs` to export the current player-side E
 
 The rig sprites replace the player's living bent Embercrest views in placement and battle, including the wound mask and spell origins. The opponent and saved alternate Embercrest shapes retain their prior art, and fallen Embercrest uses the existing sprite. No ImageGen prompts were used for these exports.
 
+The final Embercrest art direction uses the 3D rig as the pose and camera reference for high-resolution painted sprites. The unpainted rig renders are for anatomy and placement review. The separate six-view playtest combines the two approved Coppercrest views for Thornwing with four painted Embercrest views registered to the Verdant Valley grid. The painted art is pending review in that playtest.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
