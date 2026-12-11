@@ -15,6 +15,8 @@ import type { DragonPose } from "./dragon-wounds.js";
 import { createScorchLayer } from "./scorch-marks.js";
 import { createSpellCasting } from "./spell-casting.js";
 import { standingDragon } from "./dragon-poses.js";
+import { createThornwingMotion } from "./thornwing-motion.js";
+import { dragonAt } from "./dragon-hit-test.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -46,6 +48,7 @@ const revealTerritory = element<HTMLButtonElement>("reveal-territory");
 const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const thornwingMotion = createThornwingMotion(reducedMotion);
 const OVERVIEW_STATUS_READ_MS = 1000;
 const PLACEMENT_OVERVIEW_MS = 2000;
 const DEFAULT_PLACEMENT_DIRECTION: Direction = "west";
@@ -270,7 +273,8 @@ async function castMove(player: Player, move: Move) {
   if (player === "challenger" && event.type === "attack") await battlefieldCamera.waitForPan();
   if (view !== before) return false;
 
-  const trajectories = event.type === "attack" && player === "challenger" ? playerTrajectories(event) : [];
+  const trajectories = event.type === "attack" && player === "challenger" ? await playerTrajectories(event) : [];
+  if (view !== before) return false;
   await spellCasting.play(event, trajectories);
   if (view !== before) return false;
   castingDragonArt.replaceChildren();
@@ -437,6 +441,16 @@ const castingDragonArt = addBoardArt(ownBoard, "dragon-art-layer casting-dragon-
 let paintedBattlefield: PlayerView | undefined;
 let paintedOwnMist = false;
 
+orb.addEventListener("click", event => {
+  if (!event.detail || view.phase !== "placement" || !session.placementStarted) return;
+  const point = battlefieldCamera.ownBoardPoint(event.clientX, event.clientY);
+  if (!point) return;
+  const dragon = dragonAt(ownDragonArt, point, BOARD_SIZE);
+  if (!dragon) return;
+  event.stopPropagation();
+  selectDragon(dragon as DragonId);
+}, { capture: true });
+
 function dragonSpriteSource(art: DragonSprite, direction: Direction) {
   const filename = "source" in art ? (direction === "west" ? art.west ?? art.source : art.source) : art.views[direction];
   return new URL("./assets/" + filename + ".webp", import.meta.url).href;
@@ -540,7 +554,7 @@ function summonDragon(id: DragonId) {
   requestAnimationFrame(fly);
 }
 
-function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }>) {
+async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }>) {
   const wounded = new Set(view.incoming.filter(({ impact }) => impact === "hit" || impact === "kill")
     .map(({ cell }) => cellKey(cell)));
   const living = view.placements.filter(dragon => footprint(dragon).some(cell => !wounded.has(cellKey(cell))));
@@ -557,17 +571,19 @@ function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }>) {
   };
   const span = event.spell === "verticalBlast" || event.spell === "horizontalBlast"
     ? { first: center(event.cells.slice(0, 1)), last: center(event.cells.slice(-1)) } : undefined;
-  return casters.map(({ dragon, origin }, index) => {
-    const sprite = casterArt.querySelector<HTMLElement>(`[data-dragon="${dragon}"]`);
-    const row = sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY);
-    const column = sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX);
+  return Promise.all(casters.map(async ({ dragon, origin }, index) => {
+    const sprite = casterArt.querySelector<HTMLImageElement>(`[data-dragon="${dragon}"]`);
+    if (sprite?.classList.contains("thornwing-sprite")) await thornwingMotion.prepare(sprite);
+    const reared = sprite ? thornwingMotion.muzzle(sprite) : undefined;
+    const row = reared?.row ?? (sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY));
+    const column = reared?.column ?? (sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX));
     return {
       from: battlefieldCamera.groundPoint("own", row, column),
       to: center(event.blasts?.[index] ?? event.cells),
       span,
-      caster: sprite?.classList.contains("thornwing-sprite") ? sprite : undefined,
+      castMotion: sprite && reared ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
     };
-  });
+  }));
 }
 
 function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
@@ -634,10 +650,6 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";
     sprite.style.height = pose.height * cellPercent + "%";
-    if (standing?.ground) {
-      sprite.classList.add("thornwing-sprite");
-      sprite.style.transformOrigin = standing.ground.map(point => point * 100 + "%").join(" ");
-    }
     if (standing) {
       const [mouthX, mouthY] = standing.mouth;
       sprite.dataset.mouthX = String(pose.x + (mouthX - .5) * pose.width);
@@ -646,8 +658,14 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     if (angle) sprite.style.rotate = angle + "deg";
     if (mirror) sprite.style.scale = "-1 1";
 
-    if (!wounds.length || fallen) return [sprite];
-    const woundLayer = createDragonWounds(placement.dragon, sprite, pose, wounds, seed, concealed);
+    const woundLayer = wounds.length && !fallen
+      ? createDragonWounds(placement.dragon, sprite, pose, wounds, seed, concealed)
+      : undefined;
+    if (standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
+      sprite.classList.add("thornwing-sprite");
+      thornwingMotion.register(sprite, placement.direction, { row: top + height / 2, column: left + width / 2 }, woundLayer);
+    }
+    if (!woundLayer) return [sprite];
     woundLayer.classList.toggle("dragon-wound-flinch", flinching);
     return concealed ? [woundLayer] : [sprite, woundLayer];
   });
@@ -659,6 +677,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   if (!battlefieldChanged && paintedOwnMist === ownMist) return;
   const seed = battleArtSeed();
   renderDragonArt(ownDragonArt, view.placements, view.incoming, seed, ownMist);
+  thornwingMotion.watch(view.phase === "battle" && !ownMist
+    ? ownDragonArt.querySelector<HTMLImageElement>("img.thornwing-sprite") ?? undefined : undefined);
   paintedOwnMist = ownMist;
   if (!battlefieldChanged) return;
   paintedBattlefield = view;
@@ -1014,6 +1034,7 @@ confirmHome.addEventListener("close", () => {
   armed = null;
   castingEvent = null;
   spellCasting.clear();
+  thornwingMotion.clear();
   castingDragonArt.replaceChildren();
   animatedEvent = null;
   writingPlayerAttack = null;

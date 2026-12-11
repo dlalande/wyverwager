@@ -486,23 +486,64 @@ test("Safari mist reveal clears outgoing hits, preserves other cells, and surviv
   }));
 
 for (const direction of ["west", "north"]) {
-  test(`Thornwing's ${direction} sprite breathes and casts Fireball on the board`, () =>
+  test(`Thornwing's ${direction} sprite lifts its head and rears while casting`, () =>
     inDuel(thornwingCastFixture(direction), async ({ find, doc }) => {
       const thorn = find("#own-board img.thornwing-sprite");
       assert(new URL(thorn.src).pathname.endsWith("thornwing-coppercrest-" + direction + ".png"),
         "The expected Thornwing artwork was not selected");
       await thorn.decode();
       if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      await waitFor(() => thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
-        "Thornwing's idle animation did not start");
+      assert(!thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
+        "Thornwing should hold its scale at rest");
+      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
+        "Thornwing did not lift its head", 14_000);
       find("#explode").click();
       find('#rival-board button[aria-label="A1, unrevealed"]').click();
       const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");
       assert(fireball.getAnimations().length > 0, "The fireball was not moving");
-      assert(thorn.getAnimations().some(animation => animation.effect?.getKeyframes().some(frame => frame.scale === ".99 1.045" ||
-        frame.scale === "0.99 1.045")), "Thornwing's casting motion did not start");
+      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=cast]"),
+        "Thornwing did not rear up while casting");
     }));
 }
+
+test("Clicking Thornwing's visible wing outside its footprint selects the whole dragon", () =>
+  inDuel(duelFixture({ placement: true, thornDirection: "west" }), async ({ find, doc, waitCamera }) => {
+    await waitCamera("own");
+    await waitForCameraMotion(find);
+    const board = find("#own-board");
+    const sprite = find("#own-board img.thornwing-sprite");
+    await sprite.decode();
+    const sample = doc().createElement("canvas");
+    sample.width = sample.height = 32;
+    const ctx = sample.getContext("2d");
+    ctx.drawImage(sprite, 0, 0, 32, 32);
+    const alpha = ctx.getImageData(0, 0, 32, 32).data;
+    const scene = find(".battlefield-scene");
+    const bounds = scene.getBoundingClientRect();
+    const scale = bounds.width / scene.offsetWidth;
+    const projection = new DOMMatrix(doc().defaultView.getComputedStyle(board).transform);
+    const field = board.parentElement;
+    const width = board.offsetWidth / 100;
+    const px = property => Number.parseFloat(sprite.style[property]) * width;
+    const x0 = px("left") - px("width") / 2;
+    const y0 = px("top") - px("height") / 2;
+    let clicked = false;
+    for (let i = 0; i < 32 * 32 && !clicked; i++) {
+      if (alpha[i * 4 + 3] < 240) continue;
+      const point = projection.transformPoint({
+        x: x0 + px("width") * (i % 32 + .5) / 32,
+        y: y0 + px("height") * (Math.floor(i / 32) + .5) / 32,
+      });
+      const clientX = bounds.left + scale * (field.offsetLeft + point.x / point.w);
+      const clientY = bounds.top + scale * (field.offsetTop + point.y / point.w);
+      const cell = doc().elementFromPoint(clientX, clientY)?.closest("#own-board button.cell:not(.occupied)");
+      if (!cell) continue;
+      cell.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX, clientY }));
+      clicked = true;
+    }
+    assert(clicked && !find("#rotate").hidden &&
+      find("#rotate").getAttribute("aria-label") === "Rotate Thornwing", "Clicking the wing did not select Thornwing");
+  }));
 
 test("Spellcasting animates the caster before revealing impacts and keeps opponent casters hidden", () =>
   inDuel(duelFixture(), async ({ find, doc }) => {

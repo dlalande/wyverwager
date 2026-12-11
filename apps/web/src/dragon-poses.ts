@@ -6,13 +6,13 @@ type StandingDragon = {
   source: string;
   mouth: readonly [number, number];
   bounds?: readonly [number, number, number, number];
-  ground?: readonly [number, number];
+  animated?: boolean;
 };
 
 // Cropped sprite bounds in board cells relative to the footprint center.
 const thornwingSprites = {
-  west: { bounds: [-1.745946, -2.378378, 2.864865, 2.345946], mouth: [.637893, .298185], ground: [.582633, .925167] },
-  north: { bounds: [-1.897297, -2.189189, 2.762162, 2.335135], mouth: [.591622, .303363], ground: [.613679, .9375] },
+  west: { bounds: [-2.12973,-2.778378,3.486486,2.859459], mouth: [0.639458,0.298981], animated: true },
+  north: { bounds: [-2.210811,-2.67027,3.356757,2.848649], mouth: [0.594138,0.303097], animated: true },
 } as const;
 
 // Muzzle positions, normalized to the trimmed sprite, for spell origins.

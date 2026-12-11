@@ -232,6 +232,19 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
     return { x: left + point.x / point.w, y: top + point.y / point.w };
   }
 
+  const inverseGround = projections.own.inverse();
+  function ownBoardPoint(clientX: number, clientY: number) {
+    const sceneRect = scene.getBoundingClientRect();
+    if (!sceneRect.width || !sceneRect.height) return null;
+    const field = fields.own;
+    const x = (clientX - sceneRect.left) * artWidth / sceneRect.width - field.left;
+    const y = (clientY - sceneRect.top) * artHeight / sceneRect.height - field.top;
+    // Invert the planar homography and divide by w before converting to cells.
+    const point = inverseGround.transformPoint({ x, y });
+    const scale = BOARD_SIZE / (field.width * point.w);
+    return { column: point.x * scale, row: point.y * scale };
+  }
+
   const fieldTrees = sides.flatMap(side => (location.fieldTrees?.[side] ?? []).map(tree => {
     const crown = document.createElement("span");
     crown.className = "field-treetop";
@@ -355,6 +368,7 @@ export function createBattlefieldCamera(orb: HTMLElement, spellDeck: HTMLElement
 
   return {
     groundPoint,
+    ownBoardPoint,
     placeLightning(side: typeof sides[number], strikes: readonly { cell: Cell; cast: number }[], seed: number) {
       const field = fields[side];
       const remnants = lightningRemnants[side];
