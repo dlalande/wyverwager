@@ -81,5 +81,6 @@ test("Thornwing duel previews use the regular game build for both poses", t => {
       player === "challenger" && move.placement?.dragon === "thorn");
     assert.equal(thornwing?.move.placement.direction, direction);
     assert.doesNotMatch(markup, /offline-build/);
+    assert.equal(markup.includes('id="thornwing-contact-shadow"'), name === "right");
   }
 });
