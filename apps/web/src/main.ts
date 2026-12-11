@@ -631,8 +631,9 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const quarterTurn = angle % 180 !== 0;
     // Angled views rise above the head and body cells while their feet stay grounded.
     const rise = standing ? .85 : "views" in art ? .55 : 0;
+    const centerColumn = left + width / 2 + (standing?.columnOffset ?? 0);
     const pose: DragonPose = {
-      x: left + width / 2,
+      x: centerColumn,
       y: top + (height - rise) / 2,
       width: quarterTurn ? height : width,
       height: quarterTurn ? width : height + rise,
@@ -641,7 +642,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     };
     if (standing?.bounds) {
       const [x, y, spriteWidth, spriteHeight] = standing.bounds;
-      pose.x = left + width / 2 + x + spriteWidth / 2;
+      pose.x = centerColumn + x + spriteWidth / 2;
       pose.y = top + height / 2 + y + spriteHeight / 2;
       pose.width = spriteWidth;
       pose.height = spriteHeight;
@@ -663,7 +664,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
       : undefined;
     if (standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
       sprite.classList.add("thornwing-sprite");
-      thornwingMotion.register(sprite, placement.direction, { row: top + height / 2, column: left + width / 2 }, woundLayer);
+      thornwingMotion.register(sprite, placement.direction, { row: top + height / 2, column: centerColumn }, woundLayer);
     }
     if (!woundLayer) return [sprite];
     woundLayer.classList.toggle("dragon-wound-flinch", flinching);

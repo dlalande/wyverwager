@@ -22,6 +22,8 @@ The player's living Thornwing uses `thornwing-coppercrest-west.png` for Right an
 
 #### Thornwing motion frames
 
+Center the Down pose’s four paw contacts left to right across the shared edge of its two cells. Apply the same horizontal correction to the standing sprite, motion frames, and spell origin.
+
 For each pose, register the folded wings, single downstroke, head lift, and two reared casting frames to the same hind-paw midpoint. Store bounds and the release frame’s muzzle in `thornwing-frames.ts`. During casting, the wings rise as Thornwing rears onto its back legs. They sweep down as the spell leaves its open mouth.
 
 Use the prompt below for both atlases. The Right reference was the two-view Coppercrest study. Its appended direction was: “Use ONLY the reference's LEFT half. The body is in right-facing side three-quarter view, paired hind paws on its left and both forepaws on its right, face in right profile.” The Down reference was a crop of the approved front-facing pose. Its appended direction was: “CRITICAL CAMERA REQUIREMENT: Draw all four figures EXACTLY front-on like this isolated reference. We see the frontal chest and both sides are symmetrical on the screen, with tail directly behind the animal and mostly hidden by torso. The two forelegs both project straight into the bottom of the pose. A foreshortened rear paw pair is directly behind them and visibly slightly higher on the page. Keep hips, chest, and nose bridge aligned with this frontal stance. All four views are this one FRONT view. The ONLY part looking toward the right is the turned muzzle and upper neck. No side view, no rump or tail to the left, no turntable progression between frames.”
