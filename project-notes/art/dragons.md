@@ -16,7 +16,9 @@ Keep the approved Coppercrest proportions for Thornwing and reduce the entire sp
 
 ### Thornwing selection
 
-On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.
+On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet.
+
+Use the side-facing Right pose from the two-view Coppercrest study and the first rear-stance revision for Down, where the rear paws remain visible just behind the front legs. The approved pair is shown in the local `coppercrest-approved-stance.png` preview. Both use the same uniform scale. Game asset integration is pending.
 
 Exact built-in ImageGen prompt for the chosen preview:
 
