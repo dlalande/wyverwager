@@ -92,12 +92,11 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
       const now = performance.now();
       const run = generation;
       if (now >= wingAt - 4) {
-        wingAt = now + randomDelay(60_000, 120_000);
-        nodAt = now + randomDelay(9_000, 19_000);
-        await sequence(idle, [["folded", 410], ["stroke", 140], [null, 200]]);
+        wingAt = now + randomDelay(30_000, 60_000);
+        await sequence(idle, [["folded", 820], ["stroke", 280], [null, 400]]);
       } else {
-        nodAt = now + randomDelay(9_000, 19_000);
-        await sequence(idle, [["lift", 620], [null, 300]]);
+        nodAt = now + randomDelay(5_000, 30_000);
+        await sequence(idle, [["lift", 1_860], [null, 900]]);
       }
       if (run === generation) schedule();
     }, Math.max(0, Math.min(wingAt, nodAt) - performance.now()));
@@ -109,8 +108,9 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     if (!casting) stop();
     idle = actor;
     if (actor && !wingAt) {
-      wingAt = performance.now() + randomDelay(60_000, 120_000);
-      nodAt = performance.now() + randomDelay(5_000, 12_000);
+      const now = performance.now();
+      wingAt = now + randomDelay(30_000, 60_000);
+      nodAt = now + randomDelay(5_000, 30_000);
     }
     schedule();
   }
@@ -142,7 +142,6 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     await sequence(actor, [["folded", 90], ["cast-up", 100], ["cast", 340], ["cast-up", 75], ["stroke", 110]]);
     if (run === generation) {
       casting = false;
-      nodAt = performance.now() + randomDelay(9_000, 19_000);
       schedule();
     }
   }

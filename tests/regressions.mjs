@@ -496,7 +496,7 @@ for (const direction of ["west", "north"]) {
       assert(!thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
         "Thornwing should hold its scale at rest");
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
-        "Thornwing did not lift its head", 14_000);
+        "Thornwing did not lift its head", 33_000);
       find("#explode").click();
       find('#rival-board button[aria-label="A1, unrevealed"]').click();
       const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");
