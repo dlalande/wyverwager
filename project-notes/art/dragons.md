@@ -6,6 +6,16 @@ The December 10 pose studies were rejected. Review one footprint at a time with 
 
 Create a distinct opponent dragon for each footprint and give each design a range of color variants. Randomize the colors so a visible scale color cannot identify the underlying footprint. The variant count and exact palettes are open.
 
+### Thornwing selection
+
+On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.
+
+Exact built-in ImageGen prompt for the chosen preview:
+
+```text
+Use case: stylized-concept. Design a completely original dragon as a visual option for Wyverwager's smallest chesslike battlefield unit. Generate one single standing animal in this image. Its four feet and torso ground projection fit two square cells adjacent in a straight line. Body compact enough for two cells, visible three-dimensional anatomy with four planted legs, exactly two wings and one head. The wings, head and tail can extend beyond the footprint. Camera about 45 degrees down from the near side, showing head and right flank, head aimed to the right and slightly toward viewer. Show the whole dragon and all wing tips. Render with lifelike, natural scale textures and real reptilian anatomy in warm oblique daylight like a creature in a realistic high fantasy valley. Dark, quiet olive-gray ground and backdrop; a simple two-cell outline on the grass under the body for scale. No rocks, other animals, decorative layout elements, or added text. The only caption is “2 — Coppercrest” at the bottom. Design direction: A compact rust-copper dragon with long springy legs, a narrow raptor-like muzzle and two tall backward horns, a flexible upright neck, and two high-open wings with dark ruby membranes. This is the most vertical silhouette. A short tapered tail.
+```
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
