@@ -1,5 +1,12 @@
 import { DRAGON_ROSTER } from "@wyverwager/game-core";
 import type { Direction, DragonId, Placement } from "@wyverwager/game-core";
+import { embercrestSprites } from "./embercrest-sprites.js";
+
+type StandingDragon = {
+  source: string;
+  mouth: readonly [number, number];
+  bounds?: readonly [number, number, number, number];
+};
 
 // Muzzle positions, normalized to the trimmed sprite, for spell origins.
 const mouths: Record<DragonId, Record<Direction, readonly [number, number]>> = {
@@ -10,8 +17,14 @@ const mouths: Record<DragonId, Record<Direction, readonly [number, number]>> = {
   dusk: { east: [.014, .235], south: [.331, .134], west: [.978, .152], north: [.425, .512] },
 };
 
-export function standingDragon({ dragon, direction, shape }: Placement) {
+export function standingDragon({ dragon, direction, shape }: Placement, playerArt: boolean): StandingDragon | undefined {
   if (DRAGON_ROSTER.find(({ id }) => id === dragon)?.shape !== shape) return undefined;
+  if (playerArt && dragon === "ember") {
+    return {
+      source: new URL(`./assets/embercrest-rig-${direction}.png`, import.meta.url).href,
+      ...embercrestSprites[direction],
+    };
+  }
   return {
     source: new URL(`./assets/standing-${dragon}-${direction}.png`, import.meta.url).href,
     mouth: mouths[dragon][direction],

@@ -210,6 +210,7 @@ export function embercrest(pose) {
   ]);
   return {
     vertices: mesh.buffer, legs, headFacing: [1, 0, 0],
+    mouth: add(neckEnd, [.284, -.063, .053]),
     cells: occupied.map(([x, z]) => yaw([x, 0, z], angle)),
     chest: shoulders, hips, bend: yaw([-.40, 0, .32], angle),
   };

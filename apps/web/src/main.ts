@@ -452,7 +452,9 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
   portrait.className = "dragon-card-portrait";
   portrait.alt = "";
   portrait.draggable = false;
-  portrait.src = dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
+  portrait.src = dragon.id === "ember"
+    ? new URL("./assets/embercrest-rig-portrait.png", import.meta.url).href
+    : dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
   portrait.toggleAttribute("data-mirrored", dragon.id === "thorn" || dragon.id === "frost");
   const name = document.createElement("strong");
   name.textContent = dragon.name;
@@ -581,7 +583,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const art: DragonSprite | undefined = fallen ? { source: placement.dragon + fallenSuffix }
       : dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
-    const standing = fallen ? undefined : standingDragon(placement);
+    const standing = fallen ? undefined : standingDragon(placement, layer !== rivalDragonArt);
 
     const rows = cells.map(cell => cell.row);
     const columns = cells.map(cell => cell.column);
@@ -614,6 +616,13 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
       angle,
       mirror,
     };
+    if (standing?.bounds) {
+      const [x, y, spriteWidth, spriteHeight] = standing.bounds;
+      pose.x = left + width / 2 + x + spriteWidth / 2;
+      pose.y = top + height / 2 + y + spriteHeight / 2;
+      pose.width = spriteWidth;
+      pose.height = spriteHeight;
+    }
     sprite.style.left = pose.x * cellPercent + "%";
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";

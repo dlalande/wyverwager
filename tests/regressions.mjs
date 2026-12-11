@@ -252,6 +252,10 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const begin = find("#begin");
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
+    const embercrest = find('.own .dragon-art-layer img[data-dragon="ember"]');
+    assert(new URL(embercrest.src).pathname.endsWith("/embercrest-rig-west.png"),
+      "The player’s Embercrest should use the registered Right sprite");
+    await embercrest.decode();
     const duskCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
     assert(duskCells.join() === "H7,I7,J7,H8,J8", "Duskfang should land with the same three-across-top footprint");
     const startIcon = begin.querySelector("img");
