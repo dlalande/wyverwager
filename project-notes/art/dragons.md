@@ -10,6 +10,8 @@ Judge all rotations against the current Verdant Valley gameplay projection. The 
 
 For the player's dragons, all four poses look toward the opponent on screen right. Right looks straight ahead. Up and Down turn the head right. Left looks back over its shoulder and may turn its shoulders slightly while keeping its planted feet in the correct cells. The rotation labels refer to the body and footprint.
 
+Start the next review with Thornwing alone. Size the roster progressively from the two-cell dragon to the five-cell dragon. Thornwing's front and rear paws must fit inside their respective cells in every rotation. For the scale proof, place transparent art on the projected gameplay grid and position the paw contacts explicitly. Use the current larger dragons as scale references while their new designs are pending.
+
 ### Thornwing selection
 
 On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.
