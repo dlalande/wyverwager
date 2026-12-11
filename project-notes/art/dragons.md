@@ -36,6 +36,12 @@ Keep **1 Right** from the original numbered rotation sheet as the approved full-
 
 Latest adjustments use screen directions. In **1 Right**, aim the screen-left rear toes farther right. In **2 Down**, turn the screen-right rear toes to the left. In **3 Left**, align the hindquarters from far to near with a hind leg on each side of the spine. In **4 Up**, bring the hind legs closer beneath the pelvis and reduce their outward spread.
 
+### Embercrest rig study
+
+The rotation study uses a single procedural 3D body and paired leg chains instead of independently painted views. The torso and hip placement rotate together, with independent head aim and per-pose rear foot bearings. The preview projects the model onto the player's Verdant Valley grid and can show the hip, knee, hock, and paw joints. This is the anatomy and scale study for issue #4. The game still uses the current battlefield sprites.
+
+Run `node scripts/art/preview-embercrest.mjs dist/embercrest-rig.html` to generate a standalone browser preview. The script checks the four L footprints against the game rules, verifies the bend cell, and checks that both pairs of paws and claw tips fit their end cells. The model is defined in `scripts/art/embercrest-rig.mjs`. The study uses procedural geometry and materials, with no generated raster art.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
