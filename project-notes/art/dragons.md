@@ -32,6 +32,8 @@ The five winged L-shaped concepts were rejected. The tight turns made the bodies
 
 Embercrest needs all four player rotations because the missing corner changes with each turn. Keep the muzzle aimed toward the opponent on screen right in every pose. In the Left pose, show the neck rising from the left shoulders before the head turns back to the right. In the Up pose, carry the rib cage through the near-right cell, with the chest in the far-right cell and the hips in the near-left cell. The local `embercrest/four-rotations.png` study shows the four footprints on the Verdant Valley projection.
 
+Use the Up pose as the anatomy reference for Embercrest's hind feet. The rear toes splay outward in opposite directions, with each paw planted under its own hip. Carry that stance into Right, Down, and Left while keeping both paws inside the hindquarter cell.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
