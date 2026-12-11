@@ -20,8 +20,8 @@ const rightContactShadow = `<style id="thornwing-contact-shadow">
       radial-gradient(ellipse 1.5% 1% at 46.04% 9.88%, #14181095, transparent),
       radial-gradient(ellipse 1.3% 1% at 48.84% 8.74%, #14181081, transparent),
       radial-gradient(ellipse 6.5% 2.8% at 49.45% 9.62%, #171b12a8, #171b124c 60%, transparent),
-      radial-gradient(ellipse 5% 2.4% at 43.2% 10.2%, #171b1238, #171b121e 55%, transparent),
-      radial-gradient(ellipse 4% 1.8% at 55.2% 9.1%, #171b122e, #171b1218 55%, transparent);
+      radial-gradient(ellipse 5% 2.4% at 43.2% 10.2%, #171b1260, #171b1233 55%, transparent),
+      radial-gradient(ellipse 4% 1.8% at 55.2% 9.1%, #171b124e, #171b1229 55%, transparent);
   }
 </style>`;
 
