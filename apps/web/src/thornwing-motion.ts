@@ -93,7 +93,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
       const run = generation;
       if (now >= wingAt - 4) {
         wingAt = now + randomDelay(30_000, 60_000);
-        await sequence(idle, [["folded", 820], ["stroke", 280], [null, 400]]);
+        await sequence(idle, [["half-fold", 230], ["folded", 590], ["stroke", 280], [null, 400]]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
         await sequence(idle, [["lift", 1_860], [null, 900]]);
