@@ -15,11 +15,11 @@ const rightContactShadow = `<style id="thornwing-contact-shadow">
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 1.5% 1% at 51.16% 10.64%, #14181059, transparent),
-      radial-gradient(ellipse 1.3% 1% at 52.77% 9.66%, #1418104d, transparent),
-      radial-gradient(ellipse 1.5% 1% at 46.04% 9.88%, #14181059, transparent),
-      radial-gradient(ellipse 1.3% 1% at 48.84% 8.74%, #1418104d, transparent),
-      radial-gradient(ellipse 6.5% 2.8% at 49.45% 9.62%, #171b1247, #171b121c 60%, transparent);
+      radial-gradient(ellipse 1.5% 1% at 51.16% 10.64%, #14181072, transparent),
+      radial-gradient(ellipse 1.3% 1% at 52.77% 9.66%, #14181063, transparent),
+      radial-gradient(ellipse 1.5% 1% at 46.04% 9.88%, #14181072, transparent),
+      radial-gradient(ellipse 1.3% 1% at 48.84% 8.74%, #14181063, transparent),
+      radial-gradient(ellipse 6.5% 2.8% at 49.45% 9.62%, #171b125d, #171b1226 60%, transparent);
   }
 </style>`;
 
