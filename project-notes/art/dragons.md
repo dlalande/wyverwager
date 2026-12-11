@@ -22,7 +22,7 @@ The player's living Thornwing uses `thornwing-coppercrest-west.png` for Right an
 
 #### Thornwing motion frames
 
-The Right duel preview has an experimental soft ground shadow with darker contact points under the four paws. The effect lives in the preview generator pending approval for gameplay.
+The Right duel preview has an experimental ground shadow with four paw contact points, a darker belly shadow, and two faint, broad wing shadows. The effect lives in the preview generator pending approval for gameplay.
 
 Center the Down pose’s four paw contacts left to right across the shared edge of its two cells. Apply the same horizontal correction to the standing sprite, motion frames, and spell origin.
 
