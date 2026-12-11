@@ -77,6 +77,9 @@
   .keep-stage:not([data-placement]) .dragon-art-layer img.living-dragon:where(:not(.dragon-wound-flinch)) {
     animation: dragon-idle 4.8s ease-in-out var(--dragon-idle-offset) infinite;
   }
+  .keep-stage:not([data-placement]) .dragon-art-layer img.living-dragon.thornwing-sprite:where(:not(.dragon-wound-flinch)) {
+    animation-name: thornwing-idle;
+  }
   .keep-stage .dragon-art-layer img.dragon-wound-flinch {
     animation: dragon-wound-flinch .42s ease-out;
   }
@@ -85,6 +88,10 @@
 @keyframes dragon-idle {
   0%, 100% { transform: none; }
   47% { transform: translateY(-.8px) scale(1.012, 1.025); }
+}
+@keyframes thornwing-idle {
+  0%, 100% { transform: none; }
+  46% { transform: scale(1.014, 1.035) skewX(-.45deg); }
 }
 @keyframes dragon-wound-flinch {
   0%, 100% { transform: none; }

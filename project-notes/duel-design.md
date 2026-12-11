@@ -57,6 +57,7 @@ Fireball scorches its full 2 × 2 footprint, and Blood Storm leaves a continuous
 
 - The battlefield has a dedicated standing sprite for each dragon and rotation. During placement, colored cell outlines show the exact footprint under the artwork.
 - During a duel, visible living dragons have subtle idle motion. A new wound causes a brief flinch and a localized reaction at the wound.
+- Thornwing's new Right and Down sprites breathe around a paw-level pivot. When it casts, the same sprite lifts slightly during the charge and settles on release as the spell launches from its muzzle.
 - Every spell animates its caster's portrait. Meditate uses a slower green pulse and a slight bow.
 - Lightning Bolt and Fireball launch from one randomly chosen living dragon. Blood Storm and Ice Strike form above its head and move to hover over the targeted column or row. Dragon Fury sends one Fireball from each surviving dragon.
 - In Zoom mode, the camera frames both territories for a player cast so the player can see the launch and the destination. A player dragon may briefly appear through their own mist while casting. An opponent cast shows the avatar cue, followed by the attacks on the player's ground, with the casting dragon concealed.

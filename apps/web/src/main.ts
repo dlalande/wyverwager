@@ -452,10 +452,12 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
   portrait.className = "dragon-card-portrait";
   portrait.alt = "";
   portrait.draggable = false;
-  portrait.src = dragon.id === "ember"
+  portrait.src = dragon.id === "thorn"
+    ? new URL("./assets/thornwing-coppercrest-portrait.png", import.meta.url).href
+    : dragon.id === "ember"
     ? new URL("./assets/embercrest-rig-portrait.png", import.meta.url).href
     : dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
-  portrait.toggleAttribute("data-mirrored", dragon.id === "thorn" || dragon.id === "frost");
+  portrait.toggleAttribute("data-mirrored", dragon.id === "frost");
   const name = document.createElement("strong");
   name.textContent = dragon.name;
   const shape = document.createElement("span");
@@ -559,7 +561,12 @@ function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }>) {
     const sprite = casterArt.querySelector<HTMLElement>(`[data-dragon="${dragon}"]`);
     const row = sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY);
     const column = sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX);
-    return { from: battlefieldCamera.groundPoint("own", row, column), to: center(event.blasts?.[index] ?? event.cells), span };
+    return {
+      from: battlefieldCamera.groundPoint("own", row, column),
+      to: center(event.blasts?.[index] ?? event.cells),
+      span,
+      caster: sprite?.classList.contains("thornwing-sprite") ? sprite : undefined,
+    };
   });
 }
 
@@ -627,6 +634,10 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";
     sprite.style.height = pose.height * cellPercent + "%";
+    if (standing?.ground) {
+      sprite.classList.add("thornwing-sprite");
+      sprite.style.transformOrigin = standing.ground.map(point => point * 100 + "%").join(" ");
+    }
     if (standing) {
       const [mouthX, mouthY] = standing.mouth;
       sprite.dataset.mouthX = String(pose.x + (mouthX - .5) * pose.width);

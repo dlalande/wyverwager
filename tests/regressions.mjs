@@ -1,4 +1,4 @@
-import { bolt, duelFixture, finalHitFixture, footprint, meditate, saveKey } from "./duel-fixture.js";
+import { bolt, duelFixture, finalHitFixture, footprint, meditate, saveKey, thornwingCastFixture } from "./duel-fixture.js";
 
 const summary = document.querySelector("#summary");
 const results = document.querySelector("#results");
@@ -484,6 +484,25 @@ test("Safari mist reveal clears outgoing hits, preserves other cells, and surviv
     const [savedHit, savedUntouched] = await fogAlpha(savedFog, find(targetCell), find(neighborCell));
     assert(savedHit === 0 && savedUntouched === 255, "The cutout did not survive reload");
   }));
+
+for (const direction of ["west", "north"]) {
+  test(`Thornwing's ${direction} sprite breathes and casts Fireball on the board`, () =>
+    inDuel(thornwingCastFixture(direction), async ({ find, doc }) => {
+      const thorn = find("#own-board img.thornwing-sprite");
+      assert(new URL(thorn.src).pathname.endsWith("thornwing-coppercrest-" + direction + ".png"),
+        "The expected Thornwing artwork was not selected");
+      await thorn.decode();
+      if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      await waitFor(() => thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
+        "Thornwing's idle animation did not start");
+      find("#explode").click();
+      find('#rival-board button[aria-label="A1, unrevealed"]').click();
+      const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");
+      assert(fireball.getAnimations().length > 0, "The fireball was not moving");
+      assert(thorn.getAnimations().some(animation => animation.effect?.getKeyframes().some(frame => frame.scale === ".99 1.045" ||
+        frame.scale === "0.99 1.045")), "Thornwing's casting motion did not start");
+    }));
+}
 
 test("Spellcasting animates the caster before revealing impacts and keeps opponent casters hidden", () =>
   inDuel(duelFixture(), async ({ find, doc }) => {

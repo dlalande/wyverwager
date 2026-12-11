@@ -6,7 +6,14 @@ type StandingDragon = {
   source: string;
   mouth: readonly [number, number];
   bounds?: readonly [number, number, number, number];
+  ground?: readonly [number, number];
 };
+
+// Cropped sprite bounds in board cells relative to the footprint center.
+const thornwingSprites = {
+  west: { bounds: [-1.745946, -2.378378, 2.864865, 2.345946], mouth: [.637893, .298185], ground: [.582633, .925167] },
+  north: { bounds: [-1.897297, -2.189189, 2.762162, 2.335135], mouth: [.591622, .303363], ground: [.613679, .9375] },
+} as const;
 
 // Muzzle positions, normalized to the trimmed sprite, for spell origins.
 const mouths: Record<DragonId, Record<Direction, readonly [number, number]>> = {
@@ -19,6 +26,12 @@ const mouths: Record<DragonId, Record<Direction, readonly [number, number]>> = {
 
 export function standingDragon({ dragon, direction, shape }: Placement, playerArt: boolean): StandingDragon | undefined {
   if (DRAGON_ROSTER.find(({ id }) => id === dragon)?.shape !== shape) return undefined;
+  if (playerArt && dragon === "thorn" && (direction === "west" || direction === "north")) {
+    return {
+      source: new URL(`./assets/thornwing-coppercrest-${direction}.png`, import.meta.url).href,
+      ...thornwingSprites[direction],
+    };
+  }
   if (playerArt && dragon === "ember") {
     return {
       source: new URL(`./assets/embercrest-rig-${direction}.png`, import.meta.url).href,

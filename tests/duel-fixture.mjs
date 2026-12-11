@@ -6,7 +6,7 @@ export const saveKey = "wyverwager.local-duel.v" + RULES_VERSION;
 export const meditate = { type: "meditate" };
 export const bolt = (row, column) => ({ type: "firebolt", target: { row, column } });
 
-export function duelFixture({ placement = false, zoom = false } = {}) {
+export function duelFixture({ placement = false, zoom = false, reveal = false, thornDirection = "east" } = {}) {
   let state = createDuel(RULES_VERSION, 42);
   const turns = [];
   function move(player, action, options) {
@@ -20,7 +20,8 @@ export function duelFixture({ placement = false, zoom = false } = {}) {
       move(player, {
         type: "place",
         placement: {
-          dragon: dragon.id, shape: dragon.shape, direction: "east",
+          dragon: dragon.id, shape: dragon.shape,
+          direction: player === "challenger" && dragon.id === "thorn" ? thornDirection : "east",
           origin: { row: 1 + index * 2, column: player === "rival" ? 2 : 7 },
         },
       });
@@ -37,10 +38,17 @@ export function duelFixture({ placement = false, zoom = false } = {}) {
     save() {
       return JSON.stringify({
         version: state.rulesVersion, turns, bottleSeed: state.bottleSeed, placementStarted: true,
-        opponentName: "Aelric Thorn", viewOptions: { territoryRevealed: false, zoomEnabled: zoom },
+        opponentName: "Aelric Thorn", viewOptions: { territoryRevealed: reveal, zoomEnabled: zoom },
       });
     },
   };
+}
+
+export function thornwingCastFixture(direction) {
+  const duel = duelFixture({ zoom: true, reveal: true, thornDirection: direction });
+  const others = Object.values(duel.state.sides.challenger.placements).filter(({ dragon }) => dragon !== "thorn");
+  for (const { row, column } of others.flatMap(footprint)) duel.round(meditate, bolt(row, column));
+  return duel;
 }
 
 export function finalHitFixture(winner) {

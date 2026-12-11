@@ -1,7 +1,7 @@
 import type { AttackSpell, BattleEvent } from "@wyverwager/game-core";
 
 type Point = { x: number; y: number };
-type Trajectory = { from: Point; to: Point; span?: { first: Point; last: Point } };
+type Trajectory = { from: Point; to: Point; span?: { first: Point; last: Point }; caster?: HTMLElement };
 
 const CAST_COLOR: Record<AttackSpell | "meditate", string> = {
   firebolt: "#a1d9ff",
@@ -64,7 +64,7 @@ export function createSpellCasting(layer: HTMLElement, playerHud: HTMLElement, r
       { transform: "none", filter: "none" },
     ], duration);
 
-    const effects = trajectories.flatMap(({ from, to, span }, index) => {
+    const effects = trajectories.flatMap(({ from, to, span, caster }, index) => {
       const delay = index * 38;
       const charge = effect("cast-charge", from, color);
       const charging = animate(charge, [
@@ -85,7 +85,16 @@ export function createSpellCasting(layer: HTMLElement, playerHud: HTMLElement, r
           opacity: 1, scale: 1.08, offset: .58 },
         { ...position(destination), opacity: storm ? .8 : .3, scale: storm ? 1.65 : .7 },
       ], storm ? 620 : spell === "firebolt" ? 400 : 570, 220 + delay);
-      if (!span) return [charging, flight];
+      const motionCues = [charging, flight];
+      if (caster) {
+        motionCues.push(animate(caster, [
+          { scale: "1" },
+          { scale: ".99 1.045", offset: .34 },
+          { scale: "1.035 .975", offset: .55 },
+          { scale: "1" },
+        ], 640, delay));
+      }
+      if (!span) return motionCues;
 
       const hover = effect("cast-storm cast-storm-line", destination, color);
       const dx = span.last.x - span.first.x;
@@ -97,7 +106,7 @@ export function createSpellCasting(layer: HTMLElement, playerHud: HTMLElement, r
         { opacity: 1, scale: "1 1", offset: .55 },
         { opacity: 0, scale: "1.03 .9" },
       ], 470, 760 + delay);
-      return [charging, flight, hovering];
+      return [...motionCues, hovering];
     });
     await Promise.all([cue, ...effects]);
     if (cast === generation) clear();
