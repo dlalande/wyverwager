@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 test("the running preview serves new assets after a rebuild", { timeout: 10000 }, async t => {
   const directory = mkdtempSync(join(tmpdir(), "wyverwager-preview-test-"));
@@ -62,4 +63,23 @@ test("the running preview serves new assets after a rebuild", { timeout: 10000 }
   assert.equal(stale.headers.get("content-type"), "image/webp");
   assert.deepEqual(await stale.arrayBuffer(), await current.arrayBuffer());
   assert.equal((await fetch(new URL(oldSprite.replace("dragon.webp", "missing.webp"), origin))).status, 404);
+});
+
+test("Thornwing duel previews use the regular game build for both poses", t => {
+  const directory = mkdtempSync(join(tmpdir(), "wyverwager-thornwing-preview-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const module = "./build/aaaaaaaaaaaaaaaa/apps/web/src/main.js";
+  writeFileSync(join(directory, "index.html"),
+    `<head><script type="module" src="${module}"></script>  <meta name="offline-build" content="true">\n</head>`);
+  const script = fileURLToPath(new URL("../scripts/art/preview-thornwing.mjs", import.meta.url));
+  execFileSync(process.execPath, [script, directory]);
+  for (const [name, direction] of [["right", "west"], ["down", "north"]]) {
+    const markup = readFileSync(join(directory, `thornwing-duel-${name}.html`), "utf8");
+    assert.equal(markup.match(/type="module" src="([^"]+)"/)?.[1], module);
+    const [[, save]] = JSON.parse(markup.match(/const scratch = new Map\((.*)\);/)[1]);
+    const thornwing = JSON.parse(save).turns.find(({ player, move }) =>
+      player === "challenger" && move.placement?.dragon === "thorn");
+    assert.equal(thornwing?.move.placement.direction, direction);
+    assert.doesNotMatch(markup, /offline-build/);
+  }
 });
