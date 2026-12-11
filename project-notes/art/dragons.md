@@ -34,6 +34,8 @@ Embercrest needs all four player rotations because the missing corner changes wi
 
 Keep **1 Right** from the original numbered rotation sheet as the approved full-body reference. The later replacement was rejected because both hind legs appeared to attach on the same side. In **2 Down**, **3 Left**, and **4 Up**, preserve one hind leg attached to each side of the pelvis as in **1 Right**. Use the approved hind-leg close-up as a secondary reference for joint and paw alignment. Check each rotation at a common scale on the gameplay projection, with the paws inside their end cells and the torso passing through the bend cell.
 
+Latest adjustments use screen directions. In **1 Right**, aim the screen-left rear toes farther right. In **2 Down**, turn the screen-right rear toes to the left. In **3 Left**, align the hindquarters from far to near with a hind leg on each side of the spine. In **4 Up**, bring the hind legs closer beneath the pelvis and reduce their outward spread.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
