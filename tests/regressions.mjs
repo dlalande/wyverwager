@@ -495,8 +495,12 @@ for (const direction of ["west", "north"]) {
       if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       assert(!thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
         "Thornwing should hold its scale at rest");
-      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
+      const lift = await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
         "Thornwing did not lift its head", 33_000);
+      if (direction === "west") {
+        assert(doc.defaultView.getComputedStyle(lift).clipPath === "inset(0px 16% 0px 0px)",
+          "The right-facing head lift must crop the neighboring atlas sliver");
+      }
       find("#explode").click();
       find('#rival-board button[aria-label="A1, unrevealed"]').click();
       const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");

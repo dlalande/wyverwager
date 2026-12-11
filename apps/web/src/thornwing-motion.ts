@@ -56,7 +56,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   function show(actor: Actor, name: FrameName) {
     const sprite = texture(actor.direction, name);
     if (!sprite.complete || !sprite.naturalWidth || !actor.sprite.isConnected) return;
-    const [x, y, width, height] = thornwingFrames[actor.direction][name].bounds;
+    const frame = thornwingFrames[actor.direction][name];
+    const [x, y, width, height] = frame.bounds;
     const percent = 100 / BOARD_SIZE;
     moving = actor;
     sprite.alt = "";
@@ -66,6 +67,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     sprite.style.top = (actor.center.row + y + height / 2) * percent + "%";
     sprite.style.width = width * percent + "%";
     sprite.style.height = height * percent + "%";
+    sprite.style.clipPath = "clipPath" in frame ? frame.clipPath : "";
     if (overlay !== sprite) {
       actor.sprite.after(sprite);
       overlay?.remove();

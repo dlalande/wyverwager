@@ -4,7 +4,8 @@ export const thornwingFrames = {
     "half-fold": { bounds: [-1.621622,-2.572973,2.632432,2.664865] },
     folded: { bounds: [-1.702703,-2.767568,2.881081,2.837838] },
     stroke: { bounds: [-1.902703,-2.87027,3.221622,3] },
-    lift: { bounds: [-1.940541,-2.848649,3.167568,2.945946] },
+    // A sliver of the next atlas tile sits beyond the transparent right gutter.
+    lift: { bounds: [-1.940541,-2.848649,3.167568,2.945946], clipPath: "inset(0 16% 0 0)" },
     "cast-up": { bounds: [-1.654054,-2.767568,2.654054,2.686486] },
     cast: { bounds: [-1.827027,-2.810811,2.945946,2.816216], mouth: [0.054719,-2.308419] },
   },
