@@ -588,6 +588,7 @@ async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }
 
 function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: PlayerView["incoming"], seed: number, concealed = false) {
   const cellPercent = 100 / BOARD_SIZE;
+  let thornwingShadow: HTMLElement | undefined;
   const impacts = new Map(reveals.map(({ cell, impact }) => [cellKey(cell), impact]));
   const event = animatedEvent;
   const attacking = event?.type === "attack" && (event.player === "rival" ? layer === ownDragonArt : layer === rivalDragonArt);
@@ -664,12 +665,23 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
       : undefined;
     if (standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
       sprite.classList.add("thornwing-sprite");
-      thornwingMotion.register(sprite, placement.direction, { row: top + height / 2, column: centerColumn }, woundLayer);
+      const center = { row: top + height / 2, column: centerColumn };
+      thornwingMotion.register(sprite, placement.direction, center, woundLayer);
+      if (layer === ownDragonArt && !concealed) {
+        thornwingShadow = document.createElement("span");
+        thornwingShadow.className = "thornwing-ground-shadow";
+        thornwingShadow.dataset.direction = placement.direction;
+        thornwingShadow.setAttribute("aria-hidden", "true");
+        thornwingShadow.style.left = center.column * cellPercent + "%";
+        thornwingShadow.style.top = center.row * cellPercent + "%";
+        thornwingShadow.style.width = thornwingShadow.style.height = 4 * cellPercent + "%";
+      }
     }
     if (!woundLayer) return [sprite];
     woundLayer.classList.toggle("dragon-wound-flinch", flinching);
     return concealed ? [woundLayer] : [sprite, woundLayer];
   });
+  if (thornwingShadow) artwork.unshift(thornwingShadow);
   layer.replaceChildren(...artwork);
 }
 

@@ -22,7 +22,7 @@ The player's living Thornwing uses `thornwing-coppercrest-west.png` for Right an
 
 #### Thornwing motion frames
 
-The Right duel preview has an experimental ground shadow with four paw contact points, a darker belly shadow, and two faint, broad wing shadows. The effect lives in the preview generator pending approval for gameplay.
+The player’s living Thornwing casts a ground shadow in both Right and Down poses, with four darker paw contacts, a dark belly shadow, and soft wing shadows. The four-cell shadow layer follows the footprint during placement and stays on the ground through idle and casting frames. The shadow disappears while Thornwing is concealed by mist or during summoning.
 
 Center the Down pose’s four paw contacts left to right across the shared edge of its two cells. Apply the same horizontal correction to the standing sprite, motion frames, and spell origin.
 

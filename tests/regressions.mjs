@@ -491,12 +491,18 @@ for (const direction of ["west", "north"]) {
       const thorn = find("#own-board img.thornwing-sprite");
       assert(new URL(thorn.src).pathname.endsWith("thornwing-coppercrest-" + direction + ".png"),
         "The expected Thornwing artwork was not selected");
+      const shadow = find("#own-board .thornwing-ground-shadow");
+      assert(shadow?.dataset.direction === direction, "The ground shadow should match Thornwing’s orientation");
+      const shadowStyle = doc.defaultView.getComputedStyle(shadow);
+      assert(shadowStyle.backgroundImage.includes("radial-gradient") && shadowStyle.pointerEvents === "none",
+        "The shadow should render without intercepting grid input");
       await thorn.decode();
       if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       assert(!thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
         "Thornwing should hold its scale at rest");
       const lift = await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
         "Thornwing did not lift its head", 33_000);
+      assert(shadow.isConnected, "The ground shadow should stay in place during the head lift");
       if (direction === "west") {
         assert(doc.defaultView.getComputedStyle(lift).clipPath === "inset(0px 16% 0px 0px)",
           "The right-facing head lift must crop the neighboring atlas sliver");

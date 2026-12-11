@@ -496,6 +496,39 @@ p, h1, h2, h3 { margin: 0; }
   translate: -50% -50%;
   filter: brightness(1.26) saturate(1.21) drop-shadow(1px 2px 1px #070b07c9);
 }
+.thornwing-ground-shadow {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* Paw contacts and ground shadows in a four-cell square around the footprint. */
+  --front-near: 54.06% 49.74%;
+  --front-far: 59.7% 46.31%;
+  --rear-near: 36.14% 47.08%;
+  --rear-far: 45.94% 43.09%;
+  --belly: 48.08% 46.17%;
+  --belly-radius: 22.75% 9.8%;
+  --wing-near: 26.2% 48.18%;
+  --wing-far: 68.2% 44.35%;
+  background:
+    radial-gradient(ellipse 5.25% 3.5% at var(--front-near), #14181095, transparent),
+    radial-gradient(ellipse 4.55% 3.5% at var(--front-far), #14181081, transparent),
+    radial-gradient(ellipse 5.25% 3.5% at var(--rear-near), #14181095, transparent),
+    radial-gradient(ellipse 4.55% 3.5% at var(--rear-far), #14181081, transparent),
+    radial-gradient(ellipse var(--belly-radius) at var(--belly), #171b12a8, #171b124c 60%, transparent),
+    radial-gradient(ellipse 17.5% 8.4% at var(--wing-near), #171b1282, #171b1247 55%, transparent),
+    radial-gradient(ellipse 14% 6.3% at var(--wing-far), #171b126b, #171b1239 55%, transparent);
+}
+.thornwing-ground-shadow[data-direction="north"] {
+  --front-near: 42.96% 52.24%;
+  --front-far: 50.97% 52.24%;
+  --rear-near: 39.76% 47.76%;
+  --rear-far: 51.99% 47.76%;
+  --belly: 46.42% 49.88%;
+  --belly-radius: 15% 13%;
+  --wing-near: 29.38% 53.25%;
+  --wing-far: 63.25% 47.5%;
+}
+.thornwing-ground-shadow:has(~ .thornwing-sprite[data-summoning]) { visibility: hidden; }
 .dragon-art-layer .fallen-dragon {
   object-fit: contain;
   filter: brightness(.94) saturate(.78) drop-shadow(1px 2px 1px #070b07c9);
