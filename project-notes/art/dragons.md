@@ -6,6 +6,8 @@ The December 10 pose studies were rejected. Review one footprint at a time with 
 
 Create a distinct opponent dragon for each footprint and give each design a range of color variants. Randomize the colors so a visible scale color cannot identify the underlying footprint. The variant count and exact palettes are open.
 
+Judge all rotations against the current Verdant Valley gameplay projection. The player's ground plane has horizontal row edges, receding columns that lean up toward the right, and cells foreshortened in depth. Use the game's ground projection and terrain to make the preview guides. Plant the feet on the projected occupied cells and check each rotation against the actual footprint before exporting sprites.
+
 ### Thornwing selection
 
 On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.
