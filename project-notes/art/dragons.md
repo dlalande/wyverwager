@@ -8,6 +8,8 @@ Create a distinct opponent dragon for each footprint and give each design a rang
 
 Judge all rotations against the current Verdant Valley gameplay projection. The player's ground plane has horizontal row edges, receding columns that lean up toward the right, and cells foreshortened in depth. Use the game's ground projection and terrain to make the preview guides. Plant the feet on the projected occupied cells and check each rotation against the actual footprint before exporting sprites.
 
+For the player's dragons, all four poses look toward the opponent on screen right. Right looks straight ahead. Up and Down turn the head right. Left looks back over its shoulder and may turn its shoulders slightly while keeping its planted feet in the correct cells. The rotation labels refer to the body and footprint.
+
 ### Thornwing selection
 
 On December 11, David chose option 2, **Coppercrest**, as the visual reference for the player's two-cell straight dragon. The design has a tall, lean copper-red body, an upright neck, swept horns, and high, spread ruby wings. Coppercrest is the concept label. Thornwing is the current in-game name. The approved concept is a preview in the December 10 chat, captioned “2 — Coppercrest.” Its two ground cells are a scale guide for the torso and feet. The rotation sprites have yet to be produced.
