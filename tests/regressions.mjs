@@ -514,6 +514,22 @@ for (const direction of ["west", "north"]) {
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=cast]"),
         "Thornwing did not rear up while casting");
     }));
+
+  for (const damage of ["tail", "chest", "fallen"]) {
+    test(`Thornwing renders the ${direction} ${damage} pose after replaying the hit`, () =>
+      inDuel(thornwingCastFixture(direction, damage), async ({ find }) => {
+        const sprite = find('#own-board img[data-dragon="thorn"]');
+        assert(sprite?.src.endsWith(`thornwing-${direction}-${damage}.png`), "Wrong Thornwing hit-state artwork");
+        await sprite.decode();
+        assert(sprite.classList.contains("fallen-dragon") === (damage === "fallen"), "The dead pose should render as fallen");
+        if (damage !== "fallen") {
+          assert(!find("#own-board .dragon-wounds"), "The visible wound should come from the painted sprite");
+          find("#reveal-territory").click();
+          assert(!find('#own-board img[data-dragon="thorn"]'), "The wounded sprite should not reveal the untouched cell through mist");
+          assert(find("#own-board .dragon-wounds"), "The struck cell needs its clipped view of the painted wound");
+        }
+      }));
+  }
 }
 
 test("Clicking Thornwing's visible wing outside its footprint selects the whole dragon", () =>

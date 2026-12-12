@@ -1,10 +1,17 @@
 import { BOARD_SIZE } from "@wyverwager/game-core";
 import { thornwingFrames } from "./thornwing-frames.js";
+import type { ThornwingInjury } from "./thornwing-damage.js";
 
 type Direction = keyof typeof thornwingFrames;
 type FrameName = keyof (typeof thornwingFrames)["west"];
 type Point = { row: number; column: number };
-type Actor = { sprite: HTMLImageElement; direction: Direction; center: Point; wounds?: HTMLCanvasElement };
+type Actor = { sprite: HTMLImageElement; direction: Direction; center: Point; injury?: ThornwingInjury; wounds?: HTMLCanvasElement };
+
+const wingbeats = {
+  healthy: [["half-fold", 230], ["folded", 590], ["stroke", 280], [null, 400]],
+  tail: [["tail-half-fold", 820], ["tail-stroke", 280], [null, 400]],
+  chest: [["chest-half-fold", 230], ["chest-folded", 590], ["chest-stroke", 280], [null, 400]],
+} as const;
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
@@ -31,12 +38,9 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     return textures.get(key)!;
   }
 
-  function register(sprite: HTMLImageElement, direction: Direction, center: Point, wounds?: HTMLCanvasElement) {
-    const actor = { sprite, direction, center, wounds };
+  function register(sprite: HTMLImageElement, direction: Direction, center: Point, injury?: ThornwingInjury, wounds?: HTMLCanvasElement) {
+    const actor = { sprite, direction, center, injury, wounds };
     actors.set(sprite, actor);
-    if (!reducedMotion.matches) {
-      for (const name of Object.keys(thornwingFrames[direction]) as FrameName[]) texture(direction, name);
-    }
   }
 
   function restore() {
@@ -89,19 +93,20 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
 
   function schedule() {
     if (!idle?.sprite.isConnected || casting || reducedMotion.matches) return;
+    const deadline = idle.injury === "chest" ? wingAt : Math.min(wingAt, nodAt);
     timer = window.setTimeout(async () => {
       if (!idle?.sprite.isConnected || casting || reducedMotion.matches) return;
       const now = performance.now();
       const run = generation;
-      if (now >= wingAt - 4) {
+      if (idle.injury === "chest" || now >= wingAt - 4) {
         wingAt = now + randomDelay(30_000, 60_000);
-        await sequence(idle, [["half-fold", 230], ["folded", 590], ["stroke", 280], [null, 400]]);
+        await sequence(idle, wingbeats[idle.injury ?? "healthy"]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
-        await sequence(idle, [["lift", 1_860], [null, 900]]);
+        await sequence(idle, [[idle.injury === "tail" ? "tail-lift" : "lift", 1_860], [null, 900]]);
       }
       if (run === generation) schedule();
-    }, Math.max(0, Math.min(wingAt, nodAt) - performance.now()));
+    }, Math.max(0, deadline - performance.now()));
   }
 
   function watch(sprite?: HTMLImageElement) {
@@ -114,12 +119,16 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
       wingAt = now + randomDelay(30_000, 60_000);
       nodAt = now + randomDelay(5_000, 30_000);
     }
+    if (actor && !reducedMotion.matches) {
+      for (const [name] of wingbeats[actor.injury ?? "healthy"]) if (name) texture(actor.direction, name);
+      if (actor.injury !== "chest") texture(actor.direction, actor.injury === "tail" ? "tail-lift" : "lift");
+    }
     schedule();
   }
 
   function muzzle(sprite: HTMLImageElement): Point | undefined {
     const actor = actors.get(sprite);
-    if (!actor || reducedMotion.matches) return;
+    if (!actor || actor.injury || reducedMotion.matches) return;
     const image = texture(actor.direction, "cast");
     if (!image.complete || !image.naturalWidth) return;
     const [column, row] = thornwingFrames[actor.direction].cast.mouth;
@@ -129,19 +138,22 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   async function prepare(sprite: HTMLImageElement) {
     const actor = actors.get(sprite);
     if (!actor || reducedMotion.matches) return;
-    await Promise.allSettled((Object.keys(thornwingFrames[actor.direction]) as FrameName[])
-      .map(name => texture(actor.direction, name).decode()));
+    const names: readonly FrameName[] = actor.injury
+      ? [`${actor.injury}-half-fold`, `${actor.injury}-stroke`] : ["folded", "cast-up", "cast", "stroke"];
+    await Promise.allSettled(names.map(name => texture(actor.direction, name).decode()));
   }
 
   async function cast(sprite: HTMLImageElement, delay: number) {
     const actor = actors.get(sprite);
-    if (!actor || !muzzle(sprite)) return;
+    if (!actor || reducedMotion.matches || (!actor.injury && !muzzle(sprite))) return;
     stop();
     casting = true;
     const run = generation;
     await wait(delay);
     if (run !== generation) return;
-    await sequence(actor, [["folded", 90], ["cast-up", 100], ["cast", 340], ["cast-up", 75], ["stroke", 110]]);
+    await sequence(actor, actor.injury
+      ? [[`${actor.injury}-half-fold`, 190], [`${actor.injury}-stroke`, 340], [null, 185]]
+      : [["folded", 90], ["cast-up", 100], ["cast", 340], ["cast-up", 75], ["stroke", 110]]);
     if (run === generation) {
       casting = false;
       schedule();

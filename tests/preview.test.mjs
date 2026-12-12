@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { footprint } from "./duel-fixture.mjs";
 
 test("the running preview serves new assets after a rebuild", { timeout: 10000 }, async t => {
   const directory = mkdtempSync(join(tmpdir(), "wyverwager-preview-test-"));
@@ -74,13 +75,22 @@ test("Thornwing duel previews use the regular game build for both poses", t => {
   const script = fileURLToPath(new URL("../scripts/art/preview-thornwing.mjs", import.meta.url));
   execFileSync(process.execPath, [script, directory]);
   for (const [name, direction] of [["right", "west"], ["down", "north"]]) {
-    const markup = readFileSync(join(directory, `thornwing-duel-${name}.html`), "utf8");
-    assert.equal(markup.match(/type="module" src="([^"]+)"/)?.[1], module);
-    const [[, save]] = JSON.parse(markup.match(/const scratch = new Map\((.*)\);/)[1]);
-    const thornwing = JSON.parse(save).turns.find(({ player, move }) =>
-      player === "challenger" && move.placement?.dragon === "thorn");
-    assert.equal(thornwing?.move.placement.direction, direction);
-    assert.doesNotMatch(markup, /offline-build/);
-    assert.doesNotMatch(markup, /thornwing-contact-shadow/);
+    for (const damage of ["", "tail", "chest", "fallen"]) {
+      const suffix = damage ? "-" + damage : "";
+      const markup = readFileSync(join(directory, `thornwing-duel-${name}${suffix}.html`), "utf8");
+      assert.equal(markup.match(/type="module" src="([^"]+)"/)?.[1], module);
+      const [[, save]] = JSON.parse(markup.match(/const scratch = new Map\((.*)\);/)[1]);
+      const { turns } = JSON.parse(save);
+      const thornwing = turns.find(({ player, move }) =>
+        player === "challenger" && move.placement?.dragon === "thorn").move.placement;
+      assert.equal(thornwing.direction, direction);
+      const cells = footprint(thornwing);
+      const hits = turns.flatMap(({ player, move }) => player === "rival" && move.type === "firebolt"
+        ? cells.filter(cell => cell.row === move.target.row && cell.column === move.target.column) : []);
+      const expected = damage === "fallen" ? cells : damage === "chest" ? cells.slice(0, 1) : damage === "tail" ? cells.slice(1) : [];
+      assert.deepEqual(hits, expected);
+      assert.doesNotMatch(markup, /offline-build/);
+      assert.doesNotMatch(markup, /thornwing-contact-shadow/);
+    }
   }
 });

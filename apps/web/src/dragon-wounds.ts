@@ -45,7 +45,10 @@ function woundCenter(mask: CanvasRenderingContext2D, left: number, top: number) 
   return point;
 }
 
-export function createDragonWounds(dragon: DragonId, sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number, revealSprite = false) {
+export function createDragonWounds(
+  dragon: DragonId, sprite: HTMLImageElement, pose: DragonPose, cells: Cell[], seed: number,
+  { revealSprite = false, paintedWound = false } = {},
+) {
   const canvas = boardCanvas();
   canvas.className = "dragon-wounds";
   canvas.hidden = true;
@@ -65,7 +68,7 @@ export function createDragonWounds(dragon: DragonId, sprite: HTMLImageElement, p
 
     const tile = atlas.naturalWidth / DRAGON_ROSTER.length;
     const species = DRAGON_ROSTER.findIndex(({ id }) => id === dragon);
-    for (const { row, column } of cells) {
+    for (const { row, column } of paintedWound ? [] : cells) {
       const left = column * CELL_PIXELS;
       const top = row * CELL_PIXELS;
       const point = woundCenter(mask, left, top);
@@ -100,8 +103,9 @@ export function createDragonWounds(dragon: DragonId, sprite: HTMLImageElement, p
     }
   }
 
-  if (sprite.complete && sprite.naturalWidth && atlas.complete && atlas.naturalWidth) paint();
-  else Promise.all([sprite.decode(), atlas.decode()]).then(() => {
+  const atlasReady = paintedWound || (atlas.complete && atlas.naturalWidth);
+  if (sprite.complete && sprite.naturalWidth && atlasReady) paint();
+  else Promise.all(paintedWound ? [sprite.decode()] : [sprite.decode(), atlas.decode()]).then(() => {
     if (canvas.isConnected) paint();
   }).catch(() => {});
   return canvas;

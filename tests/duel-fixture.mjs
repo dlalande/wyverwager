@@ -44,10 +44,14 @@ export function duelFixture({ placement = false, zoom = false, reveal = false, t
   };
 }
 
-export function thornwingCastFixture(direction) {
+export function thornwingCastFixture(direction, damage) {
   const duel = duelFixture({ zoom: true, reveal: true, thornDirection: direction });
-  const others = Object.values(duel.state.sides.challenger.placements).filter(({ dragon }) => dragon !== "thorn");
+  const placements = duel.state.sides.challenger.placements;
+  const others = Object.values(placements).filter(({ dragon }) => dragon !== "thorn" && (damage !== "fallen" || dragon !== "dusk"));
   for (const { row, column } of others.flatMap(footprint)) duel.round(meditate, bolt(row, column));
+  const cells = footprint(placements.thorn);
+  const hits = damage === "fallen" ? cells : damage === "chest" ? cells.slice(0, 1) : damage === "tail" ? cells.slice(1) : [];
+  for (const { row, column } of hits) duel.round(meditate, bolt(row, column));
   return duel;
 }
 

@@ -1,12 +1,15 @@
 import { DRAGON_ROSTER } from "@wyverwager/game-core";
 import type { Direction, DragonId, Placement } from "@wyverwager/game-core";
 import { embercrestSprites } from "./embercrest-sprites.js";
+import { thornwingDamage } from "./thornwing-damage.js";
+import type { ThornwingInjury } from "./thornwing-damage.js";
 
 type StandingDragon = {
   source: string;
   mouth: readonly [number, number];
   bounds?: readonly [number, number, number, number];
   columnOffset?: number;
+  clipPath?: string;
   animated?: boolean;
 };
 
@@ -16,6 +19,21 @@ const thornwingSprites = {
   // Center the four paw contacts across the shared edge of the two cells.
   north: { bounds: [-2.210811,-2.67027,3.356757,2.848649], mouth: [0.594138,0.303097], columnOffset: .143, animated: true },
 } as const;
+
+export function thornwingBattlePose({ dragon, direction }: Placement, state: ThornwingInjury | "fallen"): StandingDragon | undefined {
+  if (dragon !== "thorn" || (direction !== "west" && direction !== "north")) return undefined;
+  const art = thornwingDamage[direction][state];
+  const [left, top, width, height] = art.bounds;
+  const [column, row] = art.mouth;
+  return {
+    source: new URL(`./assets/thornwing-${direction}-${state}.png`, import.meta.url).href,
+    bounds: art.bounds,
+    mouth: [(column - left) / width, (row - top) / height],
+    columnOffset: direction === "north" ? thornwingSprites.north.columnOffset : undefined,
+    clipPath: "clipPath" in art ? art.clipPath : undefined,
+    animated: state !== "fallen",
+  };
+}
 
 // Muzzle positions, normalized to the trimmed sprite, for spell origins.
 const mouths: Record<DragonId, Record<Direction, readonly [number, number]>> = {

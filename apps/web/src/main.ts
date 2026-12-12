@@ -14,7 +14,7 @@ import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
 import { createScorchLayer } from "./scorch-marks.js";
 import { createSpellCasting } from "./spell-casting.js";
-import { standingDragon } from "./dragon-poses.js";
+import { standingDragon, thornwingBattlePose } from "./dragon-poses.js";
 import { createThornwingMotion } from "./thornwing-motion.js";
 import { dragonAt } from "./dragon-hit-test.js";
 
@@ -581,7 +581,8 @@ async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }
       from: battlefieldCamera.groundPoint("own", row, column),
       to: center(event.blasts?.[index] ?? event.cells),
       span,
-      castMotion: sprite && reared ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
+      castMotion: sprite?.classList.contains("thornwing-sprite")
+        ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
     };
   }));
 }
@@ -607,7 +608,10 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const art: DragonSprite | undefined = fallen ? { source: placement.dragon + fallenSuffix }
       : dragonArt[placement.dragon][placement.shape];
     if (!art) return [];
-    const standing = fallen ? undefined : standingDragon(placement, layer !== rivalDragonArt);
+    const damage = !wounds.length ? undefined : fallen ? "fallen"
+      : cellKey(wounds[0]) === cellKey(cells[0]) ? "chest" : "tail";
+    const damaged = layer !== rivalDragonArt && damage ? thornwingBattlePose(placement, damage) : undefined;
+    const standing = damaged ?? (fallen ? undefined : standingDragon(placement, layer !== rivalDragonArt));
 
     const rows = cells.map(cell => cell.row);
     const columns = cells.map(cell => cell.column);
@@ -652,7 +656,8 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";
     sprite.style.height = pose.height * cellPercent + "%";
-    if (standing) {
+    if (standing?.clipPath) sprite.style.clipPath = standing.clipPath;
+    if (standing && !fallen) {
       const [mouthX, mouthY] = standing.mouth;
       sprite.dataset.mouthX = String(pose.x + (mouthX - .5) * pose.width);
       sprite.dataset.mouthY = String(pose.y + (mouthY - .5) * pose.height);
@@ -660,13 +665,16 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     if (angle) sprite.style.rotate = angle + "deg";
     if (mirror) sprite.style.scale = "-1 1";
 
-    const woundLayer = wounds.length && !fallen
-      ? createDragonWounds(placement.dragon, sprite, pose, wounds, seed, concealed)
+    const woundLayer = wounds.length && !fallen && (concealed || !damaged)
+      ? createDragonWounds(placement.dragon, sprite, pose, wounds, seed, {
+        revealSprite: concealed,
+        paintedWound: Boolean(damaged),
+      })
       : undefined;
-    if (standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
+    if (!fallen && standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
       sprite.classList.add("thornwing-sprite");
       const center = { row: top + height / 2, column: centerColumn };
-      thornwingMotion.register(sprite, placement.direction, center, woundLayer);
+      thornwingMotion.register(sprite, placement.direction, center, damaged && damage !== "fallen" ? damage : undefined, woundLayer);
       if (layer === ownDragonArt && !concealed) {
         thornwingShadow = document.createElement("span");
         thornwingShadow.className = "thornwing-ground-shadow";
