@@ -4,6 +4,7 @@ import type { ThornwingInjury } from "./thornwing-damage.js";
 
 type Direction = keyof typeof thornwingFrames;
 type FrameName = keyof (typeof thornwingFrames)["west"];
+type Frame = { bounds: readonly [number, number, number, number]; clipPath?: string; nostril?: readonly [number, number] };
 type Point = { row: number; column: number };
 type Actor = { sprite: HTMLImageElement; direction: Direction; center: Point; injury?: ThornwingInjury; wounds?: HTMLCanvasElement };
 
@@ -12,6 +13,7 @@ const wingbeats = {
   tail: [["tail-half-fold", 820], ["tail-stroke", 280], [null, 400]],
   chest: [["chest-half-fold", 230], ["chest-folded", 590], ["chest-stroke", 280], [null, 400]],
 } as const;
+const rightHeadTurn = [["lift", 320], ["look-near", 620], ["lift", 200], ["look-far", 550], ["lift", 170], [null, 900]] as const;
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
@@ -21,6 +23,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   const textures = new Map<string, HTMLImageElement>();
   let idle: Actor | undefined;
   let overlay: HTMLImageElement | undefined;
+  let breath: HTMLElement | undefined;
   let moving: Actor | undefined;
   let wingAt = 0;
   let nodAt = 0;
@@ -49,6 +52,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     moving = undefined;
     overlay?.remove();
     overlay = undefined;
+    breath?.remove();
+    breath = undefined;
   }
 
   function stop() {
@@ -58,9 +63,11 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   }
 
   function show(actor: Actor, name: FrameName) {
+    const frames: Partial<Record<FrameName, Frame>> = thornwingFrames[actor.direction];
+    const frame = frames[name];
+    if (!frame) return;
     const sprite = texture(actor.direction, name);
     if (!sprite.complete || !sprite.naturalWidth || !actor.sprite.isConnected) return;
-    const frame = thornwingFrames[actor.direction][name];
     const [x, y, width, height] = frame.bounds;
     const percent = 100 / BOARD_SIZE;
     moving = actor;
@@ -71,11 +78,22 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     sprite.style.top = (actor.center.row + y + height / 2) * percent + "%";
     sprite.style.width = width * percent + "%";
     sprite.style.height = height * percent + "%";
-    sprite.style.clipPath = "clipPath" in frame ? frame.clipPath : "";
+    sprite.style.clipPath = frame.clipPath ?? "";
     if (overlay !== sprite) {
       actor.sprite.after(sprite);
       overlay?.remove();
       overlay = sprite;
+    }
+    if (frame.nostril) {
+      if (!breath) {
+        breath = document.createElement("span");
+        breath.className = "thornwing-breath";
+        breath.setAttribute("aria-hidden", "true");
+        actor.sprite.parentElement?.append(breath);
+      }
+      const [column, row] = frame.nostril;
+      breath.style.left = (actor.center.column + column) * percent + "%";
+      breath.style.top = (actor.center.row + row) * percent + "%";
     }
     actor.sprite.setAttribute("data-motion-covered", "");
     actor.wounds?.setAttribute("data-motion-covered", "");
@@ -103,7 +121,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
         await sequence(idle, wingbeats[idle.injury ?? "healthy"]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
-        await sequence(idle, [[idle.injury === "tail" ? "tail-lift" : "lift", 1_860], [null, 900]]);
+        await sequence(idle, idle.direction === "west" && !idle.injury
+          ? rightHeadTurn : [[idle.injury === "tail" ? "tail-lift" : "lift", 1_860], [null, 900]]);
       }
       if (run === generation) schedule();
     }, Math.max(0, deadline - performance.now()));
@@ -122,6 +141,10 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     if (actor && !reducedMotion.matches) {
       for (const [name] of wingbeats[actor.injury ?? "healthy"]) if (name) texture(actor.direction, name);
       if (actor.injury !== "chest") texture(actor.direction, actor.injury === "tail" ? "tail-lift" : "lift");
+      if (actor.direction === "west" && !actor.injury) {
+        texture("west", "look-near");
+        texture("west", "look-far");
+      }
     }
     schedule();
   }

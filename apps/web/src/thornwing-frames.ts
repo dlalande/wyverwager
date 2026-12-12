@@ -4,11 +4,12 @@ import { thornwingDamage } from "./thornwing-damage.js";
 export const thornwingFrames = {
   west: {
     ...thornwingDamage.west.motion,
-    "half-fold": { bounds: [-1.621622,-2.572973,2.632432,2.664865] },
-    // The folded and lift tiles both include a sliver beyond their transparent right gutter.
-    folded: { bounds: [-1.702703,-2.767568,2.881081,2.837838], clipPath: "inset(0 15% 0 0)" },
-    stroke: { bounds: [-1.902703,-2.87027,3.221622,3] },
-    lift: { bounds: [-1.940541,-2.848649,3.167568,2.945946], clipPath: "inset(0 16% 0 0)" },
+    "folded": { bounds: [-1.594595, -2.567568, 2.140541, 2.637838] },
+    "half-fold": { bounds: [-1.767568, -2.562162, 2.756757, 2.637838] },
+    lift: { bounds: [-2.124324, -2.816216, 3.4, 2.875676], nostril: [-0.079993, -2.260471] },
+    "look-far": { bounds: [-2.118919, -2.805405, 3.4, 2.87027], nostril: [-0.03603, -2.151044] },
+    "look-near": { bounds: [-2.118919, -2.816216, 3.4, 2.875676], nostril: [-0.199613, -2.233091] },
+    stroke: { bounds: [-2.086486, -2.572973, 3.486486, 2.648649] },
     "cast-up": { bounds: [-1.654054,-2.767568,2.654054,2.686486] },
     cast: { bounds: [-1.827027,-2.810811,2.945946,2.816216], mouth: [0.054719,-2.308419] },
   },

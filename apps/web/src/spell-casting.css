@@ -71,6 +71,31 @@
 
 .casting-dragon-art img { filter: brightness(1.2) drop-shadow(0 0 8px #f8b66c) drop-shadow(1px 2px 3px #17100a); }
 .dragon-art-layer [data-motion-covered] { visibility: hidden; }
+.thornwing-breath {
+  position: absolute;
+  width: 2.1%;
+  height: 1.8%;
+  pointer-events: none;
+}
+.thornwing-breath::before,
+.thornwing-breath::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #d2c9bb85, #b5ac9b45 32%, #8e877b1f 52%, transparent 74%);
+  opacity: 0;
+  animation: thornwing-breath-rise 1.35s ease-out both;
+}
+.thornwing-breath::after {
+  animation-delay: .31s;
+  animation-duration: 1.45s;
+}
+@keyframes thornwing-breath-rise {
+  0% { opacity: 0; transform: translate(-48%, -50%) scale(.22); }
+  22% { opacity: .64; }
+  60% { opacity: .38; transform: translate(28%, -115%) rotate(-18deg) scale(.92); }
+  100% { opacity: 0; transform: translate(63%, -167%) rotate(-32deg) scale(1.35); }
+}
 .keep-stage[data-placement] .own .show-grid .cell.dragon-art-cell:where(:not(.ghost, .invalid-ghost, .selected-dragon, .hovered-dragon)) {
   border-color: color-mix(in srgb, var(--dragon-color) 68%, transparent);
 }
