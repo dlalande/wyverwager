@@ -80,6 +80,7 @@
 
 .casting-dragon-art img { filter: brightness(1.2) drop-shadow(0 0 8px #f8b66c) drop-shadow(1px 2px 3px #17100a); }
 .dragon-art-layer [data-motion-covered] { visibility: hidden; }
+.thornwing-sprite[data-head-replaced] { clip-path: var(--thornwing-head-cutout); }
 .thornwing-breath {
   position: absolute;
   width: 2.9%;

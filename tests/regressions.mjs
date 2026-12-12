@@ -500,9 +500,15 @@ for (const direction of ["west", "north"]) {
       if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       assert(!thorn.getAnimations().some(animation => animation.animationName === "thornwing-idle"),
         "Thornwing should hold its scale at rest");
-      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
+      const lift = await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
         "Thornwing did not lift its head", 33_000);
       assert(shadow.isConnected, "The ground shadow should stay in place during the head lift");
+      if (direction === "north") {
+        assert(thorn.hasAttribute("data-head-replaced") && !thorn.hasAttribute("data-motion-covered"),
+          "The vertical head lift must keep the standing body and wings visible");
+        assert(doc.defaultView.getComputedStyle(lift).clipPath.startsWith("polygon("),
+          "The vertical head-lift frame must be clipped to the head");
+      }
       const breath = find("#own-board .thornwing-breath");
       assert(breath?.style.left && breath.style.top, "Thornwing’s smoke should be anchored at its muzzle");
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-near]"),

@@ -1,10 +1,15 @@
 import { BOARD_SIZE } from "@wyverwager/game-core";
-import { thornwingFrames } from "./thornwing-frames.js";
+import { thornwingFrames, verticalHeadCutout } from "./thornwing-frames.js";
 import type { ThornwingInjury } from "./thornwing-damage.js";
 
 type Direction = keyof typeof thornwingFrames;
 type FrameName = keyof (typeof thornwingFrames)["west"];
-type Frame = { bounds: readonly [number, number, number, number]; clipPath?: string; nostril?: readonly [number, number] };
+type Frame = {
+  bounds: readonly [number, number, number, number];
+  clipPath?: string;
+  nostril?: readonly [number, number];
+  headOnly?: boolean;
+};
 type Point = { row: number; column: number };
 type Actor = { sprite: HTMLImageElement; direction: Direction; center: Point; injury?: ThornwingInjury; wounds?: HTMLCanvasElement };
 
@@ -49,10 +54,12 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   function register(sprite: HTMLImageElement, direction: Direction, center: Point, injury?: ThornwingInjury, wounds?: HTMLCanvasElement) {
     const actor = { sprite, direction, center, injury, wounds };
     actors.set(sprite, actor);
+    if (direction === "north" && !injury) sprite.style.setProperty("--thornwing-head-cutout", verticalHeadCutout);
   }
 
   function restore() {
     moving?.sprite.removeAttribute("data-motion-covered");
+    moving?.sprite.removeAttribute("data-head-replaced");
     moving?.wounds?.removeAttribute("data-motion-covered");
     moving = undefined;
     overlay?.remove();
@@ -98,7 +105,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
       breath.style.left = (actor.center.column + column) * percent + "%";
       breath.style.top = (actor.center.row + row) * percent + "%";
     }
-    actor.sprite.setAttribute("data-motion-covered", "");
+    actor.sprite.toggleAttribute("data-head-replaced", Boolean(frame.headOnly));
+    actor.sprite.toggleAttribute("data-motion-covered", !frame.headOnly);
     actor.wounds?.setAttribute("data-motion-covered", "");
   }
 
