@@ -2,7 +2,7 @@
 
 ## Direction for the next roster pass
 
-The December 10 pose studies were rejected. Review one footprint at a time with David and agree on the look before making its rotation set. Vary the wing poses across the player roster, including some fully open wings. For Embercrest's three-cell L, put the shoulders in one end cell, the rib cage at the bend, and the hips and a planted hind foot in the other end cell. The tail trails from the hips.
+The December 10 pose studies were rejected. Review one footprint at a time with David and agree on the look before making its rotation set. Vary the wing poses across the player roster, including some fully open wings. For Embercrest's three-cell L, develop the basilisk pose below.
 
 Create a distinct opponent dragon for each footprint and give each design a range of color variants. Randomize the colors so a visible scale color cannot identify the underlying footprint. The variant count and exact palettes are open.
 
@@ -167,7 +167,9 @@ David rejected the paint-over versions because they still looked too much like t
 
 ### Embercrest redesign restart
 
-David selected option 1 from the new three-design sheet, a wingless jade lóng with a copper mane and tail tuft. Match the intensity of Thornwing's reds and oranges in the mane, crest, and tail tuft. The right-facing color study uses crimson shadows and vivid copper-orange highlights against jade scales. Check the selected pose on the Verdant Valley grid to establish the stance and scale for the four rotations.
+The jade lóng with a vivid copper mane and tail tuft was the selected direction for the earlier Embercrest study. David moved this design to the straight three-cell dragon, Frostscale, as a reference for its future redesign. The original attached image is saved locally as `wyverwager-handoff/references/frostscale-straight-three-cell-long-reference.png`.
+
+Embercrest's bent three-cell redesign is now a basilisk. In the right-facing pose, coil the body in the lower-left cell, lay the tail in the upper-left cell, and raise the neck and head tall from the lower-right cell. Aim the muzzle toward the opponent. The first Verdant Valley preview uses moss-green scales, an ochre belly, and copper crown spines. Review the right-facing pose before carrying the design into the other rotations.
 
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
