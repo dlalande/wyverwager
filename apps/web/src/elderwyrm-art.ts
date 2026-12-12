@@ -14,7 +14,7 @@ export function elderwyrmWoundMask(cells: readonly Cell[], hits: readonly Cell[]
 }
 
 export function elderwyrmPose({ dragon, direction, shape }: Placement, wounds = 0) {
-  if (dragon !== "ember" || direction !== "west" || shape !== "bent") return;
+  if (dragon !== "elderwyrm" || direction !== "west" || shape !== "bent") return;
   if (wounds === FALLEN) {
     return {
       source: new URL("./assets/elderwyrm-right-fallen.png", import.meta.url).href,

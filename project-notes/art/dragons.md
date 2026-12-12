@@ -159,11 +159,11 @@ Latest adjustments use screen directions. In **1 Right**, aim the screen-left re
 
 The rotation study for issue #4 uses a single procedural 3D body and paired leg chains. The torso and hip placement rotate together, with independent head aim and per-pose rear foot bearings. The preview projects the model onto the player's Verdant Valley grid and can show the hip, knee, hock, and paw joints.
 
-Run `node scripts/art/preview-embercrest.mjs dist/embercrest-rig.html` to generate a standalone browser preview. The script checks the four L footprints against the game rules, verifies the bend cell, and checks that both pairs of paws and claw tips fit their end cells. The model is defined in `scripts/art/embercrest-rig.mjs`. The study uses procedural geometry and materials, with no generated raster art.
+Run `node scripts/art/preview-elderwyrm-legacy.mjs dist/elderwyrm-legacy-rig.html` to generate a standalone browser preview of the earlier rig. The script checks the four L footprints against the game rules, verifies the bend cell, and checks that both pairs of paws and claw tips fit their end cells. The model is defined in `scripts/art/elderwyrm-legacy-rig.mjs`. The study uses procedural geometry and materials, with no generated raster art.
 
-Run `node scripts/art/render-embercrest.mjs` to export the current player-side Embercrest art. The script renders four cropped, antialiased, transparent PNGs at 148 pixels per unprojected cell. `apps/web/src/assets/embercrest-rig-<direction>.png` is indexed by the direction the body extends from the head. The visible Right, Down, Left, and Up poses map to west, north, east, and south in the game rules. `apps/web/src/embercrest-sprites.ts` records the bounds relative to the footprint center and the muzzle position for each pose. The exporter undoes the ground transform before rasterizing so the game's board projection places the paws where the rig placed them. It also exports `embercrest-rig-portrait.png` for the placement card and summoning flight.
+Run `node scripts/art/render-elderwyrm-legacy.mjs` to export the earlier player-side rig. The script renders four cropped, antialiased, transparent PNGs at 148 pixels per unprojected cell. `apps/web/src/assets/elderwyrm-legacy-rig-<direction>.png` is indexed by the direction the body extends from the head. The visible Right, Down, Left, and Up poses map to west, north, east, and south in the game rules. `apps/web/src/elderwyrm-legacy-sprites.ts` records the bounds relative to the footprint center and the muzzle position for each pose. The exporter undoes the ground transform before rasterizing so the game's board projection places the paws where the rig placed them. It also exports the earlier `elderwyrm-legacy-rig-portrait.png`.
 
-The rig sprites replace the player's living bent Embercrest views in placement and battle, including the wound mask and spell origins. The opponent and saved alternate Embercrest shapes retain their prior art, and fallen Embercrest uses the existing sprite. No ImageGen prompts were used for these exports.
+The rig sprites supplied the player's living bent dragon views in placement and battle, including the wound mask and spell origins. They now supply the rotations awaiting replacement by the Elderwyrm basilisk. No ImageGen prompts were used for these exports.
 
 David rejected the paint-over versions because they still looked too much like the rig. The separate six-view playtest now shows the pre-rig painterly Embercrest artwork alongside the larger Thornwing. Keep that painterly look for Embercrest's next art pass.
 
@@ -256,13 +256,13 @@ The `*-fallen*.webp` exports include five canonical poses and alternate straight
 
 [Issue #4](https://github.com/dlalande/wyverwager/issues/4) replaces the active board sprites with four painted views of each roster dragon. Placement cards keep their existing right-facing portraits. Earlier alternate shapes in saved duels and fallen dragons still use their existing art. Each input image was used as a species design reference for the new painted body, wings, and scales.
 
-| Dragon | ImageGen reference from `apps/web/src/assets/` |
+| Current dragon name | ImageGen reference from `apps/web/src/assets/` |
 | --- | --- |
 | Thornwing | `thornwing-side.webp` |
-| Embercrest | `embercrest-bent-right.webp` |
-| Frostscale | `frostscale-straight.webp` |
-| Elderwyrm | `elderwyrm-right.webp` |
-| Duskfang | `duskfang-v2.webp` |
+| Elderwyrm | `elderwyrm-bent-right.webp` |
+| Embercrest | `embercrest-straight.webp` |
+| Duskfang | `duskfang-right.webp` |
+| Frostscale | `frostscale-v2.webp` |
 
 Each transparent atlas is ordered east, south, west, north, reading across then down. The direction names describe where the body extends from the head. Each pose was trimmed to its silhouette and exported with a longest edge of up to 340 pixels as `apps/web/src/assets/standing-<dragon-id>-<direction>.png`. `dragon-poses.ts` records the muzzle positions for spell effects. The artwork rises behind the occupied cells while its lower edge stays anchored to the grid.
 

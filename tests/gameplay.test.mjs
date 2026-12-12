@@ -27,6 +27,7 @@ function useTestStorage(t, duel) {
     if (original) Object.defineProperty(globalThis, "localStorage", original);
     else delete globalThis.localStorage;
   });
+  return storage;
 }
 
 test("A new placement starts empty and a reload preserves only the dragons already placed", t => {
@@ -42,6 +43,17 @@ test("A new placement starts empty and a reload preserves only the dragons alrea
   session.turns.push({ player: "challenger", move });
   assert.ok(saveSession(session));
   assert.deepEqual(loadSession().state.sides.challenger.placements, { thorn: move.placement });
+});
+
+test("The renamed roster does not replay a pre-rename save", t => {
+  const duel = duelFixture();
+  const storage = useTestStorage(t, duel);
+  const previous = JSON.parse(duel.save());
+  previous.version = 6;
+  storage.delete(saveKey);
+  storage.set("wyverwager.local-duel.v6", JSON.stringify(previous));
+  assert.equal(loadSession(), null);
+  assert.ok(storage.has("wyverwager.local-duel.v6"));
 });
 
 test("Blood Storm and Ice Strike reject fully revealed lines and allow partial lines", t => {

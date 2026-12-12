@@ -6,7 +6,7 @@ import { bolt, duelFixture, footprint, meditate, saveKey } from "../../tests/due
 const output = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../../dist", import.meta.url));
 const game = readFileSync(resolve(output, "index.html"), "utf8")
   .replace('  <meta name="offline-build" content="true">\n', "");
-const placement = { dragon: "ember", shape: "bent", direction: "west", origin: { row: 7, column: 10 } };
+const placement = { dragon: "elderwyrm", shape: "bent", direction: "west", origin: { row: 7, column: 10 } };
 const parts = ["head", "coil", "tail"];
 
 function fixture(injuries, fallen = false) {
@@ -14,7 +14,7 @@ function fixture(injuries, fallen = false) {
   duel.move("challenger", { type: "place", placement });
   duel.move("challenger", { type: "ready" });
   for (const other of Object.values(duel.state.sides.challenger.placements)) {
-    if (other.dragon === "ember" || (fallen && other.dragon === "thorn")) continue;
+    if (other.dragon === "elderwyrm" || (fallen && other.dragon === "thorn")) continue;
     for (const cell of footprint(other)) duel.round(meditate, bolt(cell.row, cell.column));
   }
   for (const part of injuries) {
@@ -38,10 +38,10 @@ function preview(file, saves, variant = '""') {
 }
 
 const placementSave = JSON.parse(duelFixture({ placement: true }).save());
-placementSave.turns = placementSave.turns.filter(turn => turn.player === "rival" || ["ember", "thorn"].includes(turn.move.placement?.dragon));
+placementSave.turns = placementSave.turns.filter(turn => turn.player === "rival" || ["elderwyrm", "thorn"].includes(turn.move.placement?.dragon));
 for (const { player, move } of placementSave.turns) {
   if (player !== "challenger") continue;
-  move.placement = move.placement.dragon === "ember" ? placement
+  move.placement = move.placement.dragon === "elderwyrm" ? placement
     : { ...move.placement, direction: "west", origin: { row: 7, column: 6 } };
 }
 preview("basilisk-right-preview.html", { "": JSON.stringify(placementSave) });

@@ -642,10 +642,10 @@ p, h1, h2, h3 { margin: 0; }
   height: 100%;
 }
 .thorn { --dragon-color: #a4ce8d; }
-.ember { --dragon-color: #dfa46f; }
-.frost { --dragon-color: #88cddd; }
-.elder { --dragon-color: #b1aacd; }
-.dusk { --dragon-color: #e695ac; }
+.elderwyrm { --dragon-color: #dfa46f; }
+.embercrest { --dragon-color: #88cddd; }
+.duskfang { --dragon-color: #b1aacd; }
+.frostscale { --dragon-color: #e695ac; }
 .cell-mark { z-index: 1; pointer-events: none; }
 .dragon-head .cell-mark {
   background: var(--dragon-color);

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Embercrest rotation study</title>
+<title>Elderwyrm rotation study</title>
 <style>
   :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #eae5d7; background: #121914; }
   body { max-width: 1080px; padding: 24px clamp(12px, 3vw, 30px); margin: 0 auto; }
@@ -18,11 +18,11 @@
   footer { color: #c6c2ad; margin-top: 12px; font-size: .9rem; }
   @media (max-width: 560px) { main { grid-template-columns: 1fr; } }
 </style>
-<header><h1>Embercrest</h1><label><input type="checkbox" id="joints"> Show leg joints</label></header>
-<main aria-label="Four numbered Embercrest rotations"></main>
+<header><h1>Elderwyrm</h1><label><input type="checkbox" id="joints"> Show leg joints</label></header>
+<main aria-label="Four numbered Elderwyrm rotations"></main>
 <footer>All four views share one model and scale. Highlighted cells are the occupied footprint.</footer>
 <script type="module">
-/* EMBERCREST RIG */
+/* ELDERWYRM RIG */
 
 const layout = /* GAMEBOARD PROJECTION */ null;
 const aspect = 1.34;
@@ -178,7 +178,7 @@ const views = directions.map((direction, i) => {
   for (const canvas of layers) canvas.setAttribute("aria-hidden", "true");
   article.append(...layers, name);
   document.querySelector("main").append(article);
-  const rig = embercrest(i);
+  const rig = elderwyrm(i);
   const render = modelView(layers[1], rig);
   return { article, layers, rig, render };
 });

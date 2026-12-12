@@ -1,4 +1,4 @@
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 export const BOARD_SIZE = 14;
 export const STARTING_MANA = 10;
 export const MANA_PER_OPPONENT_MOVE = 10;
@@ -15,10 +15,10 @@ export type TargetedSpell = Exclude<AttackSpell, "dragonFury">;
 
 export const DRAGON_ROSTER = [
   { id: "thorn", name: "Thornwing", length: 2, shape: "straight" },
-  { id: "ember", name: "Elderwyrm", length: 3, shape: "bent" },
-  { id: "frost", name: "Embercrest", length: 3, shape: "straight" },
-  { id: "elder", name: "Duskfang", length: 4, shape: "square" },
-  { id: "dusk", name: "Frostscale", length: 5, shape: "u" },
+  { id: "elderwyrm", name: "Elderwyrm", length: 3, shape: "bent" },
+  { id: "embercrest", name: "Embercrest", length: 3, shape: "straight" },
+  { id: "duskfang", name: "Duskfang", length: 4, shape: "square" },
+  { id: "frostscale", name: "Frostscale", length: 5, shape: "u" },
 ] as const;
 
 export type Player = "challenger" | "rival";

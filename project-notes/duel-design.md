@@ -14,7 +14,7 @@ Each side has a 14 × 14 grid and five dragons. A dragon is killed when every ce
 | Duskfang | 4 | 2 × 2 square |
 | Frostscale | 5 | U shape |
 
-The roster has fixed shapes. Dragons retain their save identifiers when their display names change. During player placement, the straight-shaped Thornwing and Embercrest toggle between Right and Down, referring to their body orientation. The other dragons rotate through all four directions. Existing placements keep their saved directions until rotated. The default artwork orientation should look toward the opponent. Frostscale starts with three cells across the top and two below, matching the card footprint and portrait. On either board, draw dragons from back to front based on the nearest occupied row. The C# layouts supplied footprint references. The computer opponent generates its own randomized placements.
+The roster has fixed shapes. Save version 7 uses the current dragon names for the renamed dragons' gameplay identifiers and art. During player placement, the straight-shaped Thornwing and Embercrest toggle between Right and Down, referring to their body orientation. The other dragons rotate through all four directions. Existing placements keep their saved directions until rotated. The default artwork orientation should look toward the opponent. Frostscale starts with three cells across the top and two below, matching the card footprint and portrait. On either board, draw dragons from back to front based on the nearest occupied row. The C# layouts supplied footprint references. The computer opponent generates its own randomized placements.
 
 ## Spells and battlefield feedback
 

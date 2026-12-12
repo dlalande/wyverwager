@@ -1,14 +1,14 @@
 # Elderwyrm's right-facing gameplay artwork
 
-The right-facing basilisk uses the three-cell bent dragon's existing save identifier `ember`. The other directions retain the earlier art while their basilisk poses are reviewed. The board uses a 185 px-per-cell bitmap with the Verdant Valley ground projection reversed at export. The portrait uses the same artwork in camera space.
+The right-facing basilisk uses the three-cell bent dragon's save identifier `elderwyrm`. The other directions retain the earlier art while their basilisk poses are reviewed. The board uses a 185 px-per-cell bitmap with the Verdant Valley ground projection reversed at export. The portrait uses the same artwork in camera space.
 
 | Asset in `apps/web/src/assets/` | Role and source |
 | --- | --- |
-| `elderwyrm-right.png` | Approved static right-facing pose. Replaces `embercrest-rig-west.png` on the player's board. The four edits below led to the approved static output. |
-| `elderwyrm-right-motion.png` | The approved static camera-space output downsampled to 768 × 512 for head dance, rattle, healthy cast, and the placement card. The card replaces `embercrest-rig-portrait.png`. |
+| `elderwyrm-right.png` | Approved static right-facing pose. Replaces `elderwyrm-legacy-rig-west.png` on the player's board. The four edits below led to the approved static output. |
+| `elderwyrm-right-motion.png` | The approved static camera-space output downsampled to 768 × 512 for head dance, rattle, healthy cast, and the placement card. The card replaces `elderwyrm-legacy-rig-portrait.png`. |
 | `elderwyrm-right-head-motion.png` | The matching camera-space lowered head study at 768 × 512, used to cast with an injured head. |
 | `elderwyrm-right-wounded-1.png` through `elderwyrm-right-wounded-6.png` | Registered combinations of the three locally composited wound studies. Use head = 1, coil = 2, and tail = 4 as the hit bit mask. All six exports share the healthy sprite's 445 × 531 bounds. |
-| `elderwyrm-right-fallen.png` | The registered fallen study replaces the player's generic `ember-fallen.webp` for this rotation. Its source and exact prompt are recorded in [the main dragon art register](dragons.md). |
+| `elderwyrm-right-fallen.png` | The registered fallen study replaces the player's generic `elderwyrm-fallen.webp` for this rotation. Its source and exact prompt are recorded in [the main dragon art register](dragons.md). |
 
 The original full-size sources and Swift export tools are in the local `wyverwager-handoff/basilisk-preview/` directory. All prompts used the built-in ImageGen tool. The underbelly palette study was the user-supplied dark serpent with a gray-green underside. Only the accepted bytes used by gameplay are in Git.
 

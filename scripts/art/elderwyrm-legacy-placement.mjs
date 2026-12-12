@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { embercrest } from "./embercrest-rig.mjs";
+import { elderwyrm } from "./elderwyrm-legacy-rig.mjs";
 import { BOARD_SIZE, footprint } from "../../packages/game-core/src/index.ts";
 import assert from "node:assert/strict";
 
@@ -16,9 +16,9 @@ export const projection = { width, height, lean, far: edge("FAR_EDGE_WIDTH"), ne
 
 const boardCell = ([x, , z]) => ({ row: Math.floor(z + 7), column: Math.floor(x + 7) });
 export const registeredPoses = ["west", "north", "east", "south"].map((direction, i) => {
-  const rig = embercrest(i);
+  const rig = elderwyrm(i);
   const origin = boardCell(rig.chest);
-  const cells = footprint({ dragon: "ember", shape: "bent", direction, origin });
+  const cells = footprint({ dragon: "elderwyrm", shape: "bent", direction, origin });
   assert.deepEqual(rig.cells.map(boardCell), cells);
   assert.deepEqual(boardCell(rig.bend), cells[1]);
   const [rearLeft, frontLeft, rearRight, frontRight] = rig.legs;

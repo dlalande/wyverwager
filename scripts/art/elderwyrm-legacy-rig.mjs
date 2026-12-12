@@ -183,7 +183,7 @@ function face(mesh, base) {
   }
 }
 
-export function embercrest(pose) {
+export function elderwyrm(pose) {
   const angle = yawForPose(pose);
   const mesh = meshBuilder();
   const trunk = tailAndTrunk.map(([x, y, z, across, high], i) =>

@@ -207,6 +207,9 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
       "Each card should show its complete footprint");
     assert(cards().map(card => card.querySelector("strong").textContent).join() === "Thornwing,Elderwyrm,Embercrest,Duskfang,Frostscale",
       "The placement cards should follow the roster names in footprint order");
+    const portraitFiles = cards().map(card => new URL(card.querySelector("img").src).pathname.split("/").at(-1));
+    assert(portraitFiles.join() === "thornwing-coppercrest-portrait.png,elderwyrm-right-motion.png,embercrest-straight.webp,duskfang-right.webp,frostscale-v2.webp",
+      "Each portrait should stay with its dragon when display names and art paths change");
     const frostscaleTiles = [...cards()[4].querySelectorAll(".dragon-card-shape i")];
     assert(frostscaleTiles.filter(tile => tile.style.gridRowStart === "1").length === 3,
       "Frostscale’s card should show three cells in the top row");
@@ -254,14 +257,14 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const begin = find("#begin");
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
-    const elderwyrm = find('.own .dragon-art-layer img[data-dragon="ember"]');
+    const elderwyrm = find('.own .dragon-art-layer img[data-dragon="elderwyrm"]');
     assert(new URL(elderwyrm.src).pathname.endsWith("/elderwyrm-right.png"),
       "The player’s Elderwyrm should use the registered Right sprite");
     await elderwyrm.decode();
     const sprites = [...doc().querySelectorAll('.own .dragon-art-layer img[data-dragon]')];
-    assert(sprites.at(-1).dataset.dragon === "elder",
+    assert(sprites.at(-1).dataset.dragon === "duskfang",
       "The lower-row square dragon should draw in front of the dragon placed after it");
-    const frostscaleCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
+    const frostscaleCells = [...doc().querySelectorAll("#own-board button.frostscale")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
     assert(frostscaleCells.join() === "H7,I7,J7,H8,J8", "Frostscale should land with the same three-across-top footprint");
     const startIcon = begin.querySelector("img");
     const forfeit = find("#forfeit");
@@ -307,9 +310,9 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
 
 test("Cancel keeps the saved duel, and confirming Forfeit clears it across reloads", () =>
   inDuel(duelFixture({ placement: true }), async ({ find, reload, storage }) => {
-    const legacyKey = "wyverwager.local-duel.v5";
+    const legacyKey = "wyverwager.local-duel.v6";
     const legacySave = JSON.parse(storage.get(saveKey));
-    legacySave.version = 5;
+    legacySave.version = 6;
     storage.set(legacyKey, JSON.stringify(legacySave));
     const dialog = find("#confirm-home");
     const room = find("#throne-room");
@@ -323,7 +326,7 @@ test("Cancel keeps the saved duel, and confirming Forfeit clears it across reloa
     find("#forfeit").click();
     find('#confirm-home button[value="ok"]').click();
     await waitFor(() => !find("#throne-room").hidden, "OK did not return to the throne room");
-    assert(!storage.has(saveKey) && !storage.has(legacyKey), "Home did not clear current and older playable saves");
+    assert(!storage.has(saveKey) && !storage.has(legacyKey), "Home did not clear current and older saves");
     await reload();
     assert(!find("#throne-room").hidden && find("#game-interface").inert, "Reload returned to the discarded duel");
   }));

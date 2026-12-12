@@ -428,16 +428,16 @@ const dragonArt: Record<DragonId, Partial<Record<DragonShape, DragonSprite>>> = 
       },
     },
   },
-  ember: {
-    bent: { source: "embercrest-bent", west: "embercrest-bent-right" },
+  elderwyrm: {
+    bent: { source: "elderwyrm-bent", west: "elderwyrm-bent-right" },
+    straight: { source: "elderwyrm-straight" },
+  },
+  embercrest: {
     straight: { source: "embercrest-straight" },
+    bent: { source: "embercrest-bent", west: "embercrest-bent-right" },
   },
-  frost: {
-    straight: { source: "frostscale-straight" },
-    bent: { source: "frostscale-bent", west: "frostscale-bent-right" },
-  },
-  elder: { square: { source: "elderwyrm", west: "elderwyrm-right" } },
-  dusk: { u: { source: "duskfang-v2" } },
+  duskfang: { square: { source: "duskfang", west: "duskfang-right" } },
+  frostscale: { u: { source: "frostscale-v2" } },
 };
 const ownDragonArt = addBoardArt(ownBoard, "dragon-art-layer");
 const rivalDragonArt = addBoardArt(rivalBoard, "dragon-art-layer");
@@ -472,10 +472,10 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
   portrait.draggable = false;
   portrait.src = dragon.id === "thorn"
     ? new URL("./assets/thornwing-coppercrest-portrait.png", import.meta.url).href
-    : dragon.id === "ember"
+    : dragon.id === "elderwyrm"
     ? elderwyrmPortrait
     : dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
-  portrait.toggleAttribute("data-mirrored", dragon.id === "frost");
+  portrait.toggleAttribute("data-mirrored", dragon.id === "embercrest");
   const name = document.createElement("strong");
   name.textContent = dragon.name;
   const shape = document.createElement("span");
@@ -498,7 +498,7 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
     card.toggleAttribute("data-placed", isPlaced);
     if (orientation === direction) return;
     orientation = direction;
-    if (dragon.id === "dusk") {
+    if (dragon.id === "frostscale") {
       const angle = DIRECTIONS.indexOf(direction) * 90;
       portrait.style.rotate = angle + "deg";
       portrait.toggleAttribute("data-quarter-turn", angle % 180 !== 0);
