@@ -596,8 +596,11 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
   const attacking = event?.type === "attack" && (event.player === "rival" ? layer === ownDragonArt : layer === rivalDragonArt);
   const freshWounds = new Set(attacking ? event.revealed
     .filter(({ impact }) => impact === "hit" || impact === "kill").map(({ cell }) => cellKey(cell)) : []);
-  const artwork = placements.flatMap<Node>(placement => {
+  const backToFront = placements.map(placement => {
     const cells = footprint(placement);
+    return { placement, cells, frontRow: Math.max(...cells.map(cell => cell.row)) };
+  }).sort((a, b) => a.frontRow - b.frontRow);
+  const artwork = backToFront.flatMap<Node>(({ placement, cells }) => {
     const wounds = cells.filter(cell => {
       const impact = impacts.get(cellKey(cell));
       return impact === "hit" || impact === "kill";

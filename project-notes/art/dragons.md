@@ -2,7 +2,7 @@
 
 ## Direction for the next roster pass
 
-The December 10 pose studies were rejected. Review one footprint at a time with David and agree on the look before making its rotation set. Vary the wing poses across the player roster, including some fully open wings. For Embercrest's three-cell L, develop the basilisk pose below.
+The December 10 pose studies were rejected. Review one footprint at a time with David and agree on the look before making its rotation set. Vary the wing poses across the player roster, including some fully open wings. For Elderwyrm's three-cell L, develop the basilisk pose below.
 
 Create a distinct opponent dragon for each footprint and give each design a range of color variants. Randomize the colors so a visible scale color cannot identify the underlying footprint. The variant count and exact palettes are open.
 
@@ -165,15 +165,15 @@ The rig sprites replace the player's living bent Embercrest views in placement a
 
 David rejected the paint-over versions because they still looked too much like the rig. The separate six-view playtest now shows the pre-rig painterly Embercrest artwork alongside the larger Thornwing. Keep that painterly look for Embercrest's next art pass.
 
-### Embercrest redesign restart
+### Elderwyrm basilisk redesign
 
 The jade lóng with a vivid copper mane and tail tuft was the selected direction for the earlier Embercrest study. David moved this design to the straight three-cell dragon, Frostscale, as a reference for its future redesign. The original attached image is saved locally as `wyverwager-handoff/references/frostscale-straight-three-cell-long-reference.png`.
 
-Embercrest's bent three-cell redesign is now a basilisk. David approved the right-facing stance on the Verdant Valley grid. Coil the body in the lower-left cell, lay the tail in the upper-left cell, and raise the neck and head tall from the lower-right cell. Aim the muzzle toward the opponent. Use dark blue-green scales, a muted greenish-gray underside, copper crown spines, and a slightly broader head with a subtle hood. The attached serpent study informed the underside color. Review those details before carrying the design into the other rotations.
+The bent three-cell basilisk is named Elderwyrm and the 2 × 2 square dragon is named Embercrest. The historical studies above and the existing asset filenames predate the name swap. David approved the basilisk's right-facing stance on the Verdant Valley grid. Coil the body in the lower-left cell, lay the tail in the upper-left cell, and raise the neck and head tall from the lower-right cell. Aim the muzzle toward the opponent. Use dark blue-green scales, a muted greenish-gray underside, copper crown spines, and a slightly broader head with a subtle hood. The attached serpent study informed the underside color.
 
 The right-facing motion study gives the basilisk a snake-charmer sway confined to the head and upper neck, with a small swirling yellow glow over the eye during the dance. It uses Thornwing's head-lift cadence of 5–30 seconds and lasts 2.76 seconds. In place of Thornwing's wingbeat, the basilisk raises its tail, rattles it upright, and lowers it with the coil planted. This lasts 1.5 seconds and recurs every 15–40 seconds. Both can be triggered from the preview controls. After building the game, run `node wyverwager-handoff/basilisk-preview/build.mjs` from the repo root to regenerate `basilisk-right-preview.html` from the private study files.
 
-The mesh trial for a centered tail introduced a split-looking silhouette and an awkward rattle. The current preview uses a new static tail with one continuous taper and the thicker bend farther right in the upper-left cell. The head dance is available for this pose. Review the static tail before rebuilding its rattle. Add `?tail=original` to the preview URL to see the original pose and rattle.
+David approved the static tail with one continuous taper and the thicker bend farther right in the upper-left cell. The new preview rattle lifts that tail toward vertical and shakes it with a planted root. It preserves the length of each segment along the tail through the lift, shake, and settle. Add `?tail=original` to the preview URL to see the earlier pose and rattle.
 
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 

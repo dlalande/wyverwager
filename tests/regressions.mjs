@@ -237,7 +237,7 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     await waitCamera("own");
     assert(ownDragonCount() === 1 && cards()[0].hasAttribute("data-placed") && !find(".dragon-card-flight"),
       "Resuming placement should preserve the existing dragon and leave the other cards available");
-    for (const [index, target] of ["F3", "J3", "C8", "J8"].entries()) {
+    for (const [index, target] of ["F3", "J3", "C10", "J8"].entries()) {
       cards()[index + 1].click();
       if (index === 1) {
         const frostShape = cards()[2].querySelector(".dragon-card-shape");
@@ -252,10 +252,16 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     const begin = find("#begin");
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
-    const embercrest = find('.own .dragon-art-layer img[data-dragon="ember"]');
-    assert(new URL(embercrest.src).pathname.endsWith("/embercrest-rig-west.png"),
-      "The player’s Embercrest should use the registered Right sprite");
-    await embercrest.decode();
+    const elderwyrm = find('.own .dragon-art-layer img[data-dragon="ember"]');
+    assert(new URL(elderwyrm.src).pathname.endsWith("/embercrest-rig-west.png"),
+      "The player’s Elderwyrm should use the registered Right sprite");
+    await elderwyrm.decode();
+    assert(cards()[1].getAttribute("aria-label").startsWith("Elderwyrm,") &&
+      cards()[3].getAttribute("aria-label").startsWith("Embercrest,"),
+      "The bent and square placement cards should show their updated names");
+    const sprites = [...doc().querySelectorAll('.own .dragon-art-layer img[data-dragon]')];
+    assert(sprites.at(-1).dataset.dragon === "elder",
+      "The lower-row square dragon should draw in front of the dragon placed after it");
     const duskCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
     assert(duskCells.join() === "H7,I7,J7,H8,J8", "Duskfang should land with the same three-across-top footprint");
     const startIcon = begin.querySelector("img");

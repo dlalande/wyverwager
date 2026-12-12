@@ -16,7 +16,7 @@ Use Node.js 24 or newer. The build requires no dependency installation.
 
 The current playtest uses a 14 × 14 board and five dragons for each wizard. Select **Start** in the throne room to summon the crystal ball and place your dragons. The game saves the current duel in the browser so you can resume on refresh. Confirming **Forfeit** from the opponent HUD clears the save and takes you back to the throne room.
 
-During placement, Thornwing and Frostscale toggle between Right and Down. The other dragons rotate through all four directions. Embercrest has a bent three-cell footprint and Frostscale has a straight one.
+During placement, Thornwing and Frostscale toggle between Right and Down. The other dragons rotate through all four directions. Elderwyrm has a bent three-cell footprint, Frostscale has a straight one, and Embercrest occupies a 2 × 2 square.
 
 `packages/game-core` owns the rules and player-specific views. `apps/web` owns presentation, local saves, and the computer opponent.
 
