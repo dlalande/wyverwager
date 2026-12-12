@@ -533,6 +533,9 @@ p, h1, h2, h3 { margin: 0; }
   object-fit: contain;
   filter: brightness(.94) saturate(.78) drop-shadow(1px 2px 1px #070b07c9);
 }
+.dragon-art-layer .fallen-coppercrest {
+  filter: brightness(1.08) saturate(1.05) drop-shadow(1px 2px 1px #070b07c9);
+}
 .dragon-wounds {
   position: absolute;
   inset: 0;

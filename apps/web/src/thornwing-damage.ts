@@ -7,7 +7,7 @@ const northTailClip = "polygon(28% 0, 100% 0, 100% 100%, 0 100%, 0 45%, 13% 34%,
 export const thornwingDamage = {
   west: {
     chest: { bounds: [-1.951351, -2.659459, 3.124324, 2.810811], mouth: [0.518773, -0.452734] },
-    fallen: { bounds: [-0.98, -0.374355, 1.96, 0.74871], mouth: [0, 0] },
+    fallen: { bounds: [-0.98, -0.374915, 1.96, 0.749831], mouth: [0, 0] },
     tail: { bounds: [-1.567568, -2.518919, 2.481081, 2.52973], mouth: [-0.043574, -1.789714] },
     motion: {
       "chest-folded": { bounds: [-1.367568, -1.562162, 2.075676, 1.713514] },
@@ -20,7 +20,7 @@ export const thornwingDamage = {
   },
   north: {
     chest: { bounds: [-2.167568, -2.827027, 3.308108, 3.005405], mouth: [0.071664, -0.850553] },
-    fallen: { bounds: [-0.633, -0.645909, 0.98, 1.291818], mouth: [0, 0] },
+    fallen: { bounds: [-0.633, -0.646579, 0.98, 1.293158], mouth: [0, 0] },
     tail: { bounds: [-1.583784, -2.210811, 2.410811, 2.367568], mouth: [-0.26919, -1.576041], clipPath: northTailClip },
     motion: {
       "chest-folded": { bounds: [-1.167568, -2.016216, 1.551351, 2.178378] },
