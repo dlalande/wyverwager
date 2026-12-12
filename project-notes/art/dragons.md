@@ -165,6 +165,10 @@ The rig sprites replace the player's living bent Embercrest views in placement a
 
 David rejected the paint-over versions because they still looked too much like the rig. The separate six-view playtest now shows the pre-rig painterly Embercrest artwork alongside the larger Thornwing. Keep that painterly look for Embercrest's next art pass.
 
+### Embercrest redesign restart
+
+David selected option 1 from the new three-design sheet, a wingless jade lóng with a copper mane and tail tuft. Match the intensity of Thornwing's reds and oranges in the mane, crest, and tail tuft. The right-facing color study uses crimson shadows and vivid copper-orange highlights against jade scales. Check the selected pose on the Verdant Valley grid to establish the stance and scale for the four rotations.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
