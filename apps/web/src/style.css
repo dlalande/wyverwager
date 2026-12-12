@@ -536,6 +536,40 @@ p, h1, h2, h3 { margin: 0; }
 .dragon-art-layer .fallen-coppercrest {
   filter: brightness(1.08) saturate(1.05) drop-shadow(1px 2px 1px #070b07c9);
 }
+.fallen-dragon-smoke {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fallen-dragon-smoke i {
+  --puff-delay: 0s;
+  --smoke-drift: -4px;
+  position: absolute;
+  left: -6px;
+  top: -12px;
+  width: 12px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 45% 64%, #28292bd1 10%, #43464ac4 40%, #78808468 57%, transparent 75%);
+  filter: blur(.75px);
+  transform-origin: 50% 90%;
+  animation: fallen-dragon-plume 4s linear infinite;
+  animation-delay: calc(var(--puff-delay) + var(--smoke-site-delay));
+}
+.fallen-dragon-smoke i:nth-child(2) { --puff-delay: -1s; --smoke-drift: 4px; }
+.fallen-dragon-smoke i:nth-child(3) { --puff-delay: -2s; --smoke-drift: -6px; }
+.fallen-dragon-smoke i:nth-child(4) { --puff-delay: -3s; --smoke-drift: 5px; }
+@keyframes fallen-dragon-plume {
+  0% { opacity: .56; transform: translateY(0) scale(.36); }
+  28% { opacity: .78; transform: translate(calc(var(--smoke-drift) * .28), -13px) scale(.83); }
+  64% { opacity: .48; transform: translate(var(--smoke-drift), -31px) scale(1.22); }
+  100% { opacity: 0; transform: translate(calc(var(--smoke-drift) * 1.65), -50px) scale(1.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fallen-dragon-smoke i { animation: none; opacity: .45; transform: translateY(-7px) scale(.7); }
+  .fallen-dragon-smoke i:not(:first-child) { display: none; }
+}
 .dragon-wounds {
   position: absolute;
   inset: 0;

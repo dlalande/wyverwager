@@ -11,6 +11,7 @@ type StandingDragon = {
   columnOffset?: number;
   clipPath?: string;
   animated?: boolean;
+  smoke?: readonly (readonly [number, number])[];
 };
 
 // Cropped sprite bounds in board cells relative to the footprint center.
@@ -32,6 +33,7 @@ export function thornwingBattlePose({ dragon, direction }: Placement, state: Tho
     columnOffset: direction === "north" ? thornwingSprites.north.columnOffset : undefined,
     clipPath: "clipPath" in art ? art.clipPath : undefined,
     animated: state !== "fallen",
+    smoke: "smoke" in art ? art.smoke : undefined,
   };
 }
 

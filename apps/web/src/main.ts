@@ -12,6 +12,7 @@ import { createBattlefieldCamera } from "./battlefield-camera.js";
 import { verdantValley } from "./battlefields.js";
 import { createDragonWounds } from "./dragon-wounds.js";
 import type { DragonPose } from "./dragon-wounds.js";
+import { createFallenDragonSmoke } from "./dragon-smoke.js";
 import { createScorchLayer } from "./scorch-marks.js";
 import { createSpellCasting } from "./spell-casting.js";
 import { standingDragon, thornwingBattlePose } from "./dragon-poses.js";
@@ -631,7 +632,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.dataset.dragon = placement.dragon;
     sprite.toggleAttribute("data-summoning", layer === ownDragonArt && summoningDragons.has(placement.dragon));
     sprite.classList.toggle("fallen-dragon", fallen);
-    sprite.classList.toggle("fallen-coppercrest", fallen && Boolean(damaged));
+    sprite.classList.toggle("fallen-coppercrest", fallen && placement.dragon === "thorn" && Boolean(damaged));
     const flinching = wounds.some(cell => freshWounds.has(cellKey(cell)));
     sprite.classList.toggle("living-dragon", !fallen && layer === ownDragonArt);
     if (!fallen) sprite.style.setProperty("--dragon-idle-offset", -(DRAGON_ROSTER.findIndex(({ id }) => id === placement.dragon) * .81) + "s");
@@ -690,7 +691,10 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
         thornwingShadow.style.width = thornwingShadow.style.height = 4 * cellPercent + "%";
       }
     }
-    if (!woundLayer) return [sprite];
+    if (!woundLayer) {
+      const smoke = fallen && standing?.smoke ? createFallenDragonSmoke(pose, standing.smoke) : [];
+      return [sprite, ...smoke];
+    }
     woundLayer.classList.toggle("dragon-wound-flinch", flinching);
     return concealed ? [woundLayer] : [sprite, woundLayer];
   });
