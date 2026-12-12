@@ -503,14 +503,12 @@ for (const direction of ["west", "north"]) {
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=lift]"),
         "Thornwing did not lift its head", 33_000);
       assert(shadow.isConnected, "The ground shadow should stay in place during the head lift");
-      if (direction === "west") {
-        const breath = find("#own-board .thornwing-breath");
-        assert(breath?.style.left && breath.style.top, "Thornwing’s smoke should be anchored at its muzzle");
-        await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-near]"),
-          "Thornwing did not turn its head toward the camera");
-        await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-far]"),
-          "Thornwing did not turn its head back toward the opponent");
-      }
+      const breath = find("#own-board .thornwing-breath");
+      assert(breath?.style.left && breath.style.top, "Thornwing’s smoke should be anchored at its muzzle");
+      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-near]"),
+        "Thornwing did not turn its head toward the camera");
+      await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-far]"),
+        "Thornwing did not turn its head back toward the opponent");
       find("#explode").click();
       find('#rival-board button[aria-label="A1, unrevealed"]').click();
       const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");

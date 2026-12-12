@@ -13,14 +13,14 @@ const wingbeats = {
   tail: [["tail-half-fold", 820], ["tail-stroke", 280], [null, 400]],
   chest: [["chest-half-fold", 230], ["chest-folded", 590], ["chest-stroke", 280], [null, 400]],
 } as const;
-const rightHeadTurn = [["lift", 320], ["look-near", 620], ["lift", 200], ["look-far", 550], ["lift", 170], [null, 900]] as const;
+const headTurn = [["lift", 320], ["look-near", 620], ["lift", 200], ["look-far", 550], ["lift", 170], [null, 900]] as const;
+const tailHeadLift = [["tail-lift", 1_860], [null, 900]] as const;
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
 
 function wingbeatDelay(actor: Actor) {
-  return actor.direction === "west" && !actor.injury
-    ? randomDelay(25_000, 50_000) : randomDelay(30_000, 60_000);
+  return actor.injury ? randomDelay(30_000, 60_000) : randomDelay(25_000, 50_000);
 }
 
 export function createThornwingMotion(reducedMotion: MediaQueryList) {
@@ -68,9 +68,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   }
 
   function show(actor: Actor, name: FrameName) {
-    const frames: Partial<Record<FrameName, Frame>> = thornwingFrames[actor.direction];
-    const frame = frames[name];
-    if (!frame) return;
+    const frame: Frame = thornwingFrames[actor.direction][name];
     const sprite = texture(actor.direction, name);
     if (!sprite.complete || !sprite.naturalWidth || !actor.sprite.isConnected) return;
     const [x, y, width, height] = frame.bounds;
@@ -126,8 +124,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
         await sequence(idle, wingbeats[idle.injury ?? "healthy"]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
-        await sequence(idle, idle.direction === "west" && !idle.injury
-          ? rightHeadTurn : [[idle.injury === "tail" ? "tail-lift" : "lift", 1_860], [null, 900]]);
+        await sequence(idle, idle.injury === "tail" ? tailHeadLift : headTurn);
       }
       if (run === generation) schedule();
     }, Math.max(0, deadline - performance.now()));
@@ -145,10 +142,10 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     }
     if (actor && !reducedMotion.matches) {
       for (const [name] of wingbeats[actor.injury ?? "healthy"]) if (name) texture(actor.direction, name);
-      if (actor.injury !== "chest") texture(actor.direction, actor.injury === "tail" ? "tail-lift" : "lift");
-      if (actor.direction === "west" && !actor.injury) {
-        texture("west", "look-near");
-        texture("west", "look-far");
+      if (actor.injury !== "chest") {
+        for (const [name] of actor.injury === "tail" ? tailHeadLift : headTurn) {
+          if (name) texture(actor.direction, name);
+        }
       }
     }
     schedule();
