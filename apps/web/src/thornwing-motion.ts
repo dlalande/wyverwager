@@ -99,6 +99,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
         breath = document.createElement("span");
         breath.className = "thornwing-breath";
         breath.setAttribute("aria-hidden", "true");
+        breath.append(document.createElement("span"));
         actor.sprite.parentElement?.append(breath);
       }
       const [column, row] = frame.nostril;
