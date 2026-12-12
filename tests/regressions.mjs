@@ -205,11 +205,13 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
       "Placement should start with five cards, an empty board, and a disabled Start button");
     assert(cards().map(card => card.querySelectorAll(".dragon-card-shape i").length).join() === "2,3,3,4,5",
       "Each card should show its complete footprint");
-    const duskTiles = [...cards()[4].querySelectorAll(".dragon-card-shape i")];
-    assert(duskTiles.filter(tile => tile.style.gridRowStart === "1").length === 3,
-      "Duskfang’s card should show three cells in the top row");
+    assert(cards().map(card => card.querySelector("strong").textContent).join() === "Thornwing,Elderwyrm,Embercrest,Duskfang,Frostscale",
+      "The placement cards should follow the roster names in footprint order");
+    const frostscaleTiles = [...cards()[4].querySelectorAll(".dragon-card-shape i")];
+    assert(frostscaleTiles.filter(tile => tile.style.gridRowStart === "1").length === 3,
+      "Frostscale’s card should show three cells in the top row");
     assert(cards()[4].querySelector("img").style.rotate === "180deg",
-      "Duskfang’s portrait should match its starting footprint");
+      "Frostscale’s portrait should match its starting footprint");
     cards()[0].click();
     cell("A1").click();
     assert(ownDragonCount() === 0 && !find(".dragon-card-flight"), "An invalid placement summoned a dragon");
@@ -240,12 +242,12 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     for (const [index, target] of ["F3", "J3", "C10", "J8"].entries()) {
       cards()[index + 1].click();
       if (index === 1) {
-        const frostShape = cards()[2].querySelector(".dragon-card-shape");
-        const right = frostShape.innerHTML;
+        const embercrestShape = cards()[2].querySelector(".dragon-card-shape");
+        const right = embercrestShape.innerHTML;
         find("#rotate-card").click();
-        assert(frostShape.innerHTML !== right, "Frostscale should rotate to Down");
+        assert(embercrestShape.innerHTML !== right, "Embercrest should rotate to Down");
         find("#rotate-card").click();
-        assert(frostShape.innerHTML === right, "Frostscale should toggle back to Right");
+        assert(embercrestShape.innerHTML === right, "Embercrest should toggle back to Right");
       }
       cell(target).click();
     }
@@ -256,14 +258,11 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     assert(new URL(elderwyrm.src).pathname.endsWith("/elderwyrm-right.png"),
       "The player’s Elderwyrm should use the registered Right sprite");
     await elderwyrm.decode();
-    assert(cards()[1].getAttribute("aria-label").startsWith("Elderwyrm,") &&
-      cards()[3].getAttribute("aria-label").startsWith("Embercrest,"),
-      "The bent and square placement cards should show their updated names");
     const sprites = [...doc().querySelectorAll('.own .dragon-art-layer img[data-dragon]')];
     assert(sprites.at(-1).dataset.dragon === "elder",
       "The lower-row square dragon should draw in front of the dragon placed after it");
-    const duskCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
-    assert(duskCells.join() === "H7,I7,J7,H8,J8", "Duskfang should land with the same three-across-top footprint");
+    const frostscaleCells = [...doc().querySelectorAll("#own-board button.dusk")].map(tile => tile.getAttribute("aria-label").split(",")[0]);
+    assert(frostscaleCells.join() === "H7,I7,J7,H8,J8", "Frostscale should land with the same three-across-top footprint");
     const startIcon = begin.querySelector("img");
     const forfeit = find("#forfeit");
     const forfeitIcon = forfeit.querySelector("img");

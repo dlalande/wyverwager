@@ -16,9 +16,9 @@ export type TargetedSpell = Exclude<AttackSpell, "dragonFury">;
 export const DRAGON_ROSTER = [
   { id: "thorn", name: "Thornwing", length: 2, shape: "straight" },
   { id: "ember", name: "Elderwyrm", length: 3, shape: "bent" },
-  { id: "frost", name: "Frostscale", length: 3, shape: "straight" },
-  { id: "elder", name: "Embercrest", length: 4, shape: "square" },
-  { id: "dusk", name: "Duskfang", length: 5, shape: "u" },
+  { id: "frost", name: "Embercrest", length: 3, shape: "straight" },
+  { id: "elder", name: "Duskfang", length: 4, shape: "square" },
+  { id: "dusk", name: "Frostscale", length: 5, shape: "u" },
 ] as const;
 
 export type Player = "challenger" | "rival";
