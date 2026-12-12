@@ -658,7 +658,7 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     sprite.style.top = pose.y * cellPercent + "%";
     sprite.style.width = pose.width * cellPercent + "%";
     sprite.style.height = pose.height * cellPercent + "%";
-    if (standing?.clipPath) sprite.style.clipPath = standing.clipPath;
+    if (standing?.clipPath) sprite.style.setProperty("--thornwing-body-clip", standing.clipPath);
     if (standing && !fallen) {
       const [mouthX, mouthY] = standing.mouth;
       sprite.dataset.mouthX = String(pose.x + (mouthX - .5) * pose.width);

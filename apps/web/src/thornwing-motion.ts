@@ -1,5 +1,5 @@
 import { BOARD_SIZE } from "@wyverwager/game-core";
-import { thornwingFrames, verticalHeadCutout } from "./thornwing-frames.js";
+import { thornwingFrames, thornwingHeadCutouts } from "./thornwing-frames.js";
 import type { ThornwingInjury } from "./thornwing-damage.js";
 
 type Direction = keyof typeof thornwingFrames;
@@ -18,8 +18,12 @@ const wingbeats = {
   tail: [["tail-half-fold", 820], ["tail-stroke", 280], [null, 400]],
   chest: [["chest-half-fold", 230], ["chest-folded", 590], ["chest-stroke", 280], [null, 400]],
 } as const;
-const headTurn = [["lift", 320], ["look-near", 620], ["lift", 200], ["look-far", 550], ["lift", 170], [null, 900]] as const;
-const tailHeadLift = [["tail-lift", 1_860], [null, 900]] as const;
+function headTurn(injury?: ThornwingInjury) {
+  const prefix = injury ? `${injury}-` as const : "";
+  const lift = `${prefix}lift` as const;
+  return [[lift, 320], [`${prefix}look-near`, 620], [lift, 200],
+    [`${prefix}look-far`, 550], [lift, 170], [null, 900]] as const;
+}
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
@@ -54,7 +58,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
   function register(sprite: HTMLImageElement, direction: Direction, center: Point, injury?: ThornwingInjury, wounds?: HTMLCanvasElement) {
     const actor = { sprite, direction, center, injury, wounds };
     actors.set(sprite, actor);
-    if (direction === "north" && !injury) sprite.style.setProperty("--thornwing-head-cutout", verticalHeadCutout);
+    const cutout = thornwingHeadCutouts[direction][injury ?? "healthy"];
+    if (cutout) sprite.style.setProperty("--thornwing-head-cutout", cutout);
   }
 
   function restore() {
@@ -123,17 +128,17 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
 
   function schedule() {
     if (!idle?.sprite.isConnected || casting || reducedMotion.matches) return;
-    const deadline = idle.injury === "chest" ? wingAt : Math.min(wingAt, nodAt);
+    const deadline = Math.min(wingAt, nodAt);
     timer = window.setTimeout(async () => {
       if (!idle?.sprite.isConnected || casting || reducedMotion.matches) return;
       const now = performance.now();
       const run = generation;
-      if (idle.injury === "chest" || now >= wingAt - 4) {
+      if (now >= wingAt - 4) {
         wingAt = now + wingbeatDelay(idle);
         await sequence(idle, wingbeats[idle.injury ?? "healthy"]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
-        await sequence(idle, idle.injury === "tail" ? tailHeadLift : headTurn);
+        await sequence(idle, headTurn(idle.injury));
       }
       if (run === generation) schedule();
     }, Math.max(0, deadline - performance.now()));
@@ -151,10 +156,8 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     }
     if (actor && !reducedMotion.matches) {
       for (const [name] of wingbeats[actor.injury ?? "healthy"]) if (name) texture(actor.direction, name);
-      if (actor.injury !== "chest") {
-        for (const [name] of actor.injury === "tail" ? tailHeadLift : headTurn) {
-          if (name) texture(actor.direction, name);
-        }
+      for (const [name] of headTurn(actor.injury)) {
+        if (name) texture(actor.direction, name);
       }
     }
     schedule();

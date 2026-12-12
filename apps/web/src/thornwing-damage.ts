@@ -1,7 +1,8 @@
 export type ThornwingInjury = "tail" | "chest";
 
 // The seated frontal frames share the same clear space above the lowered wing.
-const northTailClip = "polygon(28% 0, 100% 0, 100% 100%, 0 100%, 0 45%, 13% 34%, 21% 28%, 25% 25%, 32% 26%, 34% 16%)";
+export const northTailOutline = "28% 0, 100% 0, 100% 100%, 0 100%, 0 45%, 13% 34%, 21% 28%, 25% 25%, 32% 26%, 34% 16%, 28% 0";
+const northTailClip = `polygon(${northTailOutline})`;
 
 // Sprite bounds and muzzle positions in cells relative to the footprint center.
 export const thornwingDamage = {
@@ -14,7 +15,6 @@ export const thornwingDamage = {
       "chest-half-fold": { bounds: [-1.637838, -1.951351, 2.518919, 2.102703] },
       "chest-stroke": { bounds: [-1.967568, -1.567568, 3.351351, 1.718919] },
       "tail-half-fold": { bounds: [-1.551351, -2.47027, 2.47027, 2.481081] },
-      "tail-lift": { bounds: [-1.567568, -2.524324, 2.497297, 2.535135] },
       "tail-stroke": { bounds: [-1.556757, -2.47027, 2.475676, 2.481081] },
     },
   },
@@ -27,7 +27,6 @@ export const thornwingDamage = {
       "chest-half-fold": { bounds: [-1.675676, -2.108108, 2.52973, 2.275676] },
       "chest-stroke": { bounds: [-2.221622, -1.956757, 3.643243, 2.124324] },
       "tail-half-fold": { bounds: [-1.583784, -2.210811, 2.405405, 2.362162], clipPath: northTailClip },
-      "tail-lift": { bounds: [-1.583784, -2.227027, 2.405405, 2.378378], clipPath: northTailClip },
       "tail-stroke": { bounds: [-1.583784, -2.210811, 2.454054, 2.362162], clipPath: northTailClip },
     },
   },
