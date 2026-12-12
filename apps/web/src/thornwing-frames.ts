@@ -3,11 +3,11 @@ import { thornwingSprites } from "./dragon-poses.js";
 
 type Bounds = readonly [number, number, number, number];
 const [headX, headY, restWidth, restHeight] = thornwingSprites.north.bounds;
-// Outline the head and upper neck on the standing sprite, keeping the wing roots outside.
+// End the head replacement above the shoulder and follow the neck's left edge.
 const verticalHead = [
   [145, -8], [221, -8], [223, 57], [245, 81], [254, 107], [239, 123],
-  [220, 129], [225, 152], [231, 174], [195, 176], [185, 153], [174, 137],
-  [167, 111], [168, 88], [159, 65], [151, 42],
+  [220, 129], [224, 146], [195, 147], [189, 137], [183, 127], [177, 116],
+  [172, 102], [168, 88], [159, 65], [151, 42],
 ];
 
 function verticalHeadClip([x, y, width, height]: Bounds, cutout = false) {
