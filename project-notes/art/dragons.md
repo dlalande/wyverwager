@@ -173,6 +173,8 @@ Embercrest's bent three-cell redesign is now a basilisk. David approved the righ
 
 The right-facing motion study gives the basilisk a snake-charmer sway confined to the head and upper neck, with a small swirling yellow glow over the eye during the dance. It uses Thornwing's head-lift cadence of 5–30 seconds and lasts 2.76 seconds. In place of Thornwing's wingbeat, the basilisk raises its tail, rattles it upright, and lowers it with the coil planted. This lasts 1.5 seconds and recurs every 15–40 seconds. Both can be triggered from the preview controls. After building the game, run `node wyverwager-handoff/basilisk-preview/build.mjs` from the repo root to regenerate `basilisk-right-preview.html` from the private study files.
 
+The current preview tests an earlier bend in the resting tail and lifts it closer to the middle of the upper-left cell. Add `?tail=original` to the preview URL to compare the approved original rattle before choosing which version to carry forward.
+
 These prompts were recovered from local art notes. See the [roster and footprints](../duel-design.md). Production sprites live in [the web asset directory](../../apps/web/src/assets/). Exact historical input images are described by role where their original files are private or unavailable. The placement cards and their summoning portraits reuse the live dragon sprites. Thornwing and Frostscale are mirrored to face right during placement and summoning. Duskfang’s portrait and summoning flight follow the card footprint rotation, with the curve at the top by default. The cards draw their footprints from the same rules as the board.
 
 ## Foundational sprite references
