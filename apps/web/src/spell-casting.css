@@ -73,8 +73,8 @@
 .dragon-art-layer [data-motion-covered] { visibility: hidden; }
 .thornwing-breath {
   position: absolute;
-  width: 2.1%;
-  height: 1.8%;
+  width: 2.9%;
+  height: 2.35%;
   pointer-events: none;
 }
 .thornwing-breath::before,
@@ -82,7 +82,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse, #d2c9bb85, #b5ac9b45 32%, #8e877b1f 52%, transparent 74%);
+  background:
+    radial-gradient(ellipse at 38% 60%, #dfd7c7a8, #c0b8a963 32%, #8e877b30 51%, transparent 71%),
+    radial-gradient(ellipse at 64% 39%, #cfc6b781, #ada49438 36%, transparent 66%);
   opacity: 0;
   animation: thornwing-breath-rise 1.35s ease-out both;
 }
@@ -92,8 +94,8 @@
 }
 @keyframes thornwing-breath-rise {
   0% { opacity: 0; transform: translate(-48%, -50%) scale(.22); }
-  22% { opacity: .64; }
-  60% { opacity: .38; transform: translate(28%, -115%) rotate(-18deg) scale(.92); }
+  22% { opacity: .82; }
+  60% { opacity: .50; transform: translate(28%, -115%) rotate(-18deg) scale(.92); }
   100% { opacity: 0; transform: translate(63%, -167%) rotate(-32deg) scale(1.35); }
 }
 .keep-stage[data-placement] .own .show-grid .cell.dragon-art-cell:where(:not(.ghost, .invalid-ghost, .selected-dragon, .hovered-dragon)) {

@@ -18,6 +18,11 @@ const rightHeadTurn = [["lift", 320], ["look-near", 620], ["lift", 200], ["look-
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
 
+function wingbeatDelay(actor: Actor) {
+  return actor.direction === "west" && !actor.injury
+    ? randomDelay(25_000, 50_000) : randomDelay(30_000, 60_000);
+}
+
 export function createThornwingMotion(reducedMotion: MediaQueryList) {
   const actors = new WeakMap<HTMLImageElement, Actor>();
   const textures = new Map<string, HTMLImageElement>();
@@ -117,7 +122,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
       const now = performance.now();
       const run = generation;
       if (idle.injury === "chest" || now >= wingAt - 4) {
-        wingAt = now + randomDelay(30_000, 60_000);
+        wingAt = now + wingbeatDelay(idle);
         await sequence(idle, wingbeats[idle.injury ?? "healthy"]);
       } else {
         nodAt = now + randomDelay(5_000, 30_000);
@@ -135,7 +140,7 @@ export function createThornwingMotion(reducedMotion: MediaQueryList) {
     idle = actor;
     if (actor && !wingAt) {
       const now = performance.now();
-      wingAt = now + randomDelay(30_000, 60_000);
+      wingAt = now + wingbeatDelay(actor);
       nodAt = now + randomDelay(5_000, 30_000);
     }
     if (actor && !reducedMotion.matches) {
