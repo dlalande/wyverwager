@@ -20,7 +20,7 @@ const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(reso
 const randomDelay = (min: number, max: number) => min + Math.random() * (max - min);
 
 function wingbeatDelay(actor: Actor) {
-  return actor.injury ? randomDelay(30_000, 60_000) : randomDelay(25_000, 50_000);
+  return actor.injury ? randomDelay(25_000, 45_000) : randomDelay(15_000, 40_000);
 }
 
 export function createThornwingMotion(reducedMotion: MediaQueryList) {

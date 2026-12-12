@@ -10,6 +10,10 @@
   background: radial-gradient(circle, #fff9dc 5%, var(--cast-color) 20%, transparent 66%);
   mix-blend-mode: screen;
 }
+.cast-mouth-flash {
+  width: 24px;
+  height: 24px;
+}
 .cast-fireball {
   width: 68px;
   height: 29px;
@@ -24,6 +28,11 @@
   background: linear-gradient(100deg, #5292ff10, #82baff, #effcff 76%, #327de3a0);
   clip-path: polygon(0 81%, 34% 42%, 41% 51%, 68% 19%, 100% 2%, 73% 42%, 58% 42%, 43% 72%, 34% 64%);
   filter: drop-shadow(0 0 6px #8ad9ff);
+}
+.cast-lightning--mouth {
+  /* The trailing point of the lightning polygon is the attachment point. */
+  translate: 0 -81%;
+  transform-origin: 0 81%;
 }
 .cast-storm {
   width: 116px;

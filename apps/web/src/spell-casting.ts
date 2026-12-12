@@ -5,6 +5,7 @@ type Trajectory = {
   from: Point;
   to: Point;
   span?: { first: Point; last: Point };
+  mouthLightning?: boolean;
   castMotion?: (delay: number) => Promise<void>;
 };
 
@@ -69,27 +70,35 @@ export function createSpellCasting(layer: HTMLElement, playerHud: HTMLElement, r
       { transform: "none", filter: "none" },
     ], duration);
 
-    const effects = trajectories.flatMap(({ from, to, span, castMotion }, index) => {
+    const effects = trajectories.flatMap(({ from, to, span, mouthLightning, castMotion }, index) => {
       const delay = index * 38;
-      const charge = effect("cast-charge", from, color);
-      const charging = animate(charge, [
-        { opacity: 0, scale: .35 },
-        { opacity: 1, scale: 1.1, offset: .63 },
-        { opacity: 0, scale: .7 },
-      ], 420, delay);
+      const release = 220 + delay;
+      const charge = effect(mouthLightning ? "cast-charge cast-mouth-flash" : "cast-charge", from, color);
+      const charging = mouthLightning
+        ? animate(charge, [
+          { opacity: 0, scale: .58 }, { opacity: 1, scale: 1, offset: .18 }, { opacity: 0, scale: .8 },
+        ], 145, release)
+        : animate(charge, [
+          { opacity: 0, scale: .35 }, { opacity: 1, scale: 1.1, offset: .63 }, { opacity: 0, scale: .7 },
+        ], 420, delay);
       const storm = span !== undefined;
       const motion = effect(storm ? "cast-storm" : spell === "firebolt" ? "cast-lightning" : "cast-fireball", from, color);
       const position = ({ x, y }: Point) => ({ left: x + "px", top: y + "px" });
-      const lifted = { x: from.x, y: from.y - (storm ? 66 : 20) };
       const destination = { x: to.x, y: to.y - (storm ? 38 : 0) };
+      const heading = Math.atan2(destination.y - from.y, destination.x - from.x);
+      const lifted = mouthLightning
+        ? { x: from.x + Math.cos(heading) * 18, y: from.y + Math.sin(heading) * 18 }
+        : { x: from.x, y: from.y - (storm ? 66 : 20) };
+      if (mouthLightning) motion.classList.add("cast-lightning--mouth");
       if (!storm) motion.style.rotate = Math.atan2(destination.y - lifted.y, destination.x - lifted.x) + "rad";
       const flight = animate(motion, [
-        { ...position(from), opacity: 0, scale: .35 },
+        { ...position(from), opacity: 0, scale: mouthLightning ? .20 : .35 },
+        ...(mouthLightning ? [{ ...position(from), opacity: .9, scale: .28, offset: .045 }] : []),
         { ...position(lifted), opacity: 1, scale: 1, offset: .23 },
         { ...position({ x: (lifted.x + destination.x) / 2, y: Math.min(lifted.y, destination.y) - 40 }),
           opacity: 1, scale: 1.08, offset: .58 },
         { ...position(destination), opacity: storm ? .8 : .3, scale: storm ? 1.65 : .7 },
-      ], storm ? 620 : spell === "firebolt" ? 400 : 570, 220 + delay);
+      ], storm ? 620 : spell === "firebolt" ? 400 : 570, release);
       const motionCues = [charging, flight];
       if (castMotion) motionCues.push(castMotion(delay));
       if (!span) return motionCues;

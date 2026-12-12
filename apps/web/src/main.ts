@@ -573,7 +573,8 @@ async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }
     ? { first: center(event.cells.slice(0, 1)), last: center(event.cells.slice(-1)) } : undefined;
   return Promise.all(casters.map(async ({ dragon, origin }, index) => {
     const sprite = casterArt.querySelector<HTMLImageElement>(`[data-dragon="${dragon}"]`);
-    if (sprite?.classList.contains("thornwing-sprite")) await thornwingMotion.prepare(sprite);
+    const thornwing = sprite?.classList.contains("thornwing-sprite") ?? false;
+    if (sprite && thornwing) await thornwingMotion.prepare(sprite);
     const reared = sprite ? thornwingMotion.muzzle(sprite) : undefined;
     const row = reared?.row ?? (sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY));
     const column = reared?.column ?? (sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX));
@@ -581,8 +582,8 @@ async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }
       from: battlefieldCamera.groundPoint("own", row, column),
       to: center(event.blasts?.[index] ?? event.cells),
       span,
-      castMotion: sprite?.classList.contains("thornwing-sprite")
-        ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
+      mouthLightning: thornwing && event.spell === "firebolt",
+      castMotion: sprite && thornwing ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
     };
   }));
 }

@@ -509,10 +509,19 @@ for (const direction of ["west", "north"]) {
         "Thornwing did not turn its head toward the camera");
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=look-far]"),
         "Thornwing did not turn its head back toward the opponent");
-      find("#explode").click();
+      find("#firebolt").click();
       find('#rival-board button[aria-label="A1, unrevealed"]').click();
-      const fireball = await waitFor(() => find(".cast-fireball"), "Thornwing did not launch a fireball");
-      assert(fireball.getAnimations().length > 0, "The fireball was not moving");
+      const bolt = await waitFor(() => find(".cast-lightning--mouth"), "Thornwing did not launch lightning from its mouth");
+      const flash = find(".cast-mouth-flash");
+      const [flight] = bolt.getAnimations();
+      const [burst] = flash.getAnimations();
+      const [start, visible, forward] = flight.effect.getKeyframes();
+      assert(start.opacity === "0" && start.left === flash.style.left && start.top === flash.style.top &&
+        visible.left === start.left && visible.top === start.top && Number(visible.opacity) > 0,
+        "The first visible bolt must start at the mouth flash");
+      assert(parseFloat(forward.left) > parseFloat(start.left) &&
+        flight.effect.getTiming().delay === burst.effect.getTiming().delay,
+        "The bolt should leave the mouth toward the opponent in sync with the flash");
       await waitFor(() => find("#own-board .thornwing-motion-frame[data-frame=cast]"),
         "Thornwing did not rear up while casting");
     }));
