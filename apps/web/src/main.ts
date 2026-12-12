@@ -17,6 +17,8 @@ import { createScorchLayer } from "./scorch-marks.js";
 import { createSpellCasting } from "./spell-casting.js";
 import { standingDragon, thornwingBattlePose } from "./dragon-poses.js";
 import { createThornwingMotion } from "./thornwing-motion.js";
+import { createElderwyrmMotion } from "./elderwyrm-motion.js";
+import { elderwyrmPortrait, elderwyrmPose, elderwyrmWoundMask } from "./elderwyrm-art.js";
 import { dragonAt } from "./dragon-hit-test.js";
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -50,6 +52,7 @@ const battleZoom = element<HTMLButtonElement>("battle-zoom");
 const manaValue = element("mana-value");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const thornwingMotion = createThornwingMotion(reducedMotion);
+const elderwyrmMotion = createElderwyrmMotion(reducedMotion);
 const OVERVIEW_STATUS_READ_MS = 1000;
 const PLACEMENT_OVERVIEW_MS = 2000;
 const DEFAULT_PLACEMENT_DIRECTION: Direction = "west";
@@ -470,7 +473,7 @@ const cardViews = DRAGON_ROSTER.map(dragon => {
   portrait.src = dragon.id === "thorn"
     ? new URL("./assets/thornwing-coppercrest-portrait.png", import.meta.url).href
     : dragon.id === "ember"
-    ? new URL("./assets/embercrest-rig-portrait.png", import.meta.url).href
+    ? elderwyrmPortrait
     : dragonSpriteSource(dragonArt[dragon.id][dragon.shape]!, rivalFacingDirection(dragon.shape));
   portrait.toggleAttribute("data-mirrored", dragon.id === "frost");
   const name = document.createElement("strong");
@@ -575,16 +578,19 @@ async function playerTrajectories(event: Extract<BattleEvent, { type: "attack" }
   return Promise.all(casters.map(async ({ dragon, origin }, index) => {
     const sprite = casterArt.querySelector<HTMLImageElement>(`[data-dragon="${dragon}"]`);
     const thornwing = sprite?.classList.contains("thornwing-sprite") ?? false;
+    const elderwyrm = sprite?.classList.contains("elderwyrm-sprite") ?? false;
     if (sprite && thornwing) await thornwingMotion.prepare(sprite);
-    const reared = sprite ? thornwingMotion.muzzle(sprite) : undefined;
+    if (sprite && elderwyrm) await elderwyrmMotion.prepare(sprite);
+    const reared = sprite ? elderwyrmMotion.muzzle(sprite) ?? thornwingMotion.muzzle(sprite) : undefined;
     const row = reared?.row ?? (sprite?.dataset.mouthY === undefined ? origin.row + .18 : Number(sprite.dataset.mouthY));
     const column = reared?.column ?? (sprite?.dataset.mouthX === undefined ? origin.column + .5 : Number(sprite.dataset.mouthX));
     return {
       from: battlefieldCamera.groundPoint("own", row, column),
       to: center(event.blasts?.[index] ?? event.cells),
       span,
-      mouthLightning: thornwing && event.spell === "firebolt",
-      castMotion: sprite && thornwing ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
+      mouthLightning: (thornwing || elderwyrm) && event.spell === "firebolt",
+      castMotion: sprite && elderwyrm ? (delay: number, color: string) => elderwyrmMotion.cast(sprite, delay, color)
+        : sprite && thornwing ? (delay: number) => thornwingMotion.cast(sprite, delay) : undefined,
     };
   }));
 }
@@ -616,7 +622,9 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     const damage = !wounds.length ? undefined : fallen ? "fallen"
       : cellKey(wounds[0]) === cellKey(cells[0]) ? "chest" : "tail";
     const damaged = layer !== rivalDragonArt && damage ? thornwingBattlePose(placement, damage) : undefined;
-    const standing = damaged ?? (fallen ? undefined : standingDragon(placement, layer !== rivalDragonArt));
+    const basiliskMask = elderwyrmWoundMask(cells, wounds);
+    const basilisk = layer !== rivalDragonArt ? elderwyrmPose(placement, basiliskMask) : undefined;
+    const standing: ReturnType<typeof standingDragon> = basilisk ?? damaged ?? (fallen ? undefined : standingDragon(placement, layer !== rivalDragonArt));
 
     const rows = cells.map(cell => cell.row);
     const columns = cells.map(cell => cell.column);
@@ -671,12 +679,18 @@ function renderDragonArt(layer: HTMLElement, placements: Placement[], reveals: P
     if (angle) sprite.style.rotate = angle + "deg";
     if (mirror) sprite.style.scale = "-1 1";
 
-    const woundLayer = wounds.length && !fallen && (concealed || !damaged)
+    const paintedWound = Boolean(damaged || basilisk);
+    const woundLayer = wounds.length && !fallen && (concealed || !paintedWound)
       ? createDragonWounds(placement.dragon, sprite, pose, wounds, seed, {
         revealSprite: concealed,
-        paintedWound: Boolean(damaged),
+        paintedWound,
       })
       : undefined;
+    if (basilisk && !fallen && !concealed) {
+      sprite.classList.add("elderwyrm-sprite");
+      const effects = elderwyrmMotion.register(sprite, { row: top + height / 2, column: centerColumn }, basiliskMask);
+      return [sprite, ...effects];
+    }
     if (!fallen && standing?.animated && (placement.direction === "west" || placement.direction === "north")) {
       sprite.classList.add("thornwing-sprite");
       const center = { row: top + height / 2, column: centerColumn };
@@ -709,6 +723,8 @@ function renderBattlefieldArt(ownMist: boolean) {
   renderDragonArt(ownDragonArt, view.placements, view.incoming, seed, ownMist);
   thornwingMotion.watch(view.phase === "battle" && !ownMist
     ? ownDragonArt.querySelector<HTMLImageElement>("img.thornwing-sprite") ?? undefined : undefined);
+  elderwyrmMotion.watch(view.phase === "battle" && !ownMist
+    ? ownDragonArt.querySelector<HTMLImageElement>("img.elderwyrm-sprite") ?? undefined : undefined);
   paintedOwnMist = ownMist;
   if (!battlefieldChanged) return;
   paintedBattlefield = view;
@@ -1065,6 +1081,7 @@ confirmHome.addEventListener("close", () => {
   castingEvent = null;
   spellCasting.clear();
   thornwingMotion.clear();
+  elderwyrmMotion.clear();
   castingDragonArt.replaceChildren();
   animatedEvent = null;
   writingPlayerAttack = null;

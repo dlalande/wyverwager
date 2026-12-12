@@ -253,7 +253,7 @@ test("The throne room opens clear placement, then the player HUD’s Start bring
     await waitFor(() => !begin.disabled, "Placing all five dragons did not enable Start");
     assert(ownDragonCount() === 5, "All five dragons should be on the board before the duel starts");
     const elderwyrm = find('.own .dragon-art-layer img[data-dragon="ember"]');
-    assert(new URL(elderwyrm.src).pathname.endsWith("/embercrest-rig-west.png"),
+    assert(new URL(elderwyrm.src).pathname.endsWith("/elderwyrm-right.png"),
       "The player’s Elderwyrm should use the registered Right sprite");
     await elderwyrm.decode();
     assert(cards()[1].getAttribute("aria-label").startsWith("Elderwyrm,") &&

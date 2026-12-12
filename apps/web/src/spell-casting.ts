@@ -6,7 +6,7 @@ type Trajectory = {
   to: Point;
   span?: { first: Point; last: Point };
   mouthLightning?: boolean;
-  castMotion?: (delay: number) => Promise<void>;
+  castMotion?: (delay: number, color: string) => Promise<void>;
 };
 
 const CAST_COLOR: Record<AttackSpell | "meditate", string> = {
@@ -100,7 +100,7 @@ export function createSpellCasting(layer: HTMLElement, playerHud: HTMLElement, r
         { ...position(destination), opacity: storm ? .8 : .3, scale: storm ? 1.65 : .7 },
       ], storm ? 620 : spell === "firebolt" ? 400 : 570, release);
       const motionCues = [charging, flight];
-      if (castMotion) motionCues.push(castMotion(delay));
+      if (castMotion) motionCues.push(castMotion(delay, color));
       if (!span) return motionCues;
 
       const hover = effect("cast-storm cast-storm-line", destination, color);

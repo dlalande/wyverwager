@@ -491,7 +491,7 @@ p, h1, h2, h3 { margin: 0; }
   z-index: 2;
   pointer-events: none;
 }
-.dragon-art-layer img {
+.dragon-art-layer :is(img, .elderwyrm-motion-art) {
   position: absolute;
   translate: -50% -50%;
   filter: brightness(1.26) saturate(1.21) drop-shadow(1px 2px 1px #070b07c9);
@@ -570,6 +570,71 @@ p, h1, h2, h3 { margin: 0; }
   .fallen-dragon-smoke i { animation: none; opacity: .45; transform: translateY(-7px) scale(.7); }
   .fallen-dragon-smoke i:not(:first-child) { display: none; }
 }
+.elderwyrm-wound-effect {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.elderwyrm-wound-effect i {
+  position: absolute;
+  display: block;
+  transform-origin: 50% 90%;
+}
+.elderwyrm-wound-smoke i {
+  left: -6px;
+  top: -12px;
+  width: 12px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 44% 61%, #222527b0 8%, #4d5356a4 42%, #858f924c 58%, #8e999e00 76%);
+  filter: blur(.65px);
+  animation: elderwyrm-tail-smoke 3.6s linear infinite;
+  animation-delay: calc(var(--particle) * -.6s);
+}
+.elderwyrm-wound-smoke::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -4px;
+  width: 4px;
+  height: 5px;
+  border-radius: 50%;
+  background: #434a4fa1;
+  filter: blur(1px);
+}
+@keyframes elderwyrm-tail-smoke {
+  0% { opacity: .58; transform: translate(-1px, 0) scale(.34); }
+  30% { opacity: .74; transform: translate(calc(var(--drift) * .35), -15px) scale(.76); }
+  67% { opacity: .42; transform: translate(var(--drift), -34px) scale(1.32); }
+  100% { opacity: 0; transform: translate(calc(var(--drift) * 2), -52px) scale(1.82); }
+}
+.elderwyrm-wound-blood i {
+  left: -.9px;
+  top: -1px;
+  width: 1.8px;
+  height: 4px;
+  border-radius: 23% 19% 55% 53%;
+  background: linear-gradient(#066baa00, #128de2 45%, #7ce7ff);
+  box-shadow: 0 1px 2px #15baffed;
+  animation: elderwyrm-blood-drip 5.7s linear infinite;
+  animation-delay: calc((var(--particle) + var(--phase)) * -5.7s);
+}
+@keyframes elderwyrm-blood-drip {
+  0%, 17% { opacity: 0; transform: translateY(0) scale(.4); }
+  32% { opacity: .75; transform: translateY(.6px) scale(.7); }
+  47% { opacity: .95; transform: translateY(2px) scale(.9, 1.14); }
+  61% { opacity: 1; transform: translate(.3px, 6px) scaleY(1.18); }
+  79% { opacity: .8; transform: translate(calc(var(--drift) * .12), 17px) scaleY(.82); }
+  94%, 100% { opacity: 0; transform: translate(calc(var(--drift) * .15), 25px) scale(.62); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elderwyrm-wound-effect i { animation: none; opacity: .35; }
+  .elderwyrm-wound-effect i:not(:first-child) { display: none; }
+  .elderwyrm-wound-smoke i { transform: translateY(-8px) scale(.6); }
+  .elderwyrm-wound-blood i { transform: translateY(1px) scale(.75); }
+}
+
 .dragon-wounds {
   position: absolute;
   inset: 0;
